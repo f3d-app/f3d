@@ -17,6 +17,7 @@
 #include "vtkF3DRenderPass.h"
 #include "vtkF3DSolidBackgroundPass.h"
 #include "vtkF3DUserRenderPass.h"
+#include "vtkF3DLinearColorSpaceFilter.h"
 
 #include <vtkActor.h>
 #include <vtkActorCollection.h>
@@ -95,6 +96,7 @@
 #include <vtksys/FStream.hxx>
 #include <vtksys/MD5.h>
 #include <vtksys/SystemTools.hxx>
+#include <vtkNew,h>
 
 #if F3D_MODULE_UI
 #include "F3DStyle.h"
@@ -206,11 +208,18 @@ vtkSmartPointer<vtkTexture> GetTexture(const fs::path& filePath, bool isSRGB = f
         reader->SetFileName(fullPath.c_str());
         reader->Update();
         texture = vtkSmartPointer<vtkTexture>::New();
-        texture->SetInputConnection(reader->GetOutputPort());
         if (isSRGB)
         {
-          texture->UseSRGBColorSpaceOn();
-        }
+         vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
+	 colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
+	 texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
+	 texture->UseSRGBColorSpaceOn();
+	}
+	else
+	{
+		texture->SetInputConnection(reader->GetOutputPort());
+	}
+
         texture->InterpolateOn();
         texture->SetColorModeToDirectScalars();
         return texture;
@@ -798,16 +807,6 @@ void vtkF3DRenderer::SetGridUnitSquare(const std::optional<double>& unitSquare)
 }
 
 //----------------------------------------------------------------------------
-void vtkF3DRenderer::SetGridScale(double scale)
-{
-  if (this->GridScale != scale)
-  {
-    this->GridScale = scale;
-    this->GridConfigured = false;
-  }
-}
-
-//----------------------------------------------------------------------------
 void vtkF3DRenderer::SetGridSubdivisions(int subdivisions)
 {
   if (this->GridSubdivisions != subdivisions)
@@ -1002,7 +1001,7 @@ void vtkF3DRenderer::ConfigureGridUsingCurrentActors()
       this->GridInfo = stream.str();
 
       this->GridMapper->SetFadeDistance(diag);
-      this->GridMapper->SetUnitSquare(tmpUnitSquare * this->GridScale);
+      this->GridMapper->SetUnitSquare(tmpUnitSquare);
       this->GridMapper->SetSubdivisions(this->GridSubdivisions);
       this->GridMapper->SetLineOpacity(this->GridOpacity);
       this->GridMapper->SetReflectionStrength(this->GridReflection);
@@ -3365,22 +3364,12 @@ void vtkF3DRenderer::ConfigurePointSprites()
     vtkF3DPointSplatMapper* splatMapper = vtkF3DPointSplatMapper::SafeDownCast(sprites.Mapper);
     splatMapper->SetUseInstancing(this->PointSpritesUseInstancing);
 
-    // in order to make sure the sprites are at least 1 pixel large we set a lowpass matrix
-    // that will convolve the splat with another isotropic splat
-    // the value 0.3 is coming from the Gaussian Splatting paper
-    // ideally we should expose this as a parameter
-    const int* viewport = this->GetSize();
-
-    float lowPass[3] = { 0.3f / (viewport[0] * viewport[0]), 0.f,
-      0.3f / (viewport[1] * viewport[1]) };
-
     // if the original mapper is a vtkF3DPointSplatMapper, we can configure it for instancing
     vtkF3DPointSplatMapper* originalSplatMapper =
       vtkF3DPointSplatMapper::SafeDownCast(sprites.OriginalActor->GetMapper());
     if (originalSplatMapper)
     {
       originalSplatMapper->SetUseInstancing(this->PointSpritesUseInstancing);
-      originalSplatMapper->SetLowpassMatrix(lowPass);
     }
 
     // add SDF functions
@@ -3393,6 +3382,15 @@ void vtkF3DRenderer::ConfigurePointSprites()
 
     sprites.Mapper->EmissiveOff();
     sprites.Mapper->SetScaleFactor(scaleFactor);
+
+    // in order to make sure the sprites are at least 1 pixel large we set a lowpass matrix
+    // that will convolve the splat with another isotropic splat
+    // the value 0.3 is coming from the Gaussian Splatting paper
+    // ideally we should expose this as a parameter
+    const int* viewport = this->GetSize();
+
+    float lowPass[3] = { 0.3f / (viewport[0] * viewport[0]), 0.f,
+      0.3f / (viewport[1] * viewport[1]) };
     sprites.Mapper->SetLowpassMatrix(lowPass);
 
     vtkPolyData* polyData = vtkPolyData::SafeDownCast(sprites.Mapper->GetInput());
