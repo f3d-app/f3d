@@ -18,15 +18,6 @@ void vtkF3DHookShaderRenderPass::SetDelegatePass(vtkRenderPass* delegate)
 }
 
 // ----------------------------------------------------------------------------
-void vtkF3DHookShaderRenderPass::ReleaseGraphicsResources(vtkWindow* w)
-{
-  if (this->DelegatePass)
-  {
-    this->DelegatePass->ReleaseGraphicsResources(w);
-  }
-}
-
-// ----------------------------------------------------------------------------
 void vtkF3DHookShaderRenderPass::Render(const vtkRenderState* s)
 {
   assert(this->DelegatePass);

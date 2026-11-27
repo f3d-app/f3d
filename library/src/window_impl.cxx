@@ -745,7 +745,7 @@ void window_impl::UpdateDynamicOptions()
   renderer->SetUseSSAOPass(opt.render.effect.ambient_occlusion);
   renderer->SetAntiAliasingMode(aaMode);
   renderer->SetUseToneMappingPass(opt.render.effect.tone_mapping);
-  renderer->SetDisplayDepth(opt.render.effect.display_depth);
+  renderer->SetSRGBBlending(opt.render.effect.srgb_blending);
   renderer->SetBlendingMode(blendMode);
   renderer->SetBackfaceType(opt.render.backface_type);
   renderer->SetFinalShader(opt.render.effect.final_shader);
@@ -969,11 +969,8 @@ std::shared_ptr<video_frame> window_impl::getVideoFrame()
   const std::shared_ptr<video_frame_ffmpeg> frame =
     std::make_shared<video_frame_ffmpeg>(this->getWidth(), this->getHeight());
 
-  if (!this->Internals->Renderer->CaptureVideoFrame(
-        frame->GetYPlane(), frame->GetUPlane(), frame->GetVPlane()))
-  {
-    throw video_frame::invalid_frame_exception("Failed to capture video frame");
-  }
+  this->Internals->Renderer->CaptureVideoFrame(
+    frame->GetYPlane(), frame->GetUPlane(), frame->GetVPlane());
 
   return std::static_pointer_cast<video_frame>(frame);
 #else

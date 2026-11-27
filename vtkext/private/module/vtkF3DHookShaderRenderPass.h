@@ -31,11 +31,6 @@ public:
    */
   void SetDelegatePass(vtkRenderPass* delegate);
 
-  /**
-   * Release the graphics resources of the delegate pass.
-   */
-  void ReleaseGraphicsResources(vtkWindow* w) override;
-
   vtkF3DHookShaderRenderPass(const vtkF3DHookShaderRenderPass&) = delete;
   void operator=(const vtkF3DHookShaderRenderPass&) = delete;
 
@@ -43,7 +38,6 @@ protected:
   vtkF3DHookShaderRenderPass() = default;
   ~vtkF3DHookShaderRenderPass() override = default;
 
-private:
   vtkSmartPointer<vtkRenderPass> DelegatePass;
 };
 
