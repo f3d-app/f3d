@@ -284,9 +284,16 @@ public:
   void Initialize();
 
   /**
-   * Initialize the camera position based on the given up direction.
+   * Initialize the camera position based on the given up direction, its orbit angle is zero again.
    */
   void InitializeUpDirection(const std::vector<double>& upVec);
+
+  /**
+   * Update the camera to the given angle in degrees on its orbit.
+   * The camera is turned around its focal point, about the up direction, by the difference with
+   * its previous angle. Positive turns it counter-clockwise seen from above.
+   */
+  void UpdateCameraOrbit(double angle);
 
   /**
    * Compute bounds of visible props as transformed by given matrix.
@@ -953,6 +960,7 @@ private:
   double UpDirection[3] = { 0.0, 1.0, 0.0 };
   double RightDirection[3] = { 1.0, 0.0, 0.0 };
   double PendingUpDirection[3] = { 0.0, 1.0, 0.0 };
+  double CameraOrbitAngle = 0.0;
   double CircleOfConfusionRadius = 20.0;
   std::optional<double> PointSize;
   std::optional<double> LineWidth;

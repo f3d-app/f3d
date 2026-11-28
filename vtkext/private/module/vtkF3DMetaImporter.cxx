@@ -10,6 +10,7 @@
 #include <vtkDataAssembly.h>
 #include <vtkDataAssemblyVisitor.h>
 #include <vtkDataSetAttributes.h>
+#include <vtkDoubleArray.h>
 #include <vtkImageData.h>
 #include <vtkInformation.h>
 #include <vtkInformationIntegerKey.h>
@@ -29,6 +30,7 @@
 #include <vtkVersion.h>
 
 #include <cassert>
+#include <cmath>
 #include <iostream>
 #include <numeric>
 #include <vector>
@@ -200,6 +202,26 @@ struct vtkF3DMetaImporter::Internals
   vtkTimeStamp UpdateTime;
 
   F3DColoringInfoHandler ColoringInfoHandler;
+
+  double VirtualCameraOrbitPeriod = 0.0;
+  double VirtualCameraAngle = 0.0;
+  bool VirtualCameraNeedsUpdate = false;
+  bool VirtualAnimationEnabled = false;
+
+  bool HasVirtualCamera() const
+  {
+    return this->VirtualCameraOrbitPeriod != 0.0;
+  }
+
+  bool IsVirtualAnimation(vtkIdType animationIndex) const
+  {
+    return this->HasVirtualCamera() && animationIndex == 0;
+  }
+
+  vtkIdType VirtualAnimationCount() const
+  {
+    return this->HasVirtualCamera() ? 1 : 0;
+  }
 };
 
 //----------------------------------------------------------------------------
@@ -695,7 +717,9 @@ std::string vtkF3DMetaImporter::GetOutputsDescription()
 //----------------------------------------------------------------------------
 vtkF3DImporter::AnimationSupportLevel vtkF3DMetaImporter::GetAnimationSupportLevel()
 {
-  vtkImporter::AnimationSupportLevel levelAccum = vtkImporter::AnimationSupportLevel::NONE;
+  vtkImporter::AnimationSupportLevel levelAccum = this->Pimpl->HasVirtualCamera()
+    ? vtkImporter::AnimationSupportLevel::UNIQUE
+    : vtkImporter::AnimationSupportLevel::NONE;
   for (const auto& importerInfo : this->Pimpl->Importers)
   {
     const AnimationSupportLevel level = importerInfo.Importer->GetAnimationSupportLevel();
@@ -741,7 +765,8 @@ vtkIdType vtkF3DMetaImporter::GetNumberOfAnimations()
 {
   // Importer->GetNumberOfAnimations() can be -1 if animation support is not implemented in the
   // importer
-  return std::accumulate(this->Pimpl->Importers.begin(), this->Pimpl->Importers.end(), 0,
+  return std::accumulate(this->Pimpl->Importers.begin(), this->Pimpl->Importers.end(),
+    this->Pimpl->VirtualAnimationCount(),
     [](vtkIdType a, const auto& importerInfo)
     {
       const vtkIdType nAnim = importerInfo.Importer->GetNumberOfAnimations();
@@ -753,9 +778,14 @@ vtkIdType vtkF3DMetaImporter::GetNumberOfAnimations()
 //----------------------------------------------------------------------------
 std::string vtkF3DMetaImporter::GetAnimationName(vtkIdType animationIndex)
 {
+  if (this->Pimpl->IsVirtualAnimation(animationIndex))
+  {
+    return "Camera Orbit";
+  }
+
   // Importer->GetNumberOfAnimations() can be -1 if animation support is not implemented in the
   // importer
-  vtkIdType localAnimationIndex = animationIndex;
+  vtkIdType localAnimationIndex = animationIndex - this->Pimpl->VirtualAnimationCount();
   for (const auto& importerInfo : this->Pimpl->Importers)
   {
     vtkIdType nAnim = importerInfo.Importer->GetNumberOfAnimations();
@@ -784,7 +814,13 @@ std::string vtkF3DMetaImporter::GetAnimationName(vtkIdType animationIndex)
 //----------------------------------------------------------------------------
 void vtkF3DMetaImporter::EnableAnimation(vtkIdType animationIndex)
 {
-  vtkIdType localAnimationIndex = animationIndex;
+  if (this->Pimpl->IsVirtualAnimation(animationIndex))
+  {
+    this->Pimpl->VirtualAnimationEnabled = true;
+    return;
+  }
+
+  vtkIdType localAnimationIndex = animationIndex - this->Pimpl->VirtualAnimationCount();
   for (const auto& importerInfo : this->Pimpl->Importers)
   {
     vtkIdType nAnim = importerInfo.Importer->GetNumberOfAnimations();
@@ -808,7 +844,13 @@ void vtkF3DMetaImporter::EnableAnimation(vtkIdType animationIndex)
 //----------------------------------------------------------------------------
 void vtkF3DMetaImporter::DisableAnimation(vtkIdType animationIndex)
 {
-  vtkIdType localAnimationIndex = animationIndex;
+  if (this->Pimpl->IsVirtualAnimation(animationIndex))
+  {
+    this->Pimpl->VirtualAnimationEnabled = false;
+    return;
+  }
+
+  vtkIdType localAnimationIndex = animationIndex - this->Pimpl->VirtualAnimationCount();
   for (const auto& importerInfo : this->Pimpl->Importers)
   {
     vtkIdType nAnim = importerInfo.Importer->GetNumberOfAnimations();
@@ -832,7 +874,12 @@ void vtkF3DMetaImporter::DisableAnimation(vtkIdType animationIndex)
 //----------------------------------------------------------------------------
 bool vtkF3DMetaImporter::IsAnimationEnabled(vtkIdType animationIndex)
 {
-  vtkIdType localAnimationIndex = animationIndex;
+  if (this->Pimpl->IsVirtualAnimation(animationIndex))
+  {
+    return this->Pimpl->VirtualAnimationEnabled;
+  }
+
+  vtkIdType localAnimationIndex = animationIndex - this->Pimpl->VirtualAnimationCount();
   for (const auto& importerInfo : this->Pimpl->Importers)
   {
     vtkIdType nAnim = importerInfo.Importer->GetNumberOfAnimations();
@@ -892,10 +939,52 @@ void vtkF3DMetaImporter::SetCameraIndex(std::optional<vtkIdType> camIndex)
 }
 
 //----------------------------------------------------------------------------
+void vtkF3DMetaImporter::SetVirtualCameraOrbitPeriod(double period)
+{
+  this->Pimpl->VirtualCameraOrbitPeriod = period;
+  this->Pimpl->VirtualCameraAngle = 0.0;
+  this->Pimpl->VirtualCameraNeedsUpdate = false;
+}
+
+//----------------------------------------------------------------------------
+double vtkF3DMetaImporter::GetVirtualCameraAngle()
+{
+  return this->Pimpl->VirtualCameraAngle;
+}
+
+//----------------------------------------------------------------------------
+void vtkF3DMetaImporter::SetVirtualCameraNeedsUpdate(bool needsUpdate)
+{
+  this->Pimpl->VirtualCameraNeedsUpdate = needsUpdate;
+}
+
+//----------------------------------------------------------------------------
+bool vtkF3DMetaImporter::GetVirtualCameraNeedsUpdate()
+{
+  return this->Pimpl->VirtualCameraNeedsUpdate;
+}
+
+//----------------------------------------------------------------------------
 bool vtkF3DMetaImporter::GetTemporalInformation(
   vtkIdType animationIndex, double timeRange[2], int& nbTimeSteps, vtkDoubleArray* timeSteps)
 {
-  vtkIdType localAnimationIndex = animationIndex;
+  if (this->Pimpl->IsVirtualAnimation(animationIndex))
+  {
+    // The virtual animation lasts one turn of the camera: its time goes from 0 to |period|,
+    // with 5 key frames, one every quarter turn
+    timeRange[0] = 0.0;
+    timeRange[1] = std::abs(this->Pimpl->VirtualCameraOrbitPeriod);
+
+    nbTimeSteps = 5;
+    timeSteps->SetNumberOfTuples(nbTimeSteps);
+    for (int i = 0; i < nbTimeSteps; i++)
+    {
+      timeSteps->SetValue(i, timeRange[1] * i / (nbTimeSteps - 1));
+    }
+    return true;
+  }
+
+  vtkIdType localAnimationIndex = animationIndex - this->Pimpl->VirtualAnimationCount();
   for (const auto& importerInfo : this->Pimpl->Importers)
   {
     vtkIdType nAnim = importerInfo.Importer->GetNumberOfAnimations();
@@ -938,6 +1027,12 @@ bool vtkF3DMetaImporter::UpdateAtTimeValue(double timeValue)
   for (const auto& importerInfo : this->Pimpl->Importers)
   {
     ret = ret && importerInfo.Importer->UpdateAtTimeValue(timeValue);
+  }
+
+  if (this->Pimpl->HasVirtualCamera() && this->Pimpl->VirtualAnimationEnabled)
+  {
+    this->Pimpl->VirtualCameraAngle = 360.0 * timeValue / this->Pimpl->VirtualCameraOrbitPeriod;
+    this->Pimpl->VirtualCameraNeedsUpdate = true;
   }
 
   // Update coloring and point sprites
