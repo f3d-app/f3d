@@ -1127,6 +1127,8 @@ PYBIND11_MODULE(pyf3d, module)
       "create_glx", &f3d::engine::createGLX, "Create an engine with an GLX window (Linux only)")
     .def_static(
       "create_wgl", &f3d::engine::createWGL, "Create an engine with an WGL window (Windows only)")
+    .def_static(
+      "create_cocoa", &f3d::engine::createCOCOA, "Create an engine with an COCOA window (Mac only)")
     .def_static("create_egl", &f3d::engine::createEGL,
       "Create an engine with an EGL window (Windows/Linux only)")
     .def_static("create_osmesa", &f3d::engine::createOSMesa,

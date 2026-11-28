@@ -208,6 +208,12 @@ engine engine::createWGL(bool offscreen)
 }
 
 //----------------------------------------------------------------------------
+engine engine::createCOCOA(bool offscreen)
+{
+  return { window::Type::COCOA, offscreen, context::cocoa() };
+}
+
+//----------------------------------------------------------------------------
 engine engine::createEGL()
 {
   return { window::Type::EGL, true, context::egl() };

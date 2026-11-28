@@ -1624,13 +1624,8 @@ int F3DStarter::Start(int argc, char** argv)
       }
       else if (this->Internals->AppOptions.RenderingBackend == "cocoa")
       {
-#if __APPLE__
-        // Defaults to Cocoa anyways
-        this->Internals->Engine = std::make_unique<f3d::engine>(f3d::engine::create(offscreen));
-#else
-        f3d::log::error("Could not load graphic library: Cannot use a COCOA on this platform");
-        return EXIT_FAILURE;
-#endif
+        this->Internals->Engine =
+          std::make_unique<f3d::engine>(f3d::engine::createCOCOA(offscreen));
       }
       else
       {
@@ -2486,7 +2481,7 @@ void F3DStarter::LoadFileGroupInternal(
 
     // Unwatch and erase paths that should not be watched anymore
     for (auto it = this->Internals->FolderWatchIds.begin();
-         it != this->Internals->FolderWatchIds.end();)
+      it != this->Internals->FolderWatchIds.end();)
     {
       const fs::path& path = it->first;
       const dmon_watch_id& dmonId = it->second;
@@ -3230,7 +3225,8 @@ void F3DStarter::AddCommands()
 
   interactor.addCommand(
     "load_next_file_group",
-    [this](const std::vector<std::string>& args) {
+    [this](const std::vector<std::string>& args)
+    {
       this->LoadRelativeFileGroup(
         +1, parse_optional_bool_flag(args, "load_next_file_group", false));
     },
