@@ -68,6 +68,21 @@ f3d_engine_t* f3d_engine_create_wgl(int offscreen)
 }
 
 //----------------------------------------------------------------------------
+f3d_engine_t* f3d_engine_create_cocoa(int offscreen)
+{
+  try
+  {
+    f3d::engine* eng = new f3d::engine(f3d::engine::createCOCOA(offscreen != 0));
+    return reinterpret_cast<f3d_engine_t*>(eng);
+  }
+  catch (std::exception& e)
+  {
+    f3d::log::error("Failed to create engine: ", e.what());
+    return nullptr;
+  }
+}
+
+//----------------------------------------------------------------------------
 f3d_engine_t* f3d_engine_create_egl()
 {
   try
