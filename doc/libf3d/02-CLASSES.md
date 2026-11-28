@@ -15,6 +15,7 @@ However, it's possible to force the rendering backend in some specific use cases
 - `createWGL()`: force usage of WGL native backend on Windows.
 - `createEGL()`: force usage of EGL backend, recommended when doing offscreen rendering with a GPU available. Requires EGL library available. No interactor provided.
 - `createOSMesa()`: force usage of OSMesa backend (software rendering), recommended when doing offscreen rendering without any GPU. Requires OSMesa library available. No interactor provided.
+- `createCocoa()`: force usage of Cocoa backend on Mac.
 - `createNone()`: do not use any rendering. Useful to retrieve metadata only.
 - `createExternal()`: the user is responsible of the rendering stack. It lets the user integrate libf3d in other frameworks like Qt or GLFW. No interactor provided. See [Context](#context-class) documentation for more info.
   An additional boolean argument is available to specify if offscreen rendering is requested when relevant on the selected rendering backend.
