@@ -917,6 +917,13 @@ bool window_impl::render()
     // options will enable successful reset of camera
     this->Internals->Camera->resetToBounds();
   }
+  vtkF3DRenderer* renderer = this->Internals->Renderer;
+  vtkF3DMetaImporter* importer = renderer->GetMetaImporter();
+  if (importer->GetVirtualCameraNeedsUpdate())
+  {
+    renderer->SetCameraOrbitAngle(importer->GetVirtualCameraAngle());
+    importer->SetVirtualCameraNeedsUpdate(false);
+  }
   this->Internals->RenWin->Render();
   return true;
 }
