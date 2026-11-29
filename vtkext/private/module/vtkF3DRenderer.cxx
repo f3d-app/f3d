@@ -219,7 +219,7 @@ vtkSmartPointer<vtkTexture> GetTexture(const fs::path& filePath, bool isSRGB = f
         else
         {
           texture->SetInputConnection(reader->GetOutputPort());
-	}
+        }
         texture->InterpolateOn();
         texture->SetColorModeToDirectScalars();
         return texture;
