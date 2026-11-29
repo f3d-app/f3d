@@ -213,13 +213,13 @@ vtkSmartPointer<vtkTexture> GetTexture(const fs::path& filePath, bool isSRGB = f
         if (isSRGB)
         {
           vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
-	  colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
-	  texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
-          texture->UseSRGBColorSpaceOn();
+          colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
+          texture->SetInputConnection(colorSpaceFilter->GetOutputPort()); 
+	  texture->UseSRGBColorSpaceOn();
         }
 	else
 	{
-	  texture->SetInputConnection(reader->GetOutputPort());
+          texture->SetInputConnection(reader->GetOutputPort());
 	}
         texture->InterpolateOn();
         texture->SetColorModeToDirectScalars();
