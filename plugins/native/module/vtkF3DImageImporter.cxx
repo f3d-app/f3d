@@ -66,7 +66,7 @@ void vtkF3DImageImporter::ImportActors(vtkRenderer* renderer)
   vtkNew<vtkTexture> texture;
 
   // HDR and EXR files are expressed in linear color space
-  // All other ones so far are gamma-corrected 
+  // All other ones so far are gamma-corrected
   // sRGB flag has no effect on 16-bit texture, so a filter linearizes them
 
   if (this->ImageHint != "hdr" && this->ImageHint != "exr")
