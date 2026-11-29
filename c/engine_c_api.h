@@ -129,7 +129,7 @@ extern "C"
   F3D_EXPORT f3d_engine_t* f3d_engine_create_osmesa();
 
   /**
-   * @brief Create an engine with a COCOA window (Mac only).
+   * @brief Create an engine with a COCOA window (macOS only).
    *
    * The returned engine must be deleted with f3d_engine_destroy().
    *

@@ -88,7 +88,7 @@ public:
 
   /**
    * Create an engine with a COCOA window.
-   * Works on Mac only.
+   * Works on macOS only.
    * Optionally, the window can be hidden by setting offscreen to true.
    *
    * Throws a context::loading_exception if a needed graphic library cannot be loaded.

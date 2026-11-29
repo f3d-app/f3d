@@ -154,7 +154,7 @@ public class Engine implements AutoCloseable {
     }
 
     /**
-     * Create an engine with a COCOA window (Mac only)
+     * Create an engine with a COCOA window (macOS only)
      * @param offscreen if true, window will be hidden
      * @return new Engine instance
      */
@@ -163,7 +163,7 @@ public class Engine implements AutoCloseable {
     }
 
     /**
-     * Create an engine with a COCOA window (Mac only, non-offscreen)
+     * Create an engine with a COCOA window (macOS only, non-offscreen)
      * @return new Engine instance
      */
     public static Engine createCOCOA() {
