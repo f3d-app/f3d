@@ -96,7 +96,7 @@ void log::ProgressBar::StopTimer()
 //----------------------------------------------------------------------------
 double log::ProgressBar::GetElapsedTime()
 {
-  std::chrono::duration<double> elapsed = this->endTimer - this->startTimer;
+  const std::chrono::duration<double> elapsed = this->endTimer - this->startTimer;
   return elapsed.count();
 }
 
