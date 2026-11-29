@@ -1624,7 +1624,8 @@ int F3DStarter::Start(int argc, char** argv)
       }
       else if (this->Internals->AppOptions.RenderingBackend == "cocoa")
       {
-        this->Internals->Engine = std::make_unique<f3d::engine>(f3d::engine::createCOCOA(offscreen));
+        this->Internals->Engine =
+          std::make_unique<f3d::engine>(f3d::engine::createCOCOA(offscreen));
       }
       else
       {
