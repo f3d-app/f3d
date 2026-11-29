@@ -10,8 +10,6 @@
 #include <string>
 /// @endcond
 
-struct vtkTimerLog;
-
 namespace f3d
 {
 /**
