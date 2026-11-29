@@ -99,7 +99,6 @@
 #include <vtksys/MD5.h>
 #include <vtksys/SystemTools.hxx>
 
-
 #if F3D_MODULE_UI
 #include "F3DStyle.h"
 #endif
@@ -216,11 +215,11 @@ vtkSmartPointer<vtkTexture> GetTexture(const fs::path& filePath, bool isSRGB = f
           colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
           texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
           texture->UseSRGBColorSpaceOn();
-	}
-	 else
-	 {
+        }
+        else
+        {
           texture->SetInputConnection(reader->GetOutputPort());
-	 }
+	}
         texture->InterpolateOn();
         texture->SetColorModeToDirectScalars();
         return texture;
