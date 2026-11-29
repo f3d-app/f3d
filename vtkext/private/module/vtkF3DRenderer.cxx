@@ -214,13 +214,13 @@ vtkSmartPointer<vtkTexture> GetTexture(const fs::path& filePath, bool isSRGB = f
         {
           vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
           colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
-          texture->SetInputConnection(colorSpaceFilter->GetOutputPort()); 
-	  texture->UseSRGBColorSpaceOn();
-        }
-	else
-	{
-          texture->SetInputConnection(reader->GetOutputPort());
+          texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
+          texture->UseSRGBColorSpaceOn();
 	}
+	 else
+	 {
+          texture->SetInputConnection(reader->GetOutputPort());
+	 }
         texture->InterpolateOn();
         texture->SetColorModeToDirectScalars();
         return texture;
@@ -741,7 +741,6 @@ void vtkF3DRenderer::ShowAxis(bool show)
       this->ModernAxisRepresentation->AnchorToLowerRight();
       this->ModernAxisRepresentation->ContainerVisibilityOn();
       this->ModernAxisRepresentation->GetPadding(this->ModernAxisBasePadding);
-
 #if F3D_MODULE_UI
       auto containerProperty = this->ModernAxisRepresentation->GetContainerProperty();
       containerProperty->SetOpacity(this->ModernAxisBackdropOpacity);
