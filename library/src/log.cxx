@@ -5,6 +5,7 @@
 #include "F3DLog.h"
 
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <format>
 #include <string>
@@ -64,9 +65,11 @@ static std::string GenerateCLIBarString(
 }
 
 //----------------------------------------------------------------------------
-log::ProgressBar::ProgressBar(vtkTimerLog* timerLog, std::string barTitle)
+log::ProgressBar::ProgressBar(std::string barTitle)
   : title(std::move(barTitle))
-  , timer(timerLog)
+  , startTimer(std::chrono::steady_clock::now())
+  , endTimer(std::chrono::steady_clock::now())
+
 {
   detail::init::initialize();
   F3DLog::StartProgress();
@@ -76,6 +79,24 @@ log::ProgressBar::ProgressBar(vtkTimerLog* timerLog, std::string barTitle)
 log::ProgressBar::~ProgressBar()
 {
   F3DLog::EndProgress();
+}
+
+//----------------------------------------------------------------------------
+void log::ProgressBar::StartTimer()
+{
+  this->startTimer = std::chrono::steady_clock::now();
+}
+
+//----------------------------------------------------------------------------
+void log::ProgressBar::StopTimer()
+{
+  this->endTimer = std::chrono::steady_clock::now();
+}
+
+//----------------------------------------------------------------------------
+double log::ProgressBar::GetElapsedTime() {
+    std::chrono::duration<double> elapsed = this->endTimer - this->startTimer;
+    return elapsed.count();
 }
 
 //----------------------------------------------------------------------------
@@ -91,14 +112,14 @@ void log::ProgressBar::operator()(const float progressPercentage)
 
   const int percentage = std::round(100 * progressPercentage);
   const std::string percentageStr = std::format("{:3}", percentage);
-  this->timer->StopTimer();
+  this->StopTimer();
 
   const double estimatedTime =
-    (progressPercentage <= 1e-4) ? 0 : timer->GetElapsedTime() / progressPercentage;
+    (progressPercentage <= 1e-4) ? 0 : this->GetElapsedTime() / progressPercentage;
   const int estimatedMin = estimatedTime / 60;
   const int estimatedSec = static_cast<int>(estimatedTime) % 60;
-  const int elapsedMin = timer->GetElapsedTime() / 60;
-  const int elapsedSec = static_cast<int>(timer->GetElapsedTime()) % 60;
+  const int elapsedMin = this->GetElapsedTime() / 60;
+  const int elapsedSec = static_cast<int>(this->GetElapsedTime()) % 60;
 
   const std::string time =
     std::format("{:02}:{:02}/{:02}:{:02}", elapsedMin, elapsedSec, estimatedMin, estimatedSec);

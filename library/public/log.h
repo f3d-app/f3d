@@ -4,6 +4,7 @@
 #include "export.h"
 
 /// @cond
+#include <chrono>
 #include <functional>
 #include <sstream>
 #include <string>
@@ -36,7 +37,7 @@ public:
   class ProgressBar
   {
   public:
-    ProgressBar(vtkTimerLog* timerLog, std::string barTitle);
+    ProgressBar(std::string barTitle);
     ~ProgressBar();
     void operator()(float progressPercentage);
     ProgressBar(const ProgressBar& other) = delete;
@@ -44,8 +45,24 @@ public:
     ProgressBar(const ProgressBar&& other) = delete;
     ProgressBar& operator=(const ProgressBar&& other) = delete;
 
+    void StartTimer();
+    void StopTimer();
+    double GetElapsedTime();
+
+    std::string GetTitle()
+    {
+      return title;
+    }
+
+    void SetTitle(std::string newTitle)
+    {
+      this->title = std::move(newTitle);
+    }
+
+  protected:
     std::string title;
-    vtkTimerLog* timer;
+    std::chrono::time_point<std::chrono::steady_clock> startTimer;
+    std::chrono::time_point<std::chrono::steady_clock> endTimer;
   };
 
   /**

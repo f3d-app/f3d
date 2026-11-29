@@ -121,8 +121,8 @@ public:
   {
     log::ProgressBar progressBar;
 
-    CLIProgressBarDataStruct(vtkTimerLog* timer, std::string title)
-      : progressBar(timer, std::move(title))
+    CLIProgressBarDataStruct(std::string title)
+      : progressBar(std::move(title))
     {
     }
   };
@@ -166,7 +166,7 @@ public:
         progressData->progressBar(progress);
       });
     importer->AddObserver(vtkCommand::ProgressEvent, progressCallback);
-    data->progressBar.timer->StartTimer();
+    data->progressBar.StartTimer();
   }
 
   void Load(const std::vector<std::pair<std::string, vtkSmartPointer<vtkImporter>>>& importers)
@@ -214,7 +214,7 @@ public:
       title = std::format("Loading {}", fileName);
     }
 
-    scene_impl::internals::CLIProgressBarDataStruct cliCallbackData(timer, title);
+    scene_impl::internals::CLIProgressBarDataStruct cliCallbackData(title);
 
     scene_impl::internals::CreateCLIProgressBarAndCallback(&cliCallbackData, this->MetaImporter);
 
