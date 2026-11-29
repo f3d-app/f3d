@@ -1,4 +1,5 @@
 #include "vtkF3DImageImporter.h"
+#include "vtkF3DLinearColorSpaceFilter.h"
 
 #include <vtkCommand.h>
 #include <vtkFloatArray.h>
@@ -63,7 +64,23 @@ void vtkF3DImageImporter::ImportActors(vtkRenderer* renderer)
   const int h = extent[3] - extent[2] + 1;
 
   vtkNew<vtkTexture> texture;
+
+  // HDR and EXR files are expressed in linear color space
+  // All other ones so far are gamma-corrected
+ 
+  // sRGB flag has no effect on 16-bit texture, so a filter linearizes them
+
+  if(this->ImageHint != "hdr" && this->ImageHint != "exr")
+  {
+	  vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
+	  colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
+	  texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
+	  texture->UseSRGBColorSpaceOn();
+  }
+  else
+  {
   texture->SetInputConnection(reader->GetOutputPort());
+  }
   texture->SetColorModeToDirectScalars();
 
   vtkNew<vtkPolyData> polydata;
@@ -94,14 +111,6 @@ void vtkF3DImageImporter::ImportActors(vtkRenderer* renderer)
   vtkNew<vtkPolyDataMapper> mapper;
   mapper->SetInputData(polydata);
   actor->SetMapper(mapper);
-
-  // HDR and EXR files are expressed in linear color space
-  // All other ones so far are gamma-corrected
-  if (this->ImageHint != "hdr" && this->ImageHint != "exr")
-  {
-    texture->UseSRGBColorSpaceOn();
-  }
-
   actor->GetProperty()->LightingOff();
   actor->SetTexture(texture);
   renderer->AddActor(actor);

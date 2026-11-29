@@ -9,6 +9,7 @@
 #include "vtkF3DCachedSpecularTexture.h"
 #include "vtkF3DDisplayDepthRenderPass.h"
 #include "vtkF3DInteractorStyle.h"
+#include "vtkF3DLinearColorSpaceFilter.h"
 #include "vtkF3DOpenGLGridMapper.h"
 #include "vtkF3DOverlayRenderPass.h"
 #include "vtkF3DPointSplatMapper.h"
@@ -96,6 +97,8 @@
 #include <vtksys/FStream.hxx>
 #include <vtksys/MD5.h>
 #include <vtksys/SystemTools.hxx>
+#include <vtkNew.h>
+
 
 #if F3D_MODULE_UI
 #include "F3DStyle.h"
@@ -207,11 +210,17 @@ vtkSmartPointer<vtkTexture> GetTexture(const fs::path& filePath, bool isSRGB = f
         reader->SetFileName(fullPath.c_str());
         reader->Update();
         texture = vtkSmartPointer<vtkTexture>::New();
-        texture->SetInputConnection(reader->GetOutputPort());
         if (isSRGB)
         {
+		vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
+		colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
+		texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
           texture->UseSRGBColorSpaceOn();
         }
+	else
+	{
+		texture->SetInputConnection(reader->GetOutputPort());
+	}
         texture->InterpolateOn();
         texture->SetColorModeToDirectScalars();
         return texture;

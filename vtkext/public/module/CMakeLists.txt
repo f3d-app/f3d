@@ -42,6 +42,7 @@ set(classes
   vtkF3DGLTFDocumentLoader
   vtkF3DGLTFImporter
   vtkF3DImporter
+  vtkF3DLinearColorSpaceFilter
   )
 
 if(NOT F3D_USE_EXTERNAL_MINIZ)

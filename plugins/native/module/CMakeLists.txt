@@ -4,7 +4,9 @@ set(classes
   vtkF3DSPZReader
   vtkF3DSplatReader
   vtkF3DPLYReader
-  )
+)
+
+
 
 if(F3D_MODULE_WEBP)
   list(APPEND classes vtkF3DSOGReader)
