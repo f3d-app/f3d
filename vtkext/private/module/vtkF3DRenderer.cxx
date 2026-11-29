@@ -51,6 +51,7 @@
 #include <vtkMathUtilities.h>
 #include <vtkMatrix4x4.h>
 #include <vtkMultiBlockDataSet.h>
+#include <vtkNew.h>
 #include <vtkObjectFactory.h>
 #include <vtkOpaquePass.h>
 #include <vtkOpenGLFXAAPass.h>
@@ -97,7 +98,6 @@
 #include <vtksys/FStream.hxx>
 #include <vtksys/MD5.h>
 #include <vtksys/SystemTools.hxx>
-#include <vtkNew.h>
 
 
 #if F3D_MODULE_UI
@@ -212,14 +212,14 @@ vtkSmartPointer<vtkTexture> GetTexture(const fs::path& filePath, bool isSRGB = f
         texture = vtkSmartPointer<vtkTexture>::New();
         if (isSRGB)
         {
-		vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
-		colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
-		texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
+          vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
+	  colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
+	  texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
           texture->UseSRGBColorSpaceOn();
         }
 	else
 	{
-		texture->SetInputConnection(reader->GetOutputPort());
+	  texture->SetInputConnection(reader->GetOutputPort());
 	}
         texture->InterpolateOn();
         texture->SetColorModeToDirectScalars();

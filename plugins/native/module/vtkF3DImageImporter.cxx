@@ -70,16 +70,16 @@ void vtkF3DImageImporter::ImportActors(vtkRenderer* renderer)
  
   // sRGB flag has no effect on 16-bit texture, so a filter linearizes them
 
-  if(this->ImageHint != "hdr" && this->ImageHint != "exr")
+  if (this->ImageHint != "hdr" && this->ImageHint != "exr")
   {
-	  vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
-	  colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
-	  texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
-	  texture->UseSRGBColorSpaceOn();
+	vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
+	colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
+	texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
+	texture->UseSRGBColorSpaceOn();
   }
   else
   {
-  texture->SetInputConnection(reader->GetOutputPort());
+  	texture->SetInputConnection(reader->GetOutputPort());
   }
   texture->SetColorModeToDirectScalars();
 

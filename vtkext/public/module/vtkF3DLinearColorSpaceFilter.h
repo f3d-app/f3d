@@ -1,22 +1,22 @@
 #ifndef vtkF3DLinearColorSpaceFilter_h
 #define vtkF3DLinearColorSpaceFilter_h
-#include <vtkImageAlgorithm.h>
 #include "vtkextModule.h"
+#include <vtkImageAlgorithm.h>
 
 class VTKEXT_EXPORT vtkF3DLinearColorSpaceFilter : public vtkImageAlgorithm
 {
-	public:
-		static vtkF3DLinearColorSpaceFilter* New();
-		vtkTypeMacro(vtkF3DLinearColorSpaceFilter,vtkImageAlgorithm);
-	protected:
-		vtkF3DLinearColorSpaceFilter() = default;
-		~vtkF3DLinearColorSpaceFilter() override = default;
-	
-	int RequestData(vtkInformation*,vtkInformationVector**,vtkInformationVector*) override;
+public:
+  static vtkF3DLinearColorSpaceFilter* New();
+  vtkTypeMacro(vtkF3DLinearColorSpaceFilter,vtkImageAlgorithm);
+protected:
+  vtkF3DLinearColorSpaceFilter() = default;
+  ~vtkF3DLinearColorSpaceFilter() override = default;
 
-	private:
-	vtkF3DLinearColorSpaceFilter(const vtkF3DLinearColorSpaceFilter&) = delete;
-	void operator=(const vtkF3DLinearColorSpaceFilter&) = delete;
+  int RequestData(vtkInformation*,vtkInformationVector**,vtkInformationVector*) override;
+
+private:
+  vtkF3DLinearColorSpaceFilter(const vtkF3DLinearColorSpaceFilter&) = delete;
+  void operator=(const vtkF3DLinearColorSpaceFilter&) = delete;
 };
 
 #endif
