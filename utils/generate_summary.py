@@ -1,6 +1,7 @@
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from argparse import ArgumentParser
@@ -175,10 +176,11 @@ def print_summary(
                 img2 = Image.open(output).convert("RGB")
 
                 diff = ImageChops.difference(img1, img2)
-                diff.save(output.parent / "diff.png")
+                diff_path = output.with_name(f"{output.stem}.diff.png")
+                diff.save(diff_path)
                 baseline = image_markdown(reference, token, upload)
                 result = image_markdown(output, token, upload)
-                diff_img = image_markdown(output.parent / "diff.png", token, upload)
+                diff_img = image_markdown(diff_path, token, upload)
                 print("#### Images")
                 print_table(
                     ["Baseline", "Output", "Diff"], [baseline, result, diff_img]
