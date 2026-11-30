@@ -57,6 +57,10 @@
 
 #include <vtkOSOpenGLRenderWindow.h>
 
+#ifdef __APPLE__
+#include <vtkCocoaRenderWindow.h>
+#endif
+
 #include <sstream>
 
 namespace fs = std::filesystem;
@@ -178,6 +182,14 @@ window_impl::window_impl(const options& options, const std::optional<Type>& type
     assert(false); // Unreachable
 #endif
   }
+  else if (type == Type::COCOA)
+  {
+#ifdef __APPLE__
+    this->Internals->RenWin = vtkSmartPointer<vtkCocoaRenderWindow>::New();
+#else
+    assert(false); // Unreachable
+#endif
+  }
   else if (type == Type::WASM)
   {
 #ifdef __EMSCRIPTEN__
@@ -203,8 +215,8 @@ window_impl::window_impl(const options& options, const std::optional<Type>& type
     this->Internals->RenWin = internals::AutoBackendWindow();
   }
 
-  // COCOA and WASM are not handled explicitly
-  // as there is no helper method to create them in engine
+  // WASM is not handled explicitly
+  // as there is no helper method to create it in engine
   if (this->Internals->RenWin == nullptr)
   {
     throw engine::no_window_exception("Cannot create a window");

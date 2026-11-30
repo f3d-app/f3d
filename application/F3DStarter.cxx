@@ -1622,6 +1622,11 @@ int F3DStarter::Start(int argc, char** argv)
         this->Internals->Engine = std::make_unique<f3d::engine>(f3d::engine::createXR());
         // LCOV_EXCL_STOP
       }
+      else if (this->Internals->AppOptions.RenderingBackend == "cocoa")
+      {
+        this->Internals->Engine =
+          std::make_unique<f3d::engine>(f3d::engine::createCOCOA(offscreen));
+      }
       else
       {
         if (this->Internals->AppOptions.RenderingBackend != "auto")

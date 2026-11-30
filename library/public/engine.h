@@ -87,6 +87,18 @@ public:
   [[nodiscard]] static engine createWGL(bool offscreen = false);
 
   /**
+   * Create an engine with a COCOA window.
+   * Works on macOS only.
+   * Optionally, the window can be hidden by setting offscreen to true.
+   *
+   * Throws a context::loading_exception if a needed graphic library cannot be loaded.
+   * Throws a context::symbol_exception if a needed symbol cannot be found in graphic library.
+   * Throws a engine::no_window_exception if the window cannot be created for another reason.
+   * Throws a engine::cache_exception if the default cache directory cannot be used.
+   */
+  [[nodiscard]] static engine createCOCOA(bool offscreen = false);
+
+  /**
    * Create an engine with an offscreen EGL window.
    * If several GPU are available, the environment variable
    * `VTK_DEFAULT_EGL_DEVICE_INDEX` allows its selection.

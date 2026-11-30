@@ -129,6 +129,16 @@ extern "C"
   F3D_EXPORT f3d_engine_t* f3d_engine_create_osmesa();
 
   /**
+   * @brief Create an engine with a COCOA window (macOS only).
+   *
+   * The returned engine must be deleted with f3d_engine_destroy().
+   *
+   * @param offscreen If non-zero, the window will be hidden.
+   * @return Engine handle, NULL on failure.
+   */
+  F3D_EXPORT f3d_engine_t* f3d_engine_create_cocoa(int offscreen);
+
+  /**
    * @brief Create an engine with an external window.
    *
    * A context to retrieve OpenGL symbols is required.
