@@ -38,10 +38,16 @@ public:
     ProgressBar(std::string barTitle);
     ~ProgressBar();
 
+    /**
+     * Prints or Updates the progress bar, according to predetermined progressbar format.
+     * it will print out the title, elapsed time, estimated time, and also the percentage bar.
+     * Note: it prints through the F3DLog::Progress
+     */
     void operator()(float progressPercentage);
 
     ProgressBar(const ProgressBar& other) = delete;
     ProgressBar& operator=(const ProgressBar& other) = delete;
+
   private:
     std::string Title;
     std::chrono::time_point<std::chrono::steady_clock> StartTimer;
