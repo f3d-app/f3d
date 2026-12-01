@@ -42,9 +42,9 @@ public:
 
     ProgressBar(const ProgressBar& other) = delete;
     ProgressBar& operator=(const ProgressBar& other) = delete;
-  protected:
-    std::string title;
-    std::chrono::time_point<std::chrono::steady_clock> startTimer;
+  private:
+    std::string Title;
+    std::chrono::time_point<std::chrono::steady_clock> StartTimer;
   };
 
   /**

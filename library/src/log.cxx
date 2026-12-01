@@ -66,8 +66,8 @@ static std::string GenerateCLIBarString(
 
 //----------------------------------------------------------------------------
 log::ProgressBar::ProgressBar(std::string barTitle)
-  : title(std::move(barTitle))
-  , startTimer(std::chrono::steady_clock::now())
+  : Title(std::move(barTitle))
+  , StartTimer(std::chrono::steady_clock::now())
 {
   detail::init::initialize();
   F3DLog::StartProgress();
@@ -92,7 +92,7 @@ void log::ProgressBar::operator()(const float progressPercentage)
 
   const int percentage = std::round(100 * progressPercentage);
   const std::string percentageStr = std::format("{:3}", percentage);
-  const double elapsedTime = (this->startTimer - std::chrono::steady_clock::now()).count();
+  const double elapsedTime = (this->StartTimer - std::chrono::steady_clock::now()).count();
 
   const double estimatedTime = (progressPercentage <= 1e-4) ? 0 : elapsedTime / progressPercentage;
   const int estimatedMin = estimatedTime / 60;
@@ -104,7 +104,7 @@ void log::ProgressBar::operator()(const float progressPercentage)
     std::format("{:02}:{:02}/{:02}:{:02}", elapsedMin, elapsedSec, estimatedMin, estimatedSec);
 
   const std::string progressFormat =
-    std::format("{} : {}% |{}| [{}]", this->title, percentageStr, bar, time);
+    std::format("{} : {}% |{}| [{}]", this->Title, percentageStr, bar, time);
   F3DLog::Progress(progressFormat);
 };
 
