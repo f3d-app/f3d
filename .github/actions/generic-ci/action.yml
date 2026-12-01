@@ -343,7 +343,7 @@ runs:
       if: ${{ always() && steps.test.outcome == 'failure' }}
       shell: bash
       working-directory: ${{github.workspace}}
-      run: python source/utils/generate_summary.py --source_dir source --build_dir build --upload build/junit.xml >> $GITHUB_STEP_SUMMARY
+      run: python source/utils/generate_summary.py build --upload >> $GITHUB_STEP_SUMMARY
 
     - name: Install (ALL)
       shell: bash
