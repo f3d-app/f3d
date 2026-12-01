@@ -127,33 +127,6 @@ public:
     }
   };
 
-  template<std::size_t N>
-  static std::string GenerateCLIBarString(
-    double progress, int barCount, const std::array<std::string_view, N>& strRamp)
-  {
-    std::string bar;
-    double filledBars;
-    const double lastBarProgression = std::modf(progress * barCount, &filledBars);
-    int totalFilled = static_cast<int>(filledBars);
-    for (int i = 0; i < filledBars; i++)
-    {
-      bar += strRamp.back();
-    }
-    if (filledBars < barCount)
-    {
-      const size_t charRampIdx =
-        static_cast<size_t>(std::round(lastBarProgression * (strRamp.size() - 1)));
-      bar += strRamp[charRampIdx];
-      totalFilled++;
-    }
-    while (totalFilled < barCount)
-    {
-      bar += strRamp.front();
-      totalFilled++;
-    }
-    return bar;
-  }
-
   void CreateCLIProgressBarAndCallback(CLIProgressBarDataStruct* data, vtkF3DMetaImporter* importer)
   {
     vtkNew<vtkCallbackCommand> progressCallback;
