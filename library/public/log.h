@@ -45,16 +45,6 @@ public:
     void StopTimer();
     double GetElapsedTime();
 
-    std::string GetTitle()
-    {
-      return title;
-    }
-
-    void SetTitle(std::string newTitle)
-    {
-      this->title = std::move(newTitle);
-    }
-
   protected:
     std::string title;
     std::chrono::time_point<std::chrono::steady_clock> startTimer;
