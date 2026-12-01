@@ -59,5 +59,20 @@ int TestF3DFpsCounter(int argc, char* argv[])
     return EXIT_FAILURE;
   }
 
+  vtkNew<vtkF3DTestUIActor> slowActor;
+  slowActor->UpdateFpsValue(1.5);
+
+  if (slowActor->GetNumberOfFrameTimes() != 1)
+  {
+    std::cerr << "A frame slower than one second must be kept\n";
+    return EXIT_FAILURE;
+  }
+
+  if (slowActor->GetFpsValue() != 1)
+  {
+    std::cerr << "A 1.5s frame must report 1 fps, got " << slowActor->GetFpsValue() << "\n";
+    return EXIT_FAILURE;
+  }
+
   return EXIT_SUCCESS;
 }

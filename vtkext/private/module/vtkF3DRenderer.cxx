@@ -2703,8 +2703,8 @@ void vtkF3DRenderer::Render()
     GLint elapsed;
     glGetQueryObjectiv(this->Timer, GL_QUERY_RESULT, &elapsed);
 
-    // Get min between CPU frame time and GPU frame time
-    elapsedTime = std::min(elapsedTime, elapsed * 1e-9);
+    // Frame time is the slower of the CPU and GPU times
+    elapsedTime = std::max(elapsedTime, elapsed * 1e-9);
 #endif
 
     this->UIActor->UpdateFpsValue(elapsedTime);
