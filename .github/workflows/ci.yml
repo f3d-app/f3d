@@ -153,7 +153,7 @@ jobs:
         with:
           versions_file: ./source/.github/workflows/versions.json
           build_type: fast
-          vtk_version: v9.7.0
+          vtk_version: v9.7.2
           optdeps_label: no-optdeps
           exclude_deprecated_label: exclude-deprecated
           lfs_sha: ${{ needs.cache_lfs.outputs.lfs_sha}}
