@@ -289,8 +289,8 @@ struct vtkF3DQuakeMDLImporter::vtkInternals
         // Recover XYZ
         vertexNum[j] = triangles[i].vertex[j];
         double xyz[3] = { static_cast<double>(frame->verts[vertexNum[j]].xyz[0]),
-          static_cast<double>(frame->verts[vertexNum[j]].xyz[1] - 2),
-          static_cast<double>(frame->verts[vertexNum[j]].xyz[2] + 1) };
+          static_cast<double>(frame->verts[vertexNum[j]].xyz[1]),
+          static_cast<double>(frame->verts[vertexNum[j]].xyz[2]) };
 
         // Calculate real vertex position
         for (int k = 0; k < 3; k++)
