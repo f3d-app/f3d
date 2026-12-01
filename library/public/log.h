@@ -40,8 +40,6 @@ public:
     void operator()(float progressPercentage);
     ProgressBar(const ProgressBar& other) = delete;
     ProgressBar& operator=(const ProgressBar& other) = delete;
-    ProgressBar(const ProgressBar&& other) = delete;
-    ProgressBar& operator=(const ProgressBar&& other) = delete;
 
     void StartTimer();
     void StopTimer();
