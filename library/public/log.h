@@ -37,18 +37,14 @@ public:
   public:
     ProgressBar(std::string barTitle);
     ~ProgressBar();
+
     void operator()(float progressPercentage);
+
     ProgressBar(const ProgressBar& other) = delete;
     ProgressBar& operator=(const ProgressBar& other) = delete;
-
-    void StartTimer();
-    void StopTimer();
-    double GetElapsedTime();
-
   protected:
     std::string title;
     std::chrono::time_point<std::chrono::steady_clock> startTimer;
-    std::chrono::time_point<std::chrono::steady_clock> endTimer;
   };
 
   /**

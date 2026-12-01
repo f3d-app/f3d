@@ -139,7 +139,6 @@ public:
         progressData->progressBar(progress);
       });
     importer->AddObserver(vtkCommand::ProgressEvent, progressCallback);
-    data->progressBar.StartTimer();
   }
 
   void Load(const std::vector<std::pair<std::string, vtkSmartPointer<vtkImporter>>>& importers)
