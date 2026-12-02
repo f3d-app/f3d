@@ -43,6 +43,7 @@ protected:
   vtkF3DHookShaderRenderPass() = default;
   ~vtkF3DHookShaderRenderPass() override = default;
 
+private:
   vtkSmartPointer<vtkRenderPass> DelegatePass;
 };
 
