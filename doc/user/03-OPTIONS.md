@@ -1101,12 +1101,18 @@ Enable neutral _Tone Mapping_. This technique maps colors properly to the monito
 ### `--final-shader` (_string_)
 
 Add a final shader to the output image. See the [final shader documentation](11-FINAL_SHADER.md) for more details.
+Ignored if `--final-shader-file` option is specified.
 
 #### compare
 
 | OFF                                                                     | ON (grayscale shader)                                |
 | ----------------------------------------------------------------------- | ---------------------------------------------------- |
 | ![Damaged Helmet baseline render](./images/damaged_helmet_baseline.png) | ![final shader gray](./images/final_shader_gray.png) |
+
+### `--final-shader-file=<name>` (_string_)
+
+Set a _final shader file_ to add to the output image. See the [final shader documentation](11-FINAL_SHADER.md) for more details.
+Takes precedence over `--final-shader`.
 
 ### `--display-depth` (_bool_, default: `false`)
 

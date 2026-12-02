@@ -12,6 +12,31 @@ f3d model.obj --final-shader "$(cat final.glsl)"
 
 For other operating systems and shells, adapt the command.
 
+## Shader files
+
+It is possible to specify a shader file using the `--final-shader-file` option.
+The value of the option can be an absolute path to an image file, a relative path, a filename or a filestem.
+If it is not an absolute path, these directories are used to find the file (in this order):
+
+- Linux: `${XDG_CONFIG_HOME}/f3d/shaders`, `~/.config/f3d/shaders`, `/etc/f3d/shaders`, `/usr/share/f3d/shaders`, `[install_dir]/share/f3d/shaders`
+- Windows: `%APPDATA%\f3d\shaders`, `[install_dir]\share\f3d\configs\shaders`
+- macOS: `${XDG_CONFIG_HOME}/f3d/shaders`, `~/.config/f3d/shaders`, `/usr/local/etc/f3d/shaders`, `f3d.app/Contents/Resources/configs/shaders`
+
+The first existing file found is used.
+If it is a filestem, `.glsl` is automatically appended when searching the file.
+
+If `--final-shader-file` is specified, `--final-shader` is ignored.
+
+```bash
+f3d model.obj --final-shader-file=negative
+```
+
+## Predefined shaders
+
+| Name     | Description                     |
+| -------- | ------------------------------- |
+| negative | Inverts the colors of the image |
+
 ## Requirements
 
 Implement the function `vec4 pixel(vec2 uv)`.

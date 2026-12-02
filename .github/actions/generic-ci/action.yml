@@ -345,24 +345,10 @@ runs:
       working-directory: ${{github.workspace}}
       run: python source/utils/generate_summary.py build --upload >> $GITHUB_STEP_SUMMARY
 
-    - name: Install (ALL)
+    - name: Install
       shell: bash
       working-directory: ${{github.workspace}}/build
       run: cmake --install .
-
-    - name: Install (mimetypes on Linux)
-      if: runner.os == 'Linux'
-      shell: bash
-      working-directory: ${{github.workspace}}/build
-      run: cmake --install . --component mimetypes
-
-    - name: Install optional component for libf3d
-      shell: bash
-      working-directory: ${{github.workspace}}/build
-      run: |
-        cmake --install . --component sdk
-        cmake --install . --component configuration
-        cmake --install . --component colormaps
 
     - name: Build and configure python externally
       if: |

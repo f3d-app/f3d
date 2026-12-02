@@ -831,6 +831,11 @@
           "valueHelper": "<GLSL code>"
         },
         {
+          "longName": "final-shader-file",
+          "helpText": "Specify a final shader file, overrides \"final-shader\"",
+          "valueHelper": "<filePath/filename/fileStem>"
+        },
+        {
           "longName": "display-depth",
           "helpText": "Display depth buffer as grayscale image or with a colormap if \"--scalar-coloring\" is specified",
           "valueHelper": "<bool>",
