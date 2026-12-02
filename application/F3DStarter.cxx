@@ -1,6 +1,5 @@
 #include "F3DStarter.h"
 
-#include "F3DColorMapTools.h"
 #include "F3DConfig.h"
 #include "F3DConfigFileTools.h"
 #include "F3DException.h"
@@ -8,6 +7,7 @@
 #include "F3DNSDelegate.h"
 #include "F3DOptionsTools.h"
 #include "F3DPluginsTools.h"
+#include "F3DResourcesTools.h"
 #include "F3DSystemTools.h"
 
 #if F3D_MODULE_DMON
@@ -131,6 +131,7 @@ public:
     std::vector<int> Resolution;
     std::vector<int> Position;
     std::string ColorMapFile;
+    std::string FinalShaderFile;
     std::string OpacityMapFile;
     CameraConfiguration CamConf;
     std::string Reference;
@@ -1041,6 +1042,7 @@ public:
     this->ParseOption(appOptions, "resolution", this->AppOptions.Resolution);
     this->ParseOption(appOptions, "position", this->AppOptions.Position);
     this->ParseOption(appOptions, "colormap-file", this->AppOptions.ColorMapFile);
+    this->ParseOption(appOptions, "final-shader-file", this->AppOptions.FinalShaderFile);
     this->ParseOption(appOptions, "volume-opacity-file", this->AppOptions.OpacityMapFile);
 
     this->ParseOption(appOptions, "camera-position", this->AppOptions.CamConf.CameraPosition);
@@ -1069,16 +1071,33 @@ public:
     const std::string& colorMapFile = this->AppOptions.ColorMapFile;
     if (!colorMapFile.empty())
     {
-      const fs::path fullPath = F3DColorMapTools::Find(colorMapFile);
+      const fs::path fullPath = F3DResourcesTools::FindImage(colorMapFile);
 
       if (!fullPath.empty())
       {
-        this->LibOptions.model.scivis.colormap = F3DColorMapTools::Read(fullPath);
+        this->LibOptions.model.scivis.colormap = F3DResourcesTools::ReadColorMap(fullPath);
       }
       else
       {
         f3d::log::error("Cannot find the colormap ", colorMapFile);
         this->LibOptions.model.scivis.colormap = f3d::colormap_t();
+      }
+    }
+
+    // final-shader-file and final-shader are interdependent
+    const std::string& finalShaderFile = this->AppOptions.FinalShaderFile;
+    if (!finalShaderFile.empty())
+    {
+      const fs::path fullPath = F3DResourcesTools::FindShader(finalShaderFile);
+
+      if (!fullPath.empty())
+      {
+        this->LibOptions.render.effect.final_shader = F3DResourcesTools::ReadShader(fullPath);
+      }
+      else
+      {
+        f3d::log::error("Cannot find the final shader ", finalShaderFile);
+        this->LibOptions.render.effect.final_shader = "";
       }
     }
 
@@ -1088,7 +1107,7 @@ public:
       std::filesystem::is_regular_file(opacityMapFile))
     {
       const fs::path fullPath(f3d::utils::collapsePath(opacityMapFile));
-      this->LibOptions.model.scivis.opacity_map = F3DColorMapTools::ReadOpacity(fullPath);
+      this->LibOptions.model.scivis.opacity_map = F3DResourcesTools::ReadOpacity(fullPath);
 
       const std::vector<double>& opacityMap = this->LibOptions.model.scivis.opacity_map;
       if (opacityMap.empty())
