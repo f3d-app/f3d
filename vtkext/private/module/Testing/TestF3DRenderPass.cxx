@@ -19,7 +19,6 @@ int TestF3DRenderPass(int argc, char* argv[])
   taaP->Print(std::cout);
 
   vtkNew<vtkF3DHexagonalBokehBlurPass> bokeh;
-  bokeh->SetDelegatePass(pass);
   bokeh->Print(std::cout);
 
   bokeh->SetCircleOfConfusionRadius(30.f);

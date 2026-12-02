@@ -234,10 +234,6 @@ void vtkF3DRenderPass::Initialize(const vtkRenderState* s)
   this->ReleaseGraphicsResources(glRenderer->GetRenderWindow());
 
   // background pass, setup framebuffer, clear and draw skybox
-  const vtkNew<vtkOpaquePass> bgP;
-  vtkNew<vtkCameraPass> bgCamP;
-  bgCamP->SetDelegatePass(bgP);
-
   this->BackgroundPass = vtkSmartPointer<vtkF3DPreserveCameraFramebufferPass>::New();
   this->BackgroundPass->SetColorFormat(vtkTextureObject::Float16);
 
@@ -245,11 +241,13 @@ void vtkF3DRenderPass::Initialize(const vtkRenderState* s)
   {
     vtkNew<vtkF3DHexagonalBokehBlurPass> blur;
     blur->SetCircleOfConfusionRadius(this->CircleOfConfusionRadius);
-    blur->SetDelegatePass(bgCamP);
     this->BackgroundPass->SetDelegatePass(blur);
   }
   else
   {
+    const vtkNew<vtkOpaquePass> bgP;
+    vtkNew<vtkCameraPass> bgCamP;
+    bgCamP->SetDelegatePass(bgP);
     this->BackgroundPass->SetDelegatePass(bgCamP);
   }
 
