@@ -118,32 +118,6 @@ void vtkF3DHexagonalBokehBlurPass::InitializeGraphicsResources(
 }
 
 //------------------------------------------------------------------------------
-void vtkF3DHexagonalBokehBlurPass::RenderDelegate(const vtkRenderState* s, int width, int height)
-{
-  this->PreRender(s);
-
-  this->FrameBufferObject->GetContext()->GetState()->PushFramebufferBindings();
-  this->FrameBufferObject->Bind();
-
-  this->FrameBufferObject->AddColorAttachment(0, this->BackgroundTexture);
-  this->FrameBufferObject->ActivateDrawBuffers(1);
-  this->FrameBufferObject->StartNonOrtho(width, height);
-
-  vtkOpenGLRenderer* glRen = vtkOpenGLRenderer::SafeDownCast(s->GetRenderer());
-
-  glRen->GetState()->vtkglClear(GL_COLOR_BUFFER_BIT);
-
-  this->DelegatePass->Render(s);
-  this->NumberOfRenderedProps += this->DelegatePass->GetNumberOfRenderedProps();
-
-  this->FrameBufferObject->RemoveColorAttachments(1);
-
-  this->FrameBufferObject->GetContext()->GetState()->PopFramebufferBindings();
-
-  this->PostRender(s);
-}
-
-//------------------------------------------------------------------------------
 void vtkF3DHexagonalBokehBlurPass::RenderDirectionalBlur(
   vtkOpenGLRenderWindow* renWin, int width, int height)
 {
@@ -237,6 +211,10 @@ void vtkF3DHexagonalBokehBlurPass::RenderRhomboidBlur(
     ssImpl << "  vec3 color2 = BlurTexture(diagonalBlurTexture, texCoord, blurDir).rgb;\n";
     ssImpl << "  gl_FragData[0] = vec4((color1 + color2) / 3.0, 1.0);\n";
 
+    // Input texture is linear color to have correct accumulation,
+    // so we need to apply gamma correction
+    ssImpl << "  gl_FragData[0].rgb = pow(gl_FragData[0].rgb, vec3(1.0 / 2.2));\n";
+
     vtkShaderProgram::Substitute(FSSource, "//VTK::FSQ::Impl", ssImpl.str());
 
     this->RhomboidQuadHelper = new vtkOpenGLQuadHelper(renWin,
@@ -282,8 +260,6 @@ void vtkF3DHexagonalBokehBlurPass::Render(const vtkRenderState* s)
   const vtkOpenGLState::ScopedglEnableDisable bsaver(ostate, GL_BLEND);
   const vtkOpenGLState::ScopedglEnableDisable dsaver(ostate, GL_DEPTH_TEST);
 
-  assert(this->DelegatePass != nullptr);
-
   // create FBO and texture
   int x = 0, y = 0, w, h;
   vtkFrameBufferObjectBase* fbo = s->GetFrameBuffer();
@@ -305,7 +281,24 @@ void vtkF3DHexagonalBokehBlurPass::Render(const vtkRenderState* s)
   ostate->vtkglViewport(x, y, w, h);
   ostate->vtkglScissor(x, y, w, h);
 
-  this->RenderDelegate(s, w, h);
+  // Render the skybox to the internal framebuffer
+  this->FrameBufferObject->GetContext()->GetState()->PushFramebufferBindings();
+  this->FrameBufferObject->Bind();
+
+  this->FrameBufferObject->AddColorAttachment(0, this->BackgroundTexture);
+  this->FrameBufferObject->ActivateDrawBuffers(1);
+  this->FrameBufferObject->StartNonOrtho(w, h);
+
+  for (int i = 0; i < s->GetPropArrayCount(); ++i)
+  {
+    vtkProp* prop = s->GetPropArray()[i];
+    prop->RenderOpaqueGeometry(r);
+    this->NumberOfRenderedProps++;
+  }
+
+  this->FrameBufferObject->RemoveColorAttachments(1);
+
+  this->FrameBufferObject->GetContext()->GetState()->PopFramebufferBindings();
 
   ostate->vtkglDisable(GL_BLEND);
   ostate->vtkglDisable(GL_DEPTH_TEST);

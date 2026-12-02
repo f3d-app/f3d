@@ -243,7 +243,6 @@ vtkF3DRenderer::vtkF3DRenderer()
   this->EnvMapPrefiltered->HalfPrecisionOff();
 
   this->SkyboxActor->SetProjection(vtkSkybox::Sphere);
-  this->SkyboxActor->GammaCorrectOn();
   this->SkyboxActor->VisibilityOff();
 
 #if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 7, 20261016)
@@ -1906,6 +1905,7 @@ void vtkF3DRenderer::ConfigureHDRISkybox()
 {
   this->SkyboxActor->SetTexture(this->HDRITexture);
   this->SkyboxActor->SetVisibility(this->HDRISkyboxVisible);
+  this->SkyboxActor->SetGammaCorrect(!this->UseBlurBackground);
   this->HDRISkyboxConfigured = true;
 }
 
@@ -2104,6 +2104,7 @@ void vtkF3DRenderer::SetUseBlurBackground(bool use)
   if (this->UseBlurBackground != use)
   {
     this->UseBlurBackground = use;
+    this->HDRISkyboxConfigured = false;
     this->RenderPassesConfigured = false;
     this->CheatSheetConfigured = false;
   }
