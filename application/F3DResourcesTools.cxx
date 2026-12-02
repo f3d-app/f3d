@@ -6,12 +6,10 @@
 #include "log.h"
 #include "utils.h"
 
+#include <cassert>
 #include <cstdint>
-#include <filesystem>
 #include <fstream>
 #include <sstream>
-#include <string>
-#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -100,12 +98,8 @@ fs::path FindShader(const std::string& str)
 
 std::string ReadShader(const fs::path& path)
 {
-  std::ifstream file(path, std::ios::in | std::ios::binary);
-  if (!file.is_open())
-  {
-    f3d::log::error("Cannot read final shader at ", path);
-    return {};
-  }
+  const std::ifstream file(path, std::ios::in | std::ios::binary);
+  assert(file.is_open());
 
   std::stringstream buffer;
   buffer << file.rdbuf();
