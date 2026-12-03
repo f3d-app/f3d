@@ -940,7 +940,6 @@ image window_impl::renderToImage(bool noBackground)
 
   vtkNew<vtkWindowToImageFilter> rtW2if;
   rtW2if->SetInput(this->Internals->RenWin);
-  rtW2if->ShouldRerenderOff();
 
   if (noBackground)
   {
@@ -948,7 +947,6 @@ image window_impl::renderToImage(bool noBackground)
     // objects when saving to file with no background
     this->Internals->Renderer->SetBackground(0, 0, 0);
     rtW2if->SetInputBufferTypeToRGBA();
-    rtW2if->ShouldRerenderOn();
   }
 
   vtkNew<vtkImageExport> exporter;
