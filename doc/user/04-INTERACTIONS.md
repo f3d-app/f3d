@@ -104,6 +104,7 @@ Use these other hotkeys and interactions:
 - <kbd>F5</kbd>: reload current file group.
 - <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>: add files from dir of current file, reload the current file group, and reset the camera. The `--recursive-dir-add` CLI option controls recursive directory loading.
 - <kbd>F12</kbd>: take a screenshot, ie. render the current view to an image file.
+- <kbd>Shift</kbd>+<kbd>F12</kbd>: copy a screenshot to the clipboard. Requires a build with the `clip` module.
 - <kbd>Ctrl</kbd>+<kbd>F12</kbd>: take a minimal screenshot, ie. render the current view with no grid and no overlays to an image file with a transparent background.
 - <kbd>Ctrl</kbd>+<kbd>O</kbd>: open a file to load (file dialog). Requires a build with the `tinyfiledialogs` module.
 - <kbd>Ctrl</kbd>+<kbd>S</kbd>: save a statefile (file dialog). Requires a build with the `tinyfiledialogs` module.
