@@ -79,9 +79,11 @@ set(classes
   vtkF3DCachedSpecularTexture
   vtkF3DConsoleOutputWindow
   vtkF3DExternalRenderWindow
+  vtkF3DFixColorSpacePass
   vtkF3DFrameCapture
   vtkF3DGenericImporter
   vtkF3DHexagonalBokehBlurPass
+  vtkF3DHookShaderRenderPass
   vtkF3DInteractorEventRecorder
   vtkF3DInteractorStyle
   vtkF3DMemoryMesh
@@ -96,6 +98,7 @@ set(classes
   vtkF3DPostProcessFilter
   vtkF3DRenderPass
   vtkF3DRenderer
+  vtkF3DSkinningMorphingPass
   vtkF3DSolidBackgroundPass
   vtkF3DStochasticTransparentPass
   vtkF3DUIObserver

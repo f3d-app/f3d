@@ -4,6 +4,7 @@
 #include <vtkTestUtilities.h>
 
 #include "vtkF3DHexagonalBokehBlurPass.h"
+#include "vtkF3DHookShaderRenderPass.h"
 #include "vtkF3DRenderPass.h"
 #include "vtkF3DTAAPass.h"
 #include "vtkF3DUserRenderPass.h"
@@ -17,6 +18,9 @@ int TestF3DRenderPass(int argc, char* argv[])
 
   vtkNew<vtkF3DTAAPass> taaP;
   taaP->Print(std::cout);
+
+  vtkNew<vtkF3DHookShaderRenderPass> hookShader;
+  hookShader->Print(std::cout);
 
   vtkNew<vtkF3DHexagonalBokehBlurPass> bokeh;
   bokeh->Print(std::cout);

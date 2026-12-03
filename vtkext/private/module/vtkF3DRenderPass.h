@@ -58,7 +58,7 @@ public:
   vtkSetMacro(AnariLibrary, std::string);
 
   /**
-   * Modify shader code for matcap/gamma/skinning
+   * Modify shader code for matcap and IBL intensity
    */
   bool PreReplaceShaderValues(std::string& vertexShader, std::string& geometryShader,
     std::string& fragmentShader, vtkAbstractMapper* mapper, vtkProp* prop) override;
@@ -106,8 +106,6 @@ protected:
 
   vtkMTimeType InitializeTime = 0;
 
-  int LightComplexity = 0;
-
   std::vector<vtkProp*> BackgroundProps;
   std::vector<vtkProp*> MainOnTopProps;
   std::vector<vtkProp*> MainProps;
@@ -117,7 +115,6 @@ protected:
 
 private:
   void ReplaceMatCapShader(std::string& fragmentShader, vtkActor* actor, vtkPolyData* polyData);
-  void ReplaceSkinningMorphing(std::string& vertexShader, vtkActor* actor, vtkPolyData* polyData);
 };
 
 #endif
