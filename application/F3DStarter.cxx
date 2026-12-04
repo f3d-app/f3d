@@ -1214,6 +1214,9 @@ public:
       interactor.addBinding({.Bind = { mod_t::CTRL, "O" }, .Commands = {"open_file_dialog"}, .Group = "Others", .DocCallback = std::bind(docString, "Open File Dialog"), .Type = f3d::interactor::BindingType::OTHER, .Notify = true});
 #endif
       interactor.addBinding({.Bind = { mod_t::CTRL, "F12" }, .Commands = {"take_minimal_screenshot"}, .Group = "Others", .DocCallback = std::bind(docString, "Take a minimal screenshot")});
+#if F3D_MODULE_CLIP
+      interactor.addBinding({.Bind = { mod_t::CTRL_SHIFT, "F12" }, .Commands = {"take_minimal_screenshot_to_clipboard"}, .Group = "Others", .DocCallback = std::bind(docString, "Copy a minimal screenshot to the clipboard")});
+#endif
 
       // This replace an existing default binding command in the libf3d
       interactor.removeBinding({ mod_t::NONE, "Drop" });
@@ -3309,6 +3312,39 @@ void F3DStarter::AddCommands()
     f3d::interactor::command_documentation_t{ "take_minimal_screenshot [filename]",
       "take a minimal screenshot into provided file or --screenshot-filename" },
     complFilesystem);
+
+#if F3D_MODULE_CLIP
+  interactor.addCommand(
+    "take_minimal_screenshot_to_clipboard",
+    [this](const std::vector<std::string>&)
+    {
+      f3d::options& options = this->Internals->Engine->getOptions();
+      const f3d::options optionsCopy = options;
+      options.ui.scalar_bar = false;
+      options.ui.cheatsheet = false;
+      options.ui.console = false;
+      options.ui.filename = false;
+      options.ui.fps = false;
+      options.ui.metadata = false;
+      options.ui.animation_progress = "none";
+      options.ui.axis = false;
+      options.render.grid.enable = false;
+      try
+      {
+        this->Internals->Engine->getWindow().renderToImage(true).toClipboard();
+      }
+      catch (...)
+      {
+        this->Internals->Engine->setOptions(optionsCopy);
+        this->Render();
+        throw;
+      }
+      this->Internals->Engine->setOptions(optionsCopy);
+      this->Render();
+    },
+    f3d::interactor::command_documentation_t{ "take_minimal_screenshot_to_clipboard",
+      "copy a minimal screenshot to the clipboard" });
+#endif
 
   const auto statefileFilenameOrDefault = [this]()
   {

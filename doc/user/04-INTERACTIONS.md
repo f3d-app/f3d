@@ -106,6 +106,7 @@ Use these other hotkeys and interactions:
 - <kbd>F12</kbd>: take a screenshot, ie. render the current view to an image file.
 - <kbd>Shift</kbd>+<kbd>F12</kbd>: copy a screenshot to the clipboard. Requires a build with the `clip` module.
 - <kbd>Ctrl</kbd>+<kbd>F12</kbd>: take a minimal screenshot, ie. render the current view with no grid and no overlays to an image file with a transparent background.
+- <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>: copy a minimal screenshot to the clipboard. Requires a build with the `clip` module.
 - <kbd>Ctrl</kbd>+<kbd>O</kbd>: open a file to load (file dialog). Requires a build with the `tinyfiledialogs` module.
 - <kbd>Ctrl</kbd>+<kbd>S</kbd>: save a statefile (file dialog). Requires a build with the `tinyfiledialogs` module.
 - <kbd>Ctrl</kbd>+<kbd>L</kbd>: load a statefile (file dialog). Requires a build with the `tinyfiledialogs` module. Does nothing but warn if the file does not exist.

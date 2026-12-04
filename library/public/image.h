@@ -212,7 +212,7 @@ public:
    * Copy this image to the system clipboard.
    * Only 8-bit RGB and RGBA images are supported.
    *
-   * Throws an image::write_exception if the channel type or channel count is not supported,
+   * Throws an image::clipboard_exception if the channel type or channel count is not supported,
    * if clipboard support is not available, or if the image cannot be copied.
    */
   const image& toClipboard() const;
@@ -221,7 +221,7 @@ public:
    * Replace this image with the image from the system clipboard.
    * Only 8-bit RGB and RGBA images are supported.
    *
-   * Throws an image::write_exception if clipboard support is not available, if the clipboard
+   * Throws an image::clipboard_exception if clipboard support is not available, if the clipboard
    * image is not supported, or if the image cannot be read.
    */
   const image& setFromClipboard();
@@ -267,6 +267,15 @@ public:
   struct metadata_exception : public exception
   {
     explicit metadata_exception(const std::string& what = "");
+  };
+
+  /**
+   * An exception that can be thrown by the image
+   * when there is an error using the clipboard.
+   */
+  struct clipboard_exception : public exception
+  {
+    explicit clipboard_exception(const std::string& what = "");
   };
 
 private:
