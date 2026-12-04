@@ -2589,19 +2589,10 @@ f3d::image F3DStarter::TakeScreenshot(bool minimal)
     noBackground = true;
   }
 
-  try
-  {
-    f3d::image img = this->Internals->Engine->getWindow().renderToImage(noBackground);
-    this->Internals->Engine->setOptions(optionsCopy);
-    this->Render();
-    return img;
-  }
-  catch (...)
-  {
-    this->Internals->Engine->setOptions(optionsCopy);
-    this->Render();
-    throw;
-  }
+  f3d::image img = this->Internals->Engine->getWindow().renderToImage(noBackground);
+  this->Internals->Engine->setOptions(optionsCopy);
+  this->Render();
+  return img;
 }
 
 //----------------------------------------------------------------------------
