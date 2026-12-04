@@ -8,6 +8,7 @@ f3d_test(NAME TestSTEPDefines DATA cheese.stp PLUGIN occt ARGS -DSTEP.linear_def
 f3d_test(NAME TestIGESDefines DATA cheese.igs PLUGIN occt ARGS -DIGES.read_wire=0 --line-width=5 --up=+Z)
 f3d_test(NAME TestBREPDefines DATA cheese.brep PLUGIN occt ARGS -DBREP.linear_deflection=100 --up=+Z)
 f3d_test(NAME TestSTEPAssembly DATA two-parts-transform.stp PLUGIN occt ARGS --up=+Z)
+f3d_test(NAME TestIGESSubfigure DATA subfigure-instances.igs PLUGIN occt ARGS --up=+Z --camera-direction=-1,1,-1)
 f3d_test(NAME TestInvalidSTEP DATA invalid_truncated.stp PLUGIN occt ARGS --verbose REGEXP "failed to load scene" NO_BASELINE)
 f3d_test(NAME TestInvalidBREP DATA invalid_truncated.brep PLUGIN occt ARGS --verbose REGEXP "failed to load scene" NO_BASELINE)
 f3d_test(NAME TestFCStd DATA colored_visibility.FCStd PLUGIN occt ARGS --coloring-mode=direct --coloring-field=cells --up=+Z)
