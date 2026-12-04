@@ -838,7 +838,7 @@ const image& image::toClipboard() const
 }
 
 //----------------------------------------------------------------------------
-const image& image::setFromClipboard()
+image image::fromClipboard()
 {
 #if F3D_MODULE_CLIP
   clip::set_x11_wait_timeout(50);
@@ -894,13 +894,11 @@ const image& image::setFromClipboard()
     }
   }
 
-  *this = std::move(loaded);
+  return loaded;
 #else
   throw clipboard_exception(
     "Clipboard support is not available in this build, cannot read an image from the clipboard");
 #endif
-
-  return *this;
 }
 
 //----------------------------------------------------------------------------
