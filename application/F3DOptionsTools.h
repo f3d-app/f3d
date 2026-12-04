@@ -26,6 +26,7 @@ using OptionsEntries = std::vector<OptionsEntry>;
  * Initialization is string based for easier processing in F3DStarter::UpdateOptions
  * and ParseCLIOptions
  */
+// clang-format off
 static inline const OptionsDict DefaultAppOptions = {
   { "input", "" },
   { "output", "" },
@@ -74,7 +75,9 @@ static inline const OptionsDict DefaultAppOptions = {
   { "interaction-test-play", "" },
   { "command-script", "" },
   { "frame-rate", "30.0" },
+  { "display-depth", "false" }, // Deprecated
 };
+// clang-format on
 
 /**
  * Mapping of CLI option name to their libf3d options name counterpart
@@ -109,7 +112,6 @@ static inline const std::map<std::string_view, std::string_view> LibOptionsNames
   { "coloring-scalar-bar", "ui.scalar_bar" },
   { "colormap", "model.scivis.colormap" },
   { "colormap-discretization", "model.scivis.discretization" },
-  { "display-depth", "render.effect.display_depth" },
   { "dpi-aware", "ui.dpi_aware" },
   { "edges", "render.show_edges" },
   { "emissive-factor", "model.emissive.factor" },
@@ -158,6 +160,7 @@ static inline const std::map<std::string_view, std::string_view> LibOptionsNames
   { "scene-hierarchy", "ui.scene_hierarchy.enable" },
   { "shadows", "render.shadows.enable" },
   { "skip-content-check", "scene.skip_content_check" },
+  { "srgb-blending", "render.effect.srgb_blending" },
   { "texture-base-color", "model.color.texture" },
   { "texture-emissive", "model.emissive.texture" },
   { "texture-matcap", "model.matcap.texture" },

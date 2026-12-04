@@ -35,7 +35,7 @@ f3d_test(NAME TestGLTFImporterWithAnimation DATA BoxAnimated.gltf ARGS --animati
 f3d_test(NAME TestGLTFSkin DATA SimpleSkin.gltf)
 f3d_test(NAME TestGLTFImporterUnlit DATA UnlitTest.glb)
 f3d_test(NAME TestGLTFMorph DATA SimpleMorph.gltf)
-f3d_test(NAME TestGLTFURI DATA Lantern/Lantern.gltf)
+f3d_test(NAME TestGLTFURI DATA Lantern/Lantern.gltf THRESHOLD 0.05) # Small difference on macOS
 f3d_test(NAME TestGLTFMorphNormalsTangents DATA morph_normals_tangents.gltf ARGS --texture-normal=${F3D_SOURCE_DIR}/testing/data/normal.png)
 f3d_test(NAME TestQuakeMDL DATA zombie.mdl)
 f3d_test(NAME TestQuakeMDLAnimationSimpleFrame DATA zombie.mdl ARGS --animation-time=0.5)
@@ -71,17 +71,17 @@ endif()
 
 # https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13983
 if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261111)
-  f3d_test(NAME TestGLTFKHRGaussianSplatting DATA bonsai_small.glb ARGS --blending=sort_cpu SKIP_GLES) # Sort isn't supported in GLES
+  f3d_test(NAME TestGLTFKHRGaussianSplatting DATA bonsai_small.glb ARGS --blending=sort_cpu --srgb-blending SKIP_GLES) # Sort isn't supported in GLES
 
   if(F3D_MODULE_MESHOPT)
-    f3d_test(NAME TestGLTFKHRMeshoptAndGaussianSplatting DATA bonsai_small_meshopt.glb ARGS --blending=sort_cpu SKIP_GLES) # Sort isn't supported in GLES
+    f3d_test(NAME TestGLTFKHRMeshoptAndGaussianSplatting DATA bonsai_small_meshopt.glb ARGS --blending=sort_cpu --srgb-blending SKIP_GLES) # Sort isn't supported in GLES
   endif()
 endif()
 
 f3d_test(NAME TestSPLAT DATA small.splat ARGS -o --coloring-mode=direct --up=-Y --point-sprites-absolute-size --point-sprites-size=1)
 
 # Sort (CPU) isn't supported in GLES because the mapper relies on geometry shaders
-f3d_test(NAME TestSPLATSortCPU DATA small.splat ARGS -o --coloring-mode=direct --point-sprites=gaussian --up=-Y --point-sprites-absolute-size --point-sprites-size=1 --blending=sort_cpu --camera-position=2,0,0 SKIP_GLES)
+f3d_test(NAME TestSPLATSortCPU DATA small.splat ARGS -o --coloring-mode=direct --point-sprites=gaussian --up=-Y --point-sprites-absolute-size --point-sprites-size=1 --blending=sort_cpu --srgb-blending --camera-position=2,0,0 SKIP_GLES)
 f3d_test(NAME TestSPZ DATA hornedlizard_small_d0.spz ARGS --coloring-mode=direct --point-sprites-absolute-size --point-sprites-size=1)
 if(F3D_MODULE_WEBP)
   f3d_test(NAME TestSOG DATA tiny.sog ARGS --coloring-mode=direct --point-sprites-absolute-size --point-sprites-size=1)
@@ -160,57 +160,55 @@ if(VTK_VERSION VERSION_GREATER_EQUAL 9.6.20260106)
   f3d_test(NAME TestPipedVTICell DATA waveletMaterial.vti ARGS -s --coloring-array=Material --roughness=1 PIPED_READER VTKXMLVTI PIPED)
 endif()
 
-if(NOT F3D_MACOS_BUNDLE)
-  # On linux, we can easily test the config file search from the binary code by positioning a config file in the binary dir
-  configure_file("${F3D_SOURCE_DIR}/testing/configs/complex.json" "${CMAKE_BINARY_DIR}/share/f3d/configs/complex_build.json" COPYONLY)
-  file(COPY "${F3D_SOURCE_DIR}/resources/configs/config.d/" "${F3D_SOURCE_DIR}/plugins/native/configs/config.d/" DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/configs/config_build.d")
-  # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13818
-  if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261016)
-    f3d_test(NAME TestConfigFileBuild DATA dragon.vtu CONFIG complex_build.json UI)
-    f3d_test(NAME TestConfigStemBuild DATA dragon.vtu CONFIG complex_build UI)
-    f3d_test(NAME TestConfigFileUpperCase DATA suzanne_upper.STL CONFIG complex_build UI)
-    f3d_test(NAME TestConfigFileMultiFileSTL DATA mb/recursive/mb_1_0.vtp suzanne.stl ARGS --multi-file-mode=all CONFIG complex_build UI)
-    f3d_test(NAME TestConfigFileMultiFileVTP DATA mb/recursive/mb_1_0.vtp suzanne.stl mb/recursive/mb_2_0.vtp ARGS --multi-file-mode=all CONFIG complex_build UI)
+# On linux, we can easily test the config file search from the binary code by positioning a config file in the binary dir
+configure_file("${F3D_SOURCE_DIR}/testing/configs/complex.json" "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/complex_build.json" COPYONLY)
+file(COPY "${F3D_SOURCE_DIR}/resources/configs/config.d/" "${F3D_SOURCE_DIR}/plugins/native/configs/config.d/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/config_build.d")
+# Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13818
+if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261016)
+  f3d_test(NAME TestConfigFileBuild DATA dragon.vtu CONFIG complex_build.json UI)
+  f3d_test(NAME TestConfigStemBuild DATA dragon.vtu CONFIG complex_build UI)
+  f3d_test(NAME TestConfigFileUpperCase DATA suzanne_upper.STL CONFIG complex_build UI)
+  f3d_test(NAME TestConfigFileMultiFileSTL DATA mb/recursive/mb_1_0.vtp suzanne.stl ARGS --multi-file-mode=all CONFIG complex_build UI)
+  f3d_test(NAME TestConfigFileMultiFileVTP DATA mb/recursive/mb_1_0.vtp suzanne.stl mb/recursive/mb_2_0.vtp ARGS --multi-file-mode=all CONFIG complex_build UI)
 
-    f3d_test(NAME TestDefaultConfigFileVTU DATA dragon.vtu CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigFileVTI DATA vase_4comp.vti CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigFileSTL DATA suzanne.stl CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigFileTIFF DATA f3d.tif CONFIG config_build LONG_TIMEOUT UI SKIP_GLES) # Note: This tests config file order as camera_direction is set in different files
-    f3d_test(NAME TestDefaultConfigFilePNG DATA world.png CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigFileJPG DATA world.jpg CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigFileBMP DATA albedo.bmp CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigFileTGA DATA world.tga CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigFileHDR DATA shanghai_bund_1k.hdr CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    if(F3D_MODULE_WEBP)
-      f3d_test(NAME TestDefaultConfigFileWebP DATA image.webp CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    endif()
-    if(F3D_MODULE_EXR)
-      f3d_test(NAME TestDefaultConfigFileEXR DATA Rec709.exr CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    endif()
-    f3d_test(NAME TestDefaultConfigFilePLY DATA suzanneRGBA.ply CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigFileAndCommand DATA suzanne.stl ARGS --up=-Y --camera-direction=-1,0.5,-1 CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigTranslucent DATA red_translucent_monkey.gltf CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestDefaultConfigRemoveEmptyFileGroups DATA invalid_body.vtp cow.vtp CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-  endif()
-
-  file(COPY "${F3D_SOURCE_DIR}/resources/configs/thumbnail.d/" "${F3D_SOURCE_DIR}/plugins/native/configs/thumbnail.d/" DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/configs/thumbnail_build.d")
-  f3d_test(NAME TestThumbnailConfigFileVTU DATA dragon.vtu CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  f3d_test(NAME TestThumbnailConfigFileVTI DATA vase_4comp.vti CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  f3d_test(NAME TestThumbnailConfigFileSTL DATA suzanne.stl CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  f3d_test(NAME TestThumbnailConfigFilePLY DATA suzanneRGBA.ply CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES)
-  f3d_test(NAME TestThumbnailConfigFileTGA DATA world.tga CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  f3d_test(NAME TestThumbnailConfigFileHDR DATA shanghai_bund_1k.hdr CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  if(F3D_MODULE_EXR)
-    f3d_test(NAME TestThumbnailConfigFileEXR DATA Rec709.exr CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  endif()
+  f3d_test(NAME TestDefaultConfigFileVTU DATA dragon.vtu CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigFileVTI DATA vase_4comp.vti CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigFileSTL DATA suzanne.stl CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigFileTIFF DATA f3d.tif CONFIG config_build LONG_TIMEOUT UI SKIP_GLES) # Note: This tests config file order as camera_direction is set in different files
+  f3d_test(NAME TestDefaultConfigFilePNG DATA world.png CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigFileJPG DATA world.jpg CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigFileBMP DATA albedo.bmp CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigFileTGA DATA world.tga CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigFileHDR DATA shanghai_bund_1k.hdr CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
   if(F3D_MODULE_WEBP)
-    f3d_test(NAME TestThumbnailConfigFileWebP DATA image.webp CONFIG thumbnail_build LONG_TIMEOUT THRESHOLD 0.07 DEFAULT_HDRI) # Threshold is needed even for newer VTK
+    f3d_test(NAME TestDefaultConfigFileWebP DATA image.webp CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
   endif()
+  if(F3D_MODULE_EXR)
+    f3d_test(NAME TestDefaultConfigFileEXR DATA Rec709.exr CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  endif()
+  f3d_test(NAME TestDefaultConfigFilePLY DATA suzanneRGBA.ply CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigFileAndCommand DATA suzanne.stl ARGS --up=-Y --camera-direction=-1,0.5,-1 CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigTranslucent DATA red_translucent_monkey.gltf CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestDefaultConfigRemoveEmptyFileGroups DATA invalid_body.vtp cow.vtp CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+endif()
 
-  # Specular has been modified at grazing angles for when F0 != 0.04
-  # https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13970
-  if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261110)
-    f3d_test(NAME TestDefaultConfigFileQuakeMDL DATA zombie.mdl CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestThumbnailConfigFileQuakeMDL DATA zombie.mdl CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES)
-  endif()
+file(COPY "${F3D_SOURCE_DIR}/resources/configs/thumbnail.d/" "${F3D_SOURCE_DIR}/plugins/native/configs/thumbnail.d/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/thumbnail_build.d")
+f3d_test(NAME TestThumbnailConfigFileVTU DATA dragon.vtu CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+f3d_test(NAME TestThumbnailConfigFileVTI DATA vase_4comp.vti CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES) # No depth peeling with GLES
+f3d_test(NAME TestThumbnailConfigFileSTL DATA suzanne.stl CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+f3d_test(NAME TestThumbnailConfigFilePLY DATA suzanneRGBA.ply CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES)
+f3d_test(NAME TestThumbnailConfigFileTGA DATA world.tga CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+f3d_test(NAME TestThumbnailConfigFileHDR DATA shanghai_bund_1k.hdr CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+if(F3D_MODULE_EXR)
+  f3d_test(NAME TestThumbnailConfigFileEXR DATA Rec709.exr CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+endif()
+if(F3D_MODULE_WEBP)
+  f3d_test(NAME TestThumbnailConfigFileWebP DATA image.webp CONFIG thumbnail_build LONG_TIMEOUT THRESHOLD 0.07 DEFAULT_HDRI) # Threshold is needed even for newer VTK
+endif()
+
+# Specular has been modified at grazing angles for when F0 != 0.04
+# https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13970
+if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261110)
+  f3d_test(NAME TestDefaultConfigFileQuakeMDL DATA zombie.mdl CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestThumbnailConfigFileQuakeMDL DATA zombie.mdl CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES)
 endif()

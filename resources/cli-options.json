@@ -826,6 +826,12 @@
           "implicitValue": "1"
         },
         {
+          "longName": "srgb-blending",
+          "helpText": "Blend in sRGB color space instead of linear color space",
+          "valueHelper": "<bool>",
+          "implicitValue": "1"
+        },
+        {
           "longName": "final-shader",
           "helpText": "Execute the final shader at the end of the rendering pipeline",
           "valueHelper": "<GLSL code>"
@@ -837,7 +843,7 @@
         },
         {
           "longName": "display-depth",
-          "helpText": "Display depth buffer as grayscale image or with a colormap if \"--scalar-coloring\" is specified",
+          "helpText": "Display depth buffer as grayscale image or with a colormap if \"--scalar-coloring\" is specified (deprecated)",
           "valueHelper": "<bool>",
           "implicitValue": "1"
         }

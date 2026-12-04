@@ -210,7 +210,6 @@ public:
   void SetAntiAliasingMode(AntiAliasingMode mode);
   AntiAliasingMode GetAntiAliasingMode() const;
   void SetUseToneMappingPass(bool use);
-  void SetDisplayDepth(bool use);
   void SetUseBlurBackground(bool use);
   void SetBlurCircleOfConfusionRadius(double radius);
   void SetRaytracingSamples(int samples);
@@ -229,6 +228,14 @@ public:
    */
   vtkSetMacro(InvertZoom, bool);
   vtkGetMacro(InvertZoom, bool);
+  ///@}
+
+  ///@{
+  /**
+   * Set/Get SRGBBlending
+   */
+  void SetSRGBBlending(bool use);
+  vtkGetMacro(SRGBBlending, bool);
   ///@}
 
   /**
@@ -700,10 +707,8 @@ public:
    * - Y plane: width * height bytes
    * - U plane: (width / 2) * (height / 2) bytes
    * - V plane: (width / 2) * (height / 2) bytes
-   *
-   * Returns true if the frame was captured successfully, false otherwise.
    */
-  bool CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane);
+  void CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane);
 
   /**
    * Set XR mode
@@ -944,7 +949,6 @@ private:
   BlendingMode BlendingModeEnabled = BlendingMode::NONE;
   bool UseSSAOPass = false;
   bool UseToneMappingPass = false;
-  bool DisplayDepth = false;
   bool UseBlurBackground = false;
   std::optional<bool> UseOrthographicProjection = false;
   bool InvertZoom = false;
@@ -1064,6 +1068,8 @@ private:
   double PointSpritesSize = 10;
   bool PointSpritesAbsoluteScale = false;
   bool PointSpritesUseInstancing = false;
+
+  bool SRGBBlending = false;
 
   std::optional<bool> Unlit;
 

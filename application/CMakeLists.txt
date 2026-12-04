@@ -137,7 +137,9 @@ function(f3d_create_exec target_name)
 
   # MacOS Bundle app
   if(F3D_MACOS_BUNDLE)
-    set_target_properties(${target_name} PROPERTIES MACOSX_BUNDLE TRUE)
+    set_target_properties(${target_name} PROPERTIES
+      MACOSX_BUNDLE TRUE
+      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
     # Add logo icon
     set(MACOSX_BUNDLE_ICON_FILE logo.icns)

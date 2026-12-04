@@ -235,7 +235,7 @@ make
 You can then simply run F3D from the command line:
 
 ```
-./bin/f3d.app/Contents/MacOS/f3d
+./f3d.app/Contents/MacOS/f3d
 ```
 
 ### Running the test suite (optional)
