@@ -102,11 +102,9 @@ f3d_test(NAME TestColorMap16bits DATA dragon.vtu ARGS --colormap-file=${F3D_SOUR
 f3d_test(NAME TestColorMap32bits DATA dragon.vtu ARGS --colormap-file=${F3D_SOURCE_DIR}/testing/data/viridis32.hdr --coloring-mode=scivis --coloring-component=1)
 f3d_test(NAME TestColorDiscretization DATA dragon.vtu ARGS --colormap-file=${F3D_SOURCE_DIR}/testing/data/viridis32.hdr --coloring-mode=scivis --coloring-component=1 --colormap-discretization=4)
 
-if(NOT F3D_MACOS_BUNDLE)
-  file(COPY "${F3D_SOURCE_DIR}/resources/colormaps/" DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/colormaps")
-  f3d_test(NAME TestColorMapStem DATA dragon.vtu ARGS --colormap-file=magma --coloring-mode=scivis --coloring-component=1)
-  f3d_test(NAME TestColorMapFile DATA dragon.vtu ARGS --colormap-file=magma.png --coloring-mode=scivis --coloring-component=1)
-endif()
+file(COPY "${F3D_SOURCE_DIR}/resources/colormaps/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/colormaps")
+f3d_test(NAME TestColorMapStem DATA dragon.vtu ARGS --colormap-file=magma --coloring-mode=scivis --coloring-component=1)
+f3d_test(NAME TestColorMapFile DATA dragon.vtu ARGS --colormap-file=magma.png --coloring-mode=scivis --coloring-component=1)
 
 ## Axes grid
 # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/11209
@@ -482,7 +480,7 @@ f3d_test(NAME TestFinalShaderNegative DATA cow.vtp ARGS --final-shader "vec4 pix
 f3d_test(NAME TestFinalShaderNegativeFileName DATA cow.vtp ARGS --filename --final-shader "vec4 pixel(vec2 uv){return vec4(vec3(1.0) - texture(source, uv).rgb, 1.0)\\\\\\\;}" UI)
 f3d_test(NAME TestFinalShaderFileFullPath DATA cow.vtp ARGS --final-shader-file=${F3D_SOURCE_DIR}/resources/shaders/negative.glsl)
 if(NOT F3D_MACOS_BUNDLE)
-  file(COPY "${F3D_SOURCE_DIR}/resources/shaders/" DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/shaders")
+  file(COPY "${F3D_SOURCE_DIR}/resources/shaders/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/shaders")
   f3d_test(NAME TestFinalShaderFileStem DATA cow.vtp ARGS --final-shader-file=negative)
   f3d_test(NAME TestFinalShaderFileName DATA cow.vtp ARGS --final-shader-file=negative.glsl)
 endif()

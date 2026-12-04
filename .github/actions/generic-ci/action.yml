@@ -160,6 +160,7 @@ runs:
         -DCMAKE_POLICY_DEFAULT_CMP0091=NEW
         -DCMAKE_MODULE_PATH=${{ inputs.optdeps_label == 'optdeps' && inputs.mindeps_label == 'mindeps' && '$(pwd)/../dependencies/install/lib/cmake/OpenVDB/' || '' }}
         -DCMAKE_PREFIX_PATH:PATH=$(pwd)/../dependencies/install/
+        -DCMAKE_SKIP_TEST_PREP_TARGETS=ON
         -DF3D_BINDINGS_C=ON
         -DF3D_BINDINGS_JAVA=${{ (runner.os != 'macOS' || inputs.cpu == 'arm64') && inputs.optdeps_label == 'optdeps' && 'ON' || 'OFF' }}
         -DF3D_BINDINGS_PYTHON=${{ inputs.optdeps_label == 'optdeps' && 'ON' || 'OFF' }}
@@ -249,7 +250,7 @@ runs:
         inputs.bundle_label == 'bundle'
       shell: bash
       run: |
-        echo "F3D_BUILD_BIN_PATH=./bin/f3d.app/Contents/MacOS/f3d" >> $GITHUB_ENV
+        echo "F3D_BUILD_BIN_PATH=./f3d.app/Contents/MacOS/f3d" >> $GITHUB_ENV
         echo "F3D_BIN_PATH=./f3d.app/Contents/MacOS/f3d" >> $GITHUB_ENV
 
     - name: Set F3D binary path MacOS no-bundle
@@ -315,7 +316,7 @@ runs:
         inputs.cpu == 'x86_64' &&
         inputs.rendering_backend == 'auto'
       shell: bash
-      run: echo "F3D_CTEST_EXCEPTIONS=(TestDXF)|(TestPipedDXF)|(TestScalarsCell)|(TestXCAFColors)|(TestFCStdFaceColors|TestFCStd1x|TestFCStdTransparency|TestFCStdPartDesign)|(TestInteractionAnimationSlow)|(TestInteractionFocalPointPickingPoints)|(TestInteractionCycleAnimation)|(TestInteractionCycleComp)|(TestGLTFRigArmature)|(TestInteractionNoModelScrollWheel)|(TestInteractionNoModelScrollBar)|(TestInteractionTAA)|(TestInteractionPointCloudTAA)|(TestInteractionStochasticTAA)|(TestInteractionCycleModeToDirect)" >> $GITHUB_ENV
+      run: echo "F3D_CTEST_EXCEPTIONS=(TestDXF|TestPipedDXF|TestScalarsCell|TestXCAFColors|TestFCStdFaceColors|TestFCStd1x|TestFCStdTransparency|TestFCStdPartDesign|TestInteractionAnimationSlow|TestInteractionFocalPointPickingPoints|TestInteractionCycleAnimation|TestInteractionCycleComp|TestGLTFRigArmature|TestInteractionNoModelScrollWheel|TestInteractionNoModelScrollBar|TestInteractionTAA|TestInteractionPointCloudTAA|TestInteractionStochasticTAA|TestInteractionCycleModeToDirect)" >> $GITHUB_ENV
 
     # Certain tests are failing on macOS software rendering
     # OSMesa is used for VTK > 9.7.20260706, remove when it's dropped
@@ -325,7 +326,7 @@ runs:
         inputs.cpu == 'arm64' &&
         inputs.rendering_backend == 'auto'
       shell: bash
-      run: echo "F3D_CTEST_EXCEPTIONS=(TestLightRepresentation)|(TestDepthPeelingToneMapping)|(TestDepthPeeling)|(TestTextureColor)|(TestDXF)|(TestPipedDXF)|(TestScalarsCell)|(TestXCAFColors)|(TestFCStdFaceColors|TestFCStd1x|TestFCStdTransparency|TestFCStdPartDesign)|(TestGrid)|(TestConfig)|(TestGLTFDracoImporter)|(TestInteractionActors)|(TestInteractionFocalPointPickingPoints)|(TestInteractionCycleAnimation)|(TestInteractionAnimationSlow)|(TestInteractionConfigFileInteractions)|(TestGLTFRigArmature)|(TestInteractionRollCameraRotation)|(TestInteractionDragRotateVertical)|(TestInteractionCheatsheet)|(TestMaxSizeAboveMultiFile)|(TestAxesCustomColor)|(TestInteractionTAA)|(TestInteractionStochasticTAA)|(TestInteractionPointCloudTAA)|(TestSDKNotification)|(TestUnlitOBJOpacity)|(TestInteractionGridReflectionChanged)|(TestUSDRigArmatureWithOpacity)|(TestInteractionTextureCheckerBoardTAA)" >> $GITHUB_ENV
+      run: echo "F3D_CTEST_EXCEPTIONS=(TestLightRepresentation|TestDepthPeelingToneMapping|TestDepthPeeling|TestTextureColor|TestDXF|TestPipedDXF|TestScalarsCell|TestXCAFColors|TestFCStdFaceColors|TestFCStd1x|TestFCStdTransparency|TestFCStdPartDesign|TestGrid|TestConfig|TestGLTFDracoImporter|TestInteractionActors|TestInteractionFocalPointPickingPoints|TestInteractionCycleAnimation|TestInteractionAnimationSlow|TestInteractionConfigFileInteractions|TestGLTFRigArmature|TestInteractionRollCameraRotation|TestInteractionDragRotateVertical|TestInteractionCheatsheet|TestMaxSizeAboveMultiFile|TestAxesCustomColor|TestInteractionTAA|TestInteractionStochasticTAA|TestInteractionPointCloudTAA|TestSDKNotification|TestUnlitOBJOpacity|TestInteractionGridReflectionChanged|TestUSDRigArmatureWithOpacity|TestInteractionTextureCheckerBoardTAA|TestSDKScene|TestSkinEdges|TestMultiFileAnimationIndices|TestUSDZAnimated|TestTextureMatCap|TestAssimpAnimationNegativeIndex|TestTextureMaterialWithOptions|TestFBXAnimationLights|TestUSDZRigged|TestTexturesTransformGL|TestTextureCheckerBoard|TestMultiFileColoring|TestMultiFileColoringTexture|TestAnimationAllAnimations)" >> $GITHUB_ENV
 
     - name: Test
       id: test

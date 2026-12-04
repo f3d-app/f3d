@@ -28,7 +28,7 @@ if (F3D_MODULE_OPENXR)
     set(F3D_VTK_MODULES ${F3D_VTK_MODULES} VTK::RenderingOpenXR)
 
     file(COPY "${F3D_SOURCE_DIR}/resources/xr_actions_manifests/"
-        DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/xr_actions_manifests/")
+      DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/xr_actions_manifests/")
 
     install(
       DIRECTORY "${F3D_SOURCE_DIR}/resources/xr_actions_manifests/"
