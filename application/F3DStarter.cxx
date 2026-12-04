@@ -3308,8 +3308,8 @@ void F3DStarter::AddCommands()
 
 #if F3D_MODULE_CLIP
   interactor.addCommand(
-    "take_screenshot_to_clipboard", [this](const std::vector<std::string>&)
-    { this->TakeScreenshot(false).toClipboard(); },
+    "take_screenshot_to_clipboard",
+    [this](const std::vector<std::string>&) { this->TakeScreenshot(false).toClipboard(); },
     f3d::interactor::command_documentation_t{
       "take_screenshot_to_clipboard", "copy a screenshot to the clipboard" });
 #endif
@@ -3329,10 +3329,10 @@ void F3DStarter::AddCommands()
 
 #if F3D_MODULE_CLIP
   interactor.addCommand(
-    "take_minimal_screenshot_to_clipboard", [this](const std::vector<std::string>&)
-    { this->TakeScreenshot(true).toClipboard(); },
-    f3d::interactor::command_documentation_t{ "take_minimal_screenshot_to_clipboard",
-      "copy a minimal screenshot to the clipboard" });
+    "take_minimal_screenshot_to_clipboard",
+    [this](const std::vector<std::string>&) { this->TakeScreenshot(true).toClipboard(); },
+    f3d::interactor::command_documentation_t{
+      "take_minimal_screenshot_to_clipboard", "copy a minimal screenshot to the clipboard" });
 #endif
 
   const auto statefileFilenameOrDefault = [this]()
