@@ -2594,6 +2594,9 @@ f3d::image F3DStarter::TakeScreenshot(bool minimal)
 
   f3d::image img = this->Internals->Engine->getWindow().renderToImage(noBackground);
   this->Internals->Engine->setOptions(optionsCopy);
+  options.render.light.intensity *= 5;
+  this->Render();
+  this->Internals->Engine->setOptions(optionsCopy);
   this->Render();
   return img;
 }
@@ -2619,14 +2622,6 @@ void F3DStarter::SaveScreenshot(const std::string& filenameTemplate, bool minima
   f3d::image img = this->TakeScreenshot(minimal);
   this->Internals->addOutputImageMetadata(img);
   img.save(path, f3d::image::SaveFormat::PNG);
-
-  f3d::options& options = this->Internals->Engine->getOptions();
-  const f3d::options optionsCopy = options;
-  options.render.light.intensity *= 5;
-  this->Render();
-
-  this->Internals->Engine->setOptions(optionsCopy);
-  this->Render();
 }
 
 //----------------------------------------------------------------------------
