@@ -18,8 +18,7 @@ int TestSDKImageClipboard([[maybe_unused]] int argc, char* argv[])
   const f3d::image rendered = eng.getWindow().renderToImage();
   rendered.toClipboard();
 
-  f3d::image fromClipboard;
-  fromClipboard.setFromClipboard();
+  const f3d::image fromClipboard = f3d::image::fromClipboard();
 
   test("clipboard image matches the rendered image", rendered == fromClipboard);
   return test.result();

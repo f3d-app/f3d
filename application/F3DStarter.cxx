@@ -2569,6 +2569,42 @@ void F3DStarter::Render()
 }
 
 //----------------------------------------------------------------------------
+f3d::image F3DStarter::TakeScreenshot(bool minimal)
+{
+  f3d::options& options = this->Internals->Engine->getOptions();
+  const f3d::options optionsCopy = options;
+
+  bool noBackground = this->Internals->AppOptions.NoBackground;
+  if (minimal)
+  {
+    options.ui.scalar_bar = false;
+    options.ui.cheatsheet = false;
+    options.ui.console = false;
+    options.ui.filename = false;
+    options.ui.fps = false;
+    options.ui.metadata = false;
+    options.ui.animation_progress = "none";
+    options.ui.axis = false;
+    options.render.grid.enable = false;
+    noBackground = true;
+  }
+
+  try
+  {
+    f3d::image img = this->Internals->Engine->getWindow().renderToImage(noBackground);
+    this->Internals->Engine->setOptions(optionsCopy);
+    this->Render();
+    return img;
+  }
+  catch (...)
+  {
+    this->Internals->Engine->setOptions(optionsCopy);
+    this->Render();
+    throw;
+  }
+}
+
+//----------------------------------------------------------------------------
 void F3DStarter::SaveScreenshot(const std::string& filenameTemplate, bool minimal)
 {
   fs::path path;
@@ -2586,28 +2622,12 @@ void F3DStarter::SaveScreenshot(const std::string& filenameTemplate, bool minima
     return;
   }
 
-  f3d::options& options = this->Internals->Engine->getOptions();
-  const f3d::options optionsCopy = this->Internals->Engine->getOptions();
-
-  bool noBackground = this->Internals->AppOptions.NoBackground;
-  if (minimal)
-  {
-    options.ui.scalar_bar = false;
-    options.ui.cheatsheet = false;
-    options.ui.console = false;
-    options.ui.filename = false;
-    options.ui.fps = false;
-    options.ui.metadata = false;
-    options.ui.animation_progress = "none";
-    options.ui.axis = false;
-    options.render.grid.enable = false;
-    noBackground = true;
-  }
-
-  f3d::image img = this->Internals->Engine->getWindow().renderToImage(noBackground);
+  f3d::image img = this->TakeScreenshot(minimal);
   this->Internals->addOutputImageMetadata(img);
   img.save(path, f3d::image::SaveFormat::PNG);
 
+  f3d::options& options = this->Internals->Engine->getOptions();
+  const f3d::options optionsCopy = options;
   options.render.light.intensity *= 5;
   this->Render();
 
@@ -3289,7 +3309,7 @@ void F3DStarter::AddCommands()
 #if F3D_MODULE_CLIP
   interactor.addCommand(
     "take_screenshot_to_clipboard", [this](const std::vector<std::string>&)
-    { this->Internals->Engine->getWindow().renderToImage().toClipboard(); },
+    { this->TakeScreenshot(false).toClipboard(); },
     f3d::interactor::command_documentation_t{
       "take_screenshot_to_clipboard", "copy a screenshot to the clipboard" });
 #endif
@@ -3309,33 +3329,8 @@ void F3DStarter::AddCommands()
 
 #if F3D_MODULE_CLIP
   interactor.addCommand(
-    "take_minimal_screenshot_to_clipboard",
-    [this](const std::vector<std::string>&)
-    {
-      f3d::options& options = this->Internals->Engine->getOptions();
-      const f3d::options optionsCopy = options;
-      options.ui.scalar_bar = false;
-      options.ui.cheatsheet = false;
-      options.ui.console = false;
-      options.ui.filename = false;
-      options.ui.fps = false;
-      options.ui.metadata = false;
-      options.ui.animation_progress = "none";
-      options.ui.axis = false;
-      options.render.grid.enable = false;
-      try
-      {
-        this->Internals->Engine->getWindow().renderToImage(true).toClipboard();
-      }
-      catch (...)
-      {
-        this->Internals->Engine->setOptions(optionsCopy);
-        this->Render();
-        throw;
-      }
-      this->Internals->Engine->setOptions(optionsCopy);
-      this->Render();
-    },
+    "take_minimal_screenshot_to_clipboard", [this](const std::vector<std::string>&)
+    { this->TakeScreenshot(true).toClipboard(); },
     f3d::interactor::command_documentation_t{ "take_minimal_screenshot_to_clipboard",
       "copy a minimal screenshot to the clipboard" });
 #endif

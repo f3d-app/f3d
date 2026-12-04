@@ -218,13 +218,13 @@ public:
   const image& toClipboard() const;
 
   /**
-   * Replace this image with the image from the system clipboard.
+   * Read an image from the system clipboard.
    * Only 8-bit RGB and RGBA images are supported.
    *
    * Throws an image::clipboard_exception if clipboard support is not available, if the clipboard
    * image is not supported, or if the image cannot be read.
    */
-  const image& setFromClipboard();
+  [[nodiscard]] static image fromClipboard();
 
   /**
    * Set the value for a metadata key. Setting an empty value (`""`) removes the key.
