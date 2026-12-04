@@ -31,6 +31,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <utility>
 
 #ifdef F3D_MODULE_CLIP
 #include <clip.h>
@@ -782,7 +783,7 @@ const image& image::toClipboard() const
 {
   if (!::isClipboardImage(*this))
   {
-    throw write_exception("image must be byte RGB or RGBA");
+    throw clipboard_exception("image must be byte RGB or RGBA");
   }
 
 #if F3D_MODULE_CLIP
@@ -821,15 +822,15 @@ const image& image::toClipboard() const
   {
     if (!clip::set_image(clip::image(packed.data(), spec)))
     {
-      throw write_exception("Cannot copy the image to the clipboard");
+      throw clipboard_exception("Cannot copy the image to the clipboard");
     }
   }
   catch (const clip::clip_exception& ex)
   {
-    throw write_exception(std::string("Cannot copy the image to the clipboard: ") + ex.what());
+    throw clipboard_exception(std::string("Cannot copy the image to the clipboard: ") + ex.what());
   }
 #else
-  throw write_exception(
+  throw clipboard_exception(
     "Clipboard support is not available in this build, cannot copy the image to the clipboard");
 #endif
 
@@ -847,12 +848,12 @@ const image& image::setFromClipboard()
   {
     if (!clip::get_image(clipboardImage) || !clipboardImage.is_valid())
     {
-      throw write_exception("Cannot read an image from the clipboard");
+      throw clipboard_exception("Cannot read an image from the clipboard");
     }
   }
   catch (const clip::clip_exception& ex)
   {
-    throw write_exception(std::string("Cannot read an image from the clipboard: ") + ex.what());
+    throw clipboard_exception(std::string("Cannot read an image from the clipboard: ") + ex.what());
   }
 
   const clip::image_spec& spec = clipboardImage.spec();
@@ -865,7 +866,7 @@ const image& image::setFromClipboard()
     !::maskIsByte(spec.blue_mask, spec.blue_shift) ||
     (hasAlpha && !::maskIsByte(spec.alpha_mask, spec.alpha_shift)))
   {
-    throw write_exception("Clipboard image must be byte RGB or RGBA");
+    throw clipboard_exception("Clipboard image must be byte RGB or RGBA");
   }
 
   const unsigned int channels = hasAlpha ? 4 : 3;
@@ -893,9 +894,9 @@ const image& image::setFromClipboard()
     }
   }
 
-  *this = loaded;
+  *this = std::move(loaded);
 #else
-  throw write_exception(
+  throw clipboard_exception(
     "Clipboard support is not available in this build, cannot read an image from the clipboard");
 #endif
 
@@ -949,6 +950,12 @@ image::read_exception::read_exception(const std::string& what)
 
 //----------------------------------------------------------------------------
 image::metadata_exception::metadata_exception(const std::string& what)
+  : exception(what)
+{
+}
+
+//----------------------------------------------------------------------------
+image::clipboard_exception::clipboard_exception(const std::string& what)
   : exception(what)
 {
 }
