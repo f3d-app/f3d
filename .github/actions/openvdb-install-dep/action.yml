@@ -58,7 +58,7 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: dependencies/openvdb_install
-        key: openvdb-${{steps.openvdb_ver.outputs.extract}}-${{steps.zlib_ver.outputs.extract}}-${{steps.tbb_ver.outputs.extract}}-${{runner.os}}-${{inputs.cpu}}-${{steps.global_idx.outputs.extract}}-1
+        key: openvdb-${{steps.openvdb_ver.outputs.extract}}-${{steps.zlib_ver.outputs.extract}}-${{steps.tbb_ver.outputs.extract}}-${{runner.os}}-${{inputs.cpu}}-${{steps.global_idx.outputs.extract}}-2
 
     # Dependents: vtk
     - name: Checkout OpenVDB
@@ -77,6 +77,7 @@ runs:
         mkdir openvdb_build
         mkdir openvdb_install
 
+    # OPENVDB_CORE_STATIC is needed because of https://github.com/AcademySoftwareFoundation/openvdb/issues/2443
     - name: Configure OpenVDB
       if: steps.cache-openvdb.outputs.cache-hit != 'true'
       working-directory: ${{github.workspace}}/dependencies/openvdb_build
@@ -91,7 +92,7 @@ runs:
         -DCMAKE_PREFIX_PATH:PATH=$(pwd)/../install/
         -DOPENVDB_BUILD_BINARIES=OFF
         -DOPENVDB_BUILD_VDB_PRINT:BOOL=OFF
-        -DOPENVDB_CORE_STATIC=OFF
+        -DOPENVDB_CORE_STATIC=ON
         -DOPENVDB_USE_DELAYED_LOADING=OFF
         -DUSE_CCACHE:BOOL=OFF
         -DUSE_EXPLICIT_INSTANTIATION:BOOL=OFF
