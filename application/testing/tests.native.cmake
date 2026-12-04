@@ -190,25 +190,25 @@ if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261016)
   f3d_test(NAME TestDefaultConfigFileAndCommand DATA suzanne.stl ARGS --up=-Y --camera-direction=-1,0.5,-1 CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
   f3d_test(NAME TestDefaultConfigTranslucent DATA red_translucent_monkey.gltf CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
   f3d_test(NAME TestDefaultConfigRemoveEmptyFileGroups DATA invalid_body.vtp cow.vtp CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+endif()
 
-  file(COPY "${F3D_SOURCE_DIR}/resources/configs/thumbnail.d/" "${F3D_SOURCE_DIR}/plugins/native/configs/thumbnail.d/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/thumbnail_build.d")
-  f3d_test(NAME TestThumbnailConfigFileVTU DATA dragon.vtu CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  f3d_test(NAME TestThumbnailConfigFileVTI DATA vase_4comp.vti CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES) # No depth peeling with GLES
-  f3d_test(NAME TestThumbnailConfigFileSTL DATA suzanne.stl CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  f3d_test(NAME TestThumbnailConfigFilePLY DATA suzanneRGBA.ply CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES)
-  f3d_test(NAME TestThumbnailConfigFileTGA DATA world.tga CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  f3d_test(NAME TestThumbnailConfigFileHDR DATA shanghai_bund_1k.hdr CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  if(F3D_MODULE_EXR)
-    f3d_test(NAME TestThumbnailConfigFileEXR DATA Rec709.exr CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
-  endif()
-  if(F3D_MODULE_WEBP)
-    f3d_test(NAME TestThumbnailConfigFileWebP DATA image.webp CONFIG thumbnail_build LONG_TIMEOUT THRESHOLD 0.07 DEFAULT_HDRI) # Threshold is needed even for newer VTK
-  endif()
+file(COPY "${F3D_SOURCE_DIR}/resources/configs/thumbnail.d/" "${F3D_SOURCE_DIR}/plugins/native/configs/thumbnail.d/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/thumbnail_build.d")
+f3d_test(NAME TestThumbnailConfigFileVTU DATA dragon.vtu CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+f3d_test(NAME TestThumbnailConfigFileVTI DATA vase_4comp.vti CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES) # No depth peeling with GLES
+f3d_test(NAME TestThumbnailConfigFileSTL DATA suzanne.stl CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+f3d_test(NAME TestThumbnailConfigFilePLY DATA suzanneRGBA.ply CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES)
+f3d_test(NAME TestThumbnailConfigFileTGA DATA world.tga CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+f3d_test(NAME TestThumbnailConfigFileHDR DATA shanghai_bund_1k.hdr CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+if(F3D_MODULE_EXR)
+  f3d_test(NAME TestThumbnailConfigFileEXR DATA Rec709.exr CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI)
+endif()
+if(F3D_MODULE_WEBP)
+  f3d_test(NAME TestThumbnailConfigFileWebP DATA image.webp CONFIG thumbnail_build LONG_TIMEOUT THRESHOLD 0.07 DEFAULT_HDRI) # Threshold is needed even for newer VTK
+endif()
 
-  # Specular has been modified at grazing angles for when F0 != 0.04
-  # https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13970
-  if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261110)
-    f3d_test(NAME TestDefaultConfigFileQuakeMDL DATA zombie.mdl CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
-    f3d_test(NAME TestThumbnailConfigFileQuakeMDL DATA zombie.mdl CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES)
-  endif()
+# Specular has been modified at grazing angles for when F0 != 0.04
+# https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13970
+if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261110)
+  f3d_test(NAME TestDefaultConfigFileQuakeMDL DATA zombie.mdl CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  f3d_test(NAME TestThumbnailConfigFileQuakeMDL DATA zombie.mdl CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES)
 endif()
