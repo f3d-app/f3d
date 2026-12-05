@@ -29,5 +29,12 @@ int TestSDKImageClipboard([[maybe_unused]] int argc, char* argv[])
   test.expect<f3d::image::clipboard_exception>(
     "clipboard rejects a float image", [&]() { floats.toClipboard(); });
 
+  f3d::image rgba(1, 1, 4, f3d::image::ChannelType::BYTE);
+  unsigned char px[4] = { 10, 20, 30, 128 };
+  rgba.setContent(px);
+  rgba.toClipboard();
+  const f3d::image rgbaBack = f3d::image::fromClipboard();
+  test("rgba clipboard keeps an alpha channel", rgbaBack.getChannelCount() == 4u);
+
   return test.result();
 }
