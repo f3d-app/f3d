@@ -1013,6 +1013,13 @@ Apply an elevation transformation to the camera, in degrees, added after other c
 
 Set the camera to use the orthographic projection. Model-specified by default.
 
+### `--camera-orbit=<seconds>` (_double_, default: `0.0`)
+
+Keep turning the camera around its focal point in the interactive window, the value is the time of one turn in seconds.
+In the default interaction style the camera turns about the scene up direction (see `--up`), like a horizontal mouse drag, and in the trackball style about its own view up: a positive value turns it counter-clockwise seen from above, a negative value clockwise, `0` disables the orbit.
+The orbit is independent of the animation and goes on while the camera is moved, press <kbd>0</kbd> to pause or resume it.
+The camera does not turn in the 2D interaction style, when playing an animation with a scene camera, nor when rendering to a file with `--output`.
+
 ## Raytracing options
 
 ### `--raytracing-samples=<samples>` (_int_, default: `5`)
