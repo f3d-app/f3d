@@ -9,6 +9,7 @@
 #include "vtkF3DCachedSpecularTexture.h"
 #include "vtkF3DDisplayDepthRenderPass.h"
 #include "vtkF3DInteractorStyle.h"
+#include "vtkF3DLinearColorSpaceFilter.h"
 #include "vtkF3DOpenGLGridMapper.h"
 #include "vtkF3DOverlayRenderPass.h"
 #include "vtkF3DPointSplatMapper.h"
@@ -50,6 +51,7 @@
 #include <vtkMathUtilities.h>
 #include <vtkMatrix4x4.h>
 #include <vtkMultiBlockDataSet.h>
+#include <vtkNew.h>
 #include <vtkObjectFactory.h>
 #include <vtkOpaquePass.h>
 #include <vtkOpenGLFXAAPass.h>
@@ -207,10 +209,16 @@ vtkSmartPointer<vtkTexture> GetTexture(const fs::path& filePath, bool isSRGB = f
         reader->SetFileName(fullPath.c_str());
         reader->Update();
         texture = vtkSmartPointer<vtkTexture>::New();
-        texture->SetInputConnection(reader->GetOutputPort());
         if (isSRGB)
         {
+          vtkNew<vtkF3DLinearColorSpaceFilter> colorSpaceFilter;
+          colorSpaceFilter->SetInputConnection(reader->GetOutputPort());
+          texture->SetInputConnection(colorSpaceFilter->GetOutputPort());
           texture->UseSRGBColorSpaceOn();
+        }
+        else
+        {
+          texture->SetInputConnection(reader->GetOutputPort());
         }
         texture->InterpolateOn();
         texture->SetColorModeToDirectScalars();
@@ -731,7 +739,6 @@ void vtkF3DRenderer::ShowAxis(bool show)
       this->ModernAxisRepresentation->AnchorToLowerRight();
       this->ModernAxisRepresentation->ContainerVisibilityOn();
       this->ModernAxisRepresentation->GetPadding(this->ModernAxisBasePadding);
-
 #if F3D_MODULE_UI
       auto containerProperty = this->ModernAxisRepresentation->GetContainerProperty();
       containerProperty->SetOpacity(this->ModernAxisBackdropOpacity);
