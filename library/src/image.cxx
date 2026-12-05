@@ -58,7 +58,7 @@ bool isClipboardImage(const f3d::image& img)
 }
 
 #ifdef F3D_MODULE_CLIP
-clip::image_spec makeClipboardSpec(unsigned int width, unsigned int height, unsigned int channels)
+clip::image_spec makeClipboardSpec(unsigned int width, unsigned int height)
 {
   clip::image_spec spec;
   spec.width = width;
@@ -792,7 +792,7 @@ const image& image::toClipboard() const
   const unsigned int width = this->getWidth();
   const unsigned int height = this->getHeight();
   const unsigned int channels = this->getChannelCount();
-  const clip::image_spec spec = ::makeClipboardSpec(width, height, channels);
+  const clip::image_spec spec = ::makeClipboardSpec(width, height);
 
   std::vector<unsigned char> packed(spec.required_data_size());
   const auto* source = static_cast<const unsigned char*>(this->getContent());
