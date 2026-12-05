@@ -92,6 +92,15 @@ Invert the zoom direction.
 
 CLI: `--invert-zoom`.
 
+### `interactor.orbit_period` (_double_, default: `0.0`)
+
+Set the time in seconds the camera takes for one turn around its focal point, the camera is turned at each iteration of the interactor event loop.
+The camera turns about its view up: a positive value turns it counter-clockwise seen from above, a negative value clockwise, `0` disables the orbit.
+The orbit is independent of the animation and can be paused and resumed with the `toggle_camera_orbit` command.
+The camera is not turned in the `2d` interaction style nor when camera movement is disabled.
+
+CLI: `--camera-orbit`.
+
 ## Model Options
 
 ### `model.matcap.texture` (_path_, optional)

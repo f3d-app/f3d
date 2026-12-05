@@ -627,6 +627,10 @@
     "invert_zoom": {
       "type": "bool",
       "default_value": "false"
+    },
+    "orbit_period": {
+      "type": "double",
+      "default_value": "0.0"
     }
   }
 }
