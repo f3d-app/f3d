@@ -25,12 +25,63 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstdint>
+#include <cstring>
 #include <regex>
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <utility>
+
+#ifdef F3D_MODULE_CLIP
+#include <clip.h>
+#endif
 
 namespace fs = std::filesystem;
+
+namespace
+{
+bool isClipboardImage(const f3d::image& img)
+{
+  try
+  {
+    const unsigned int count = img.getChannelCount();
+    return img.getChannelType() == f3d::image::ChannelType::BYTE && (count == 3 || count == 4);
+  }
+  catch (const f3d::image::read_exception&)
+  {
+    return false;
+  }
+}
+
+#ifdef F3D_MODULE_CLIP
+clip::image_spec makeClipboardSpec(unsigned int width, unsigned int height, unsigned int channels)
+{
+  clip::image_spec spec;
+  spec.width = width;
+  spec.height = height;
+  spec.bits_per_pixel = 32;
+  spec.bytes_per_row = static_cast<unsigned long>(width) * 4;
+  spec.red_mask = 0xff;
+  spec.green_mask = 0xff00;
+  spec.blue_mask = 0xff0000;
+  spec.red_shift = 0;
+  spec.green_shift = 8;
+  spec.blue_shift = 16;
+  if (channels == 4)
+  {
+    spec.alpha_mask = 0xff000000;
+    spec.alpha_shift = 24;
+  }
+  return spec;
+}
+
+bool maskIsByte(unsigned long mask, unsigned long shift)
+{
+  return mask == (0xfful << shift);
+}
+#endif
+}
 
 namespace f3d
 {
@@ -728,6 +779,129 @@ std::string image::toTerminalText() const
 }
 
 //----------------------------------------------------------------------------
+const image& image::toClipboard() const
+{
+  if (!::isClipboardImage(*this))
+  {
+    throw clipboard_exception("image must be byte RGB or RGBA");
+  }
+
+#if F3D_MODULE_CLIP
+  clip::set_x11_wait_timeout(50);
+
+  const unsigned int width = this->getWidth();
+  const unsigned int height = this->getHeight();
+  const unsigned int channels = this->getChannelCount();
+  const clip::image_spec spec = ::makeClipboardSpec(width, height, channels);
+
+  std::vector<unsigned char> packed(spec.required_data_size());
+  const auto* source = static_cast<const unsigned char*>(this->getContent());
+  const std::size_t rowBytes = static_cast<std::size_t>(width) * channels;
+  for (unsigned int y = 0; y < height; ++y)
+  {
+    const unsigned int sourceRow = height - 1 - y;
+    const unsigned char* srcRow = source + static_cast<std::size_t>(sourceRow) * rowBytes;
+    unsigned char* dstRow = packed.data() + static_cast<std::size_t>(y) * spec.bytes_per_row;
+    if (channels == 4)
+    {
+      std::copy_n(srcRow, rowBytes, dstRow);
+    }
+    else
+    {
+      for (unsigned int x = 0; x < width; ++x)
+      {
+        dstRow[x * 4 + 0] = srcRow[x * 3 + 0];
+        dstRow[x * 4 + 1] = srcRow[x * 3 + 1];
+        dstRow[x * 4 + 2] = srcRow[x * 3 + 2];
+        dstRow[x * 4 + 3] = 0;
+      }
+    }
+  }
+
+  try
+  {
+    if (!clip::set_image(clip::image(packed.data(), spec)))
+    {
+      throw clipboard_exception("Cannot copy the image to the clipboard");
+    }
+  }
+  catch (const clip::clip_exception& ex)
+  {
+    throw clipboard_exception(std::string("Cannot copy the image to the clipboard: ") + ex.what());
+  }
+#else
+  throw clipboard_exception(
+    "Clipboard support is not available in this build, cannot copy the image to the clipboard");
+#endif
+
+  return *this;
+}
+
+//----------------------------------------------------------------------------
+image image::fromClipboard()
+{
+#if F3D_MODULE_CLIP
+  clip::set_x11_wait_timeout(50);
+
+  clip::image clipboardImage;
+  try
+  {
+    if (!clip::get_image(clipboardImage) || !clipboardImage.is_valid())
+    {
+      throw clipboard_exception("Cannot read an image from the clipboard");
+    }
+  }
+  catch (const clip::clip_exception& ex)
+  {
+    throw clipboard_exception(std::string("Cannot read an image from the clipboard: ") + ex.what());
+  }
+
+  const clip::image_spec& spec = clipboardImage.spec();
+  const unsigned int bytesPerPixel = static_cast<unsigned int>(spec.bits_per_pixel / 8);
+  const bool hasAlpha = spec.alpha_mask != 0;
+  if ((spec.bits_per_pixel != 24 && spec.bits_per_pixel != 32) || spec.width == 0 ||
+    spec.height == 0 || bytesPerPixel == 0 || spec.bytes_per_row < spec.width * bytesPerPixel ||
+    !::maskIsByte(spec.red_mask, spec.red_shift) ||
+    !::maskIsByte(spec.green_mask, spec.green_shift) ||
+    !::maskIsByte(spec.blue_mask, spec.blue_shift) ||
+    (hasAlpha && !::maskIsByte(spec.alpha_mask, spec.alpha_shift)))
+  {
+    throw clipboard_exception("Clipboard image must be byte RGB or RGBA");
+  }
+
+  const unsigned int channels = hasAlpha ? 4 : 3;
+  image loaded(static_cast<unsigned int>(spec.width), static_cast<unsigned int>(spec.height),
+    channels, ChannelType::BYTE);
+  auto* destination = static_cast<unsigned char*>(loaded.getContent());
+  const auto* source = reinterpret_cast<const unsigned char*>(clipboardImage.data());
+
+  for (unsigned long y = 0; y < spec.height; ++y)
+  {
+    const unsigned long destinationRow = spec.height - 1 - y;
+    const unsigned char* row = source + y * spec.bytes_per_row;
+    for (unsigned long x = 0; x < spec.width; ++x)
+    {
+      uint32_t pixel = 0;
+      std::memcpy(&pixel, row + x * bytesPerPixel, bytesPerPixel);
+      unsigned char* out = destination + (destinationRow * spec.width + x) * channels;
+      out[0] = static_cast<unsigned char>((pixel & spec.red_mask) >> spec.red_shift);
+      out[1] = static_cast<unsigned char>((pixel & spec.green_mask) >> spec.green_shift);
+      out[2] = static_cast<unsigned char>((pixel & spec.blue_mask) >> spec.blue_shift);
+      if (hasAlpha)
+      {
+        out[3] = static_cast<unsigned char>((pixel & spec.alpha_mask) >> spec.alpha_shift);
+      }
+    }
+  }
+
+  return loaded;
+#else
+  throw clipboard_exception(
+    "Clipboard support is not available in this build, cannot read an image from the clipboard");
+#endif
+}
+
+//----------------------------------------------------------------------------
 image& image::setMetadata(std::string key, std::string value)
 {
   if (value.empty())
@@ -774,6 +948,12 @@ image::read_exception::read_exception(const std::string& what)
 
 //----------------------------------------------------------------------------
 image::metadata_exception::metadata_exception(const std::string& what)
+  : exception(what)
+{
+}
+
+//----------------------------------------------------------------------------
+image::clipboard_exception::clipboard_exception(const std::string& what)
   : exception(what)
 {
 }
