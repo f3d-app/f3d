@@ -57,4 +57,5 @@ if(F3D_MODULE_CLIP AND (WIN32 OR APPLE OR F3D_TESTING_ENABLE_GLX_TESTS))
   f3d_test(NAME TestScreenshotMinimalClipboard DATA cow.vtp ARGS --verbose --no-config
     --interaction-test-play=${F3D_SOURCE_DIR}/testing/recordings/TestScreenshotMinimalClipboard.log
     REGEXP "Screenshot copied to the clipboard" NO_BASELINE) # Ctrl + Shift + F12
+  set_tests_properties(f3d::TestScreenshotClipboard f3d::TestScreenshotMinimalClipboard PROPERTIES RESOURCE_LOCK clipboard)
 endif()
