@@ -53,8 +53,8 @@ set_tests_properties(f3d::TestScreenshotUserModelN PROPERTIES ENVIRONMENT "XDG_P
 if(F3D_MODULE_CLIP AND (WIN32 OR APPLE OR F3D_TESTING_ENABLE_GLX_TESTS))
   f3d_test(NAME TestScreenshotClipboard DATA cow.vtp ARGS --verbose --no-config
     --interaction-test-play=${F3D_SOURCE_DIR}/testing/recordings/TestScreenshotClipboard.log
-    REGEXP "Screenshot copied to the clipboard" NO_BASELINE)
+    REGEXP "Screenshot copied to the clipboard" NO_BASELINE) # Shift + F12
   f3d_test(NAME TestScreenshotMinimalClipboard DATA cow.vtp ARGS --verbose --no-config
     --interaction-test-play=${F3D_SOURCE_DIR}/testing/recordings/TestScreenshotMinimalClipboard.log
-    REGEXP "Screenshot copied to the clipboard" NO_BASELINE)
+    REGEXP "Screenshot copied to the clipboard" NO_BASELINE) # Ctrl + Shift + F12
 endif()
