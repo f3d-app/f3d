@@ -6,14 +6,23 @@ public class TestImageClipboard {
     Engine.autoloadPlugins();
 
     Engine engine = Engine.create(true);
-    Image img = engine.getWindow().renderToImage();
-    img.toClipboard();
-    Image fromClipboard = Image.fromClipboard();
-    if (!img.equals(fromClipboard)) {
-      throw new RuntimeException("Clipboard image does not match the rendered image");
+    Image img = null;
+    Image fromClipboard = null;
+    try {
+      img = engine.getWindow().renderToImage();
+      img.toClipboard();
+      fromClipboard = Image.fromClipboard();
+      if (!img.equals(fromClipboard)) {
+        throw new RuntimeException("Clipboard image does not match the rendered image");
+      }
+    } finally {
+      if (fromClipboard != null) {
+        fromClipboard.delete();
+      }
+      if (img != null) {
+        img.delete();
+      }
+      engine.close();
     }
-    fromClipboard.delete();
-    img.delete();
-    engine.close();
   }
 }

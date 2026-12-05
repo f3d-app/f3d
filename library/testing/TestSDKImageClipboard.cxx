@@ -21,5 +21,13 @@ int TestSDKImageClipboard([[maybe_unused]] int argc, char* argv[])
   const f3d::image fromClipboard = f3d::image::fromClipboard();
 
   test("clipboard image matches the rendered image", rendered == fromClipboard);
+
+  f3d::image gray(1, 1, 1, f3d::image::ChannelType::BYTE);
+  test.expect<f3d::image::clipboard_exception>(
+    "clipboard rejects a one channel image", [&]() { gray.toClipboard(); });
+  f3d::image floats(1, 1, 3, f3d::image::ChannelType::FLOAT);
+  test.expect<f3d::image::clipboard_exception>(
+    "clipboard rejects a float image", [&]() { floats.toClipboard(); });
+
   return test.result();
 }

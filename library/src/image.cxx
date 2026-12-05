@@ -50,7 +50,10 @@ bool isClipboardImage(const f3d::image& img)
   }
   catch (const f3d::image::read_exception&)
   {
+    // Channel type from the public API is BYTE, SHORT, or FLOAT.
+    // LCOV_EXCL_START
     return false;
+    // LCOV_EXCL_STOP
   }
 }
 
@@ -68,11 +71,8 @@ clip::image_spec makeClipboardSpec(unsigned int width, unsigned int height, unsi
   spec.red_shift = 0;
   spec.green_shift = 8;
   spec.blue_shift = 16;
-  if (channels == 4)
-  {
-    spec.alpha_mask = 0xff000000;
-    spec.alpha_shift = 24;
-  }
+  spec.alpha_mask = 0xff000000;
+  spec.alpha_shift = 24;
   return spec;
 }
 
@@ -813,7 +813,7 @@ const image& image::toClipboard() const
         dstRow[x * 4 + 0] = srcRow[x * 3 + 0];
         dstRow[x * 4 + 1] = srcRow[x * 3 + 1];
         dstRow[x * 4 + 2] = srcRow[x * 3 + 2];
-        dstRow[x * 4 + 3] = 0;
+        dstRow[x * 4 + 3] = 255;
       }
     }
   }
@@ -822,12 +822,18 @@ const image& image::toClipboard() const
   {
     if (!clip::set_image(clip::image(packed.data(), spec)))
     {
+      // Cannot test clipboard failure in the CI
+      // LCOV_EXCL_START
       throw clipboard_exception("Cannot copy the image to the clipboard");
+      // LCOV_EXCL_STOP
     }
   }
   catch (const clip::clip_exception& ex)
   {
+    // Cannot test clipboard failure in the CI
+    // LCOV_EXCL_START
     throw clipboard_exception(std::string("Cannot copy the image to the clipboard: ") + ex.what());
+    // LCOV_EXCL_STOP
   }
 #else
   throw clipboard_exception(
@@ -848,12 +854,18 @@ image image::fromClipboard()
   {
     if (!clip::get_image(clipboardImage) || !clipboardImage.is_valid())
     {
+      // Cannot test clipboard failure in the CI
+      // LCOV_EXCL_START
       throw clipboard_exception("Cannot read an image from the clipboard");
+      // LCOV_EXCL_STOP
     }
   }
   catch (const clip::clip_exception& ex)
   {
+    // Cannot test clipboard failure in the CI
+    // LCOV_EXCL_START
     throw clipboard_exception(std::string("Cannot read an image from the clipboard: ") + ex.what());
+    // LCOV_EXCL_STOP
   }
 
   const clip::image_spec& spec = clipboardImage.spec();
@@ -866,7 +878,10 @@ image image::fromClipboard()
     !::maskIsByte(spec.blue_mask, spec.blue_shift) ||
     (hasAlpha && !::maskIsByte(spec.alpha_mask, spec.alpha_shift)))
   {
+    // Cannot test clipboard failure in the CI
+    // LCOV_EXCL_START
     throw clipboard_exception("Clipboard image must be byte RGB or RGBA");
+    // LCOV_EXCL_STOP
   }
 
   const unsigned int channels = hasAlpha ? 4 : 3;
@@ -891,6 +906,33 @@ image image::fromClipboard()
       {
         out[3] = static_cast<unsigned char>((pixel & spec.alpha_mask) >> spec.alpha_shift);
       }
+    }
+  }
+
+  if (hasAlpha)
+  {
+    const std::size_t count = static_cast<std::size_t>(spec.width) * spec.height;
+    bool opaque = true;
+    for (std::size_t i = 0; i < count; ++i)
+    {
+      if (destination[i * 4 + 3] != 255)
+      {
+        opaque = false;
+        break;
+      }
+    }
+    if (opaque)
+    {
+      image rgb(static_cast<unsigned int>(spec.width), static_cast<unsigned int>(spec.height), 3,
+        ChannelType::BYTE);
+      auto* rgbData = static_cast<unsigned char*>(rgb.getContent());
+      for (std::size_t i = 0; i < count; ++i)
+      {
+        rgbData[i * 3 + 0] = destination[i * 4 + 0];
+        rgbData[i * 3 + 1] = destination[i * 4 + 1];
+        rgbData[i * 3 + 2] = destination[i * 4 + 2];
+      }
+      return rgb;
     }
   }
 
