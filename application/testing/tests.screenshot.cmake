@@ -49,3 +49,12 @@ else()
   f3d_ss_test(NAME UserModelN TEMPLATE {model}_{n}.png EXPECTED ${_screenshot_user_dir}/suzanne_1.png)
 endif()
 set_tests_properties(f3d::TestScreenshotUserModelN PROPERTIES ENVIRONMENT "XDG_PICTURES_DIR=${_screenshot_user_dir};HOME=${_screenshot_user_dir};USERPROFILE=${_screenshot_user_dir}")
+
+if(F3D_MODULE_CLIP AND (WIN32 OR APPLE OR F3D_TESTING_ENABLE_GLX_TESTS))
+  f3d_test(NAME TestScreenshotClipboard DATA cow.vtp ARGS --verbose --no-config
+    --interaction-test-play=${F3D_SOURCE_DIR}/testing/recordings/TestScreenshotClipboard.log
+    REGEXP "Screenshot copied to the clipboard" NO_BASELINE)
+  f3d_test(NAME TestScreenshotMinimalClipboard DATA cow.vtp ARGS --verbose --no-config
+    --interaction-test-play=${F3D_SOURCE_DIR}/testing/recordings/TestScreenshotMinimalClipboard.log
+    REGEXP "Screenshot copied to the clipboard" NO_BASELINE)
+endif()
