@@ -14,5 +14,6 @@ public class TestImageClipboard {
     }
     fromClipboard.delete();
     img.delete();
+    engine.close();
   }
 }
