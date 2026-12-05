@@ -27,9 +27,7 @@
 #include <cassert>
 #include <cstdint>
 #include <cstring>
-#include <ranges>
 #include <regex>
-#include <span>
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -799,31 +797,24 @@ const image& image::toClipboard() const
   std::vector<unsigned char> packed(spec.required_data_size());
   const auto* source = static_cast<const unsigned char*>(this->getContent());
   const std::size_t rowBytes = static_cast<std::size_t>(width) * channels;
-  const auto sourceBytes =
-    std::span<const unsigned char>(source, static_cast<std::size_t>(height) * rowBytes);
-  auto packedBytes = std::span<unsigned char>(packed.data(), packed.size());
-  for (unsigned int y : std::views::iota(0u, height))
+  for (unsigned int y = 0; y < height; ++y)
   {
-    const auto srcRow =
-      sourceBytes.subspan(static_cast<std::size_t>(height - 1 - y) * rowBytes, rowBytes);
-    auto dstRow = packedBytes.subspan(
-      static_cast<std::size_t>(y) * spec.bytes_per_row, static_cast<std::size_t>(width) * 4);
+    const unsigned int sourceRow = height - 1 - y;
+    const unsigned char* srcRow = source + static_cast<std::size_t>(sourceRow) * rowBytes;
+    unsigned char* dstRow = packed.data() + static_cast<std::size_t>(y) * spec.bytes_per_row;
     if (channels == 4)
     {
-      std::ranges::copy(srcRow, dstRow.begin());
+      std::copy_n(srcRow, rowBytes, dstRow);
     }
     else
     {
-      std::ranges::for_each(std::views::iota(0u, width),
-        [&](unsigned int x)
-        {
-          const auto px = srcRow.subspan(static_cast<std::size_t>(x) * 3, 3);
-          auto out = dstRow.subspan(static_cast<std::size_t>(x) * 4, 4);
-          out[0] = px[0];
-          out[1] = px[1];
-          out[2] = px[2];
-          out[3] = 0;
-        });
+      for (unsigned int x = 0; x < width; ++x)
+      {
+        dstRow[x * 4 + 0] = srcRow[x * 3 + 0];
+        dstRow[x * 4 + 1] = srcRow[x * 3 + 1];
+        dstRow[x * 4 + 2] = srcRow[x * 3 + 2];
+        dstRow[x * 4 + 3] = 0;
+      }
     }
   }
 
