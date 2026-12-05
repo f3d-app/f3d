@@ -23,6 +23,11 @@ public class Image {
         public MetadataException(String message) { super(message); }
     }
 
+    /** Thrown when an image cannot be copied to or read from the clipboard. */
+    public static class ClipboardException extends F3DException {
+        public ClipboardException(String message) { super(message); }
+    }
+
     public enum SaveFormat {
         PNG,
         JPG,
@@ -221,6 +226,24 @@ public class Image {
     public native String toTerminalText();
 
     /**
+     * Copy this image to the system clipboard.
+     * Only 8-bit RGB and RGBA images are supported.
+     *
+     * @return this image for method chaining
+     */
+    public native Image toClipboard();
+
+    /**
+     * Read an image from the system clipboard.
+     * Only 8-bit RGB and RGBA images are supported.
+     *
+     * @return the clipboard image
+     */
+    public static Image fromClipboard() {
+        return new Image(nativeFromClipboard());
+    }
+
+    /**
      * Set the value for a metadata key.
      *
      * @param key metadata key
@@ -258,5 +281,6 @@ public class Image {
     private static native long nativeCreateFromFile(String filePath);
     private static native long nativeCreate(int width, int height, int channelCount, int type);
     private static native long nativeCreateFromStream(byte[] buffer);
+    private static native long nativeFromClipboard();
     private static native void nativeDestroy(long nativeAddress);
 }

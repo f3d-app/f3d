@@ -216,6 +216,10 @@ PYBIND11_MODULE(pyf3d, module)
     .def("_repr_png_",
       [&](const f3d::image& img) { return getFileBytes(img, f3d::image::SaveFormat::PNG); })
     .def("to_terminal_text", [](const f3d::image& img) { return img.toTerminalText(); })
+    .def("to_clipboard", &f3d::image::toClipboard,
+      "Copy this image to the system clipboard. Only 8-bit RGB and RGBA images are supported.")
+    .def_static("from_clipboard", &f3d::image::fromClipboard,
+      "Read an image from the system clipboard. Only 8-bit RGB and RGBA images are supported.")
     .def("set_metadata", &f3d::image::setMetadata)
     .def("get_metadata",
       [](const f3d::image& img, const std::string& key)
