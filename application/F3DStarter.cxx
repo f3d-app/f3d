@@ -1197,6 +1197,9 @@ public:
       interactor.addBinding({.Bind = { mod_t::NONE, "F5" }, .Commands = {"reload_current_file_group"}, .Group = "Others", .DocCallback = std::bind(docString, "Reload current file group")});
       interactor.addBinding({.Bind = { mod_t::CTRL_SHIFT, "R" }, .Commands = {"add_current_directories"}, .Group = "Others", .DocCallback = std::bind(docString, "Add files from dir of current file")});
       interactor.addBinding({.Bind = { mod_t::NONE, "F12" }, .Commands = {"take_screenshot"}, .Group = "Others", .DocCallback = std::bind(docString, "Take a screenshot")});
+#if F3D_MODULE_CLIP
+      interactor.addBinding({.Bind = { mod_t::SHIFT, "F12" }, .Commands = {"take_screenshot_to_clipboard"}, .Group = "Others", .DocCallback = std::bind(docString, "Copy a screenshot to the clipboard")});
+#endif
 #if F3D_MODULE_TINYFILEDIALOGS
       interactor.addBinding({.Bind = { mod_t::CTRL, "S" }, .Commands = {"save_statefile_dialog"}, .Group = "Others", .DocCallback = std::bind(docString, "Save a statefile (file dialog)")});
       interactor.addBinding({.Bind = { mod_t::CTRL, "L" }, .Commands = {"load_statefile_dialog"}, .Group = "Others", .DocCallback = std::bind(docString, "Load a statefile (file dialog)")});
@@ -1211,6 +1214,9 @@ public:
       interactor.addBinding({.Bind = { mod_t::CTRL, "O" }, .Commands = {"open_file_dialog"}, .Group = "Others", .DocCallback = std::bind(docString, "Open File Dialog"), .Type = f3d::interactor::BindingType::OTHER, .Notify = true});
 #endif
       interactor.addBinding({.Bind = { mod_t::CTRL, "F12" }, .Commands = {"take_minimal_screenshot"}, .Group = "Others", .DocCallback = std::bind(docString, "Take a minimal screenshot")});
+#if F3D_MODULE_CLIP
+      interactor.addBinding({.Bind = { mod_t::CTRL_SHIFT, "F12" }, .Commands = {"take_minimal_screenshot_to_clipboard"}, .Group = "Others", .DocCallback = std::bind(docString, "Copy a minimal screenshot to the clipboard")});
+#endif
 
       // This replace an existing default binding command in the libf3d
       interactor.removeBinding({ mod_t::NONE, "Drop" });
@@ -2566,25 +2572,10 @@ void F3DStarter::Render()
 }
 
 //----------------------------------------------------------------------------
-void F3DStarter::SaveScreenshot(const std::string& filenameTemplate, bool minimal)
+f3d::image F3DStarter::TakeScreenshot(bool minimal)
 {
-  fs::path path;
-  try
-  {
-    const fs::path dir = F3DSystemTools::GetUserScreenshotDirectory();
-    path = this->Internals->finalizeFilenameTemplate(
-      this->Internals->prepareFilenameTemplate(f3d::utils::collapsePath(filenameTemplate, dir)));
-    fs::create_directories(path.parent_path());
-    f3d::log::info("saving screenshot to " + path.string());
-  }
-  catch (const fs::filesystem_error& ex)
-  {
-    f3d::log::error("Error recovering screenshot path: ", ex.what());
-    return;
-  }
-
   f3d::options& options = this->Internals->Engine->getOptions();
-  const f3d::options optionsCopy = this->Internals->Engine->getOptions();
+  const f3d::options optionsCopy = options;
 
   bool noBackground = this->Internals->AppOptions.NoBackground;
   if (minimal)
@@ -2602,14 +2593,35 @@ void F3DStarter::SaveScreenshot(const std::string& filenameTemplate, bool minima
   }
 
   f3d::image img = this->Internals->Engine->getWindow().renderToImage(noBackground);
-  this->Internals->addOutputImageMetadata(img);
-  img.save(path, f3d::image::SaveFormat::PNG);
-
+  this->Internals->Engine->setOptions(optionsCopy);
   options.render.light.intensity *= 5;
   this->Render();
-
   this->Internals->Engine->setOptions(optionsCopy);
   this->Render();
+  return img;
+}
+
+//----------------------------------------------------------------------------
+void F3DStarter::SaveScreenshot(const std::string& filenameTemplate, bool minimal)
+{
+  fs::path path;
+  try
+  {
+    const fs::path dir = F3DSystemTools::GetUserScreenshotDirectory();
+    path = this->Internals->finalizeFilenameTemplate(
+      this->Internals->prepareFilenameTemplate(f3d::utils::collapsePath(filenameTemplate, dir)));
+    fs::create_directories(path.parent_path());
+    f3d::log::info("saving screenshot to " + path.string());
+  }
+  catch (const fs::filesystem_error& ex)
+  {
+    f3d::log::error("Error recovering screenshot path: ", ex.what());
+    return;
+  }
+
+  f3d::image img = this->TakeScreenshot(minimal);
+  this->Internals->addOutputImageMetadata(img);
+  img.save(path, f3d::image::SaveFormat::PNG);
 }
 
 //----------------------------------------------------------------------------
@@ -3286,6 +3298,18 @@ void F3DStarter::AddCommands()
       "take a screenshot into provided file or --screenshot-filename" },
     complFilesystem);
 
+#if F3D_MODULE_CLIP
+  interactor.addCommand(
+    "take_screenshot_to_clipboard",
+    [this](const std::vector<std::string>&)
+    {
+      this->TakeScreenshot(false).toClipboard();
+      f3d::log::info("Screenshot copied to the clipboard");
+    },
+    f3d::interactor::command_documentation_t{
+      "take_screenshot_to_clipboard", "copy a screenshot to the clipboard" });
+#endif
+
   interactor.addCommand(
     "take_minimal_screenshot",
     [this](const std::vector<std::string>& args)
@@ -3298,6 +3322,18 @@ void F3DStarter::AddCommands()
     f3d::interactor::command_documentation_t{ "take_minimal_screenshot [filename]",
       "take a minimal screenshot into provided file or --screenshot-filename" },
     complFilesystem);
+
+#if F3D_MODULE_CLIP
+  interactor.addCommand(
+    "take_minimal_screenshot_to_clipboard",
+    [this](const std::vector<std::string>&)
+    {
+      this->TakeScreenshot(true).toClipboard();
+      f3d::log::info("Screenshot copied to the clipboard");
+    },
+    f3d::interactor::command_documentation_t{
+      "take_minimal_screenshot_to_clipboard", "copy a minimal screenshot to the clipboard" });
+#endif
 
   const auto statefileFilenameOrDefault = [this]()
   {
