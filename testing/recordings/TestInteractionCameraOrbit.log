@@ -1,0 +1,13 @@
+# StreamVersion 1.2
+ExposeEvent 0 299 0 0 0 0 0
+RenderEvent 0 299 0 0 0 0 0
+TimerEvent 0 299 0 0 0 0 0
+KeyPressEvent 0 299 0 48 1 0 0
+CharEvent 0 299 0 48 1 0 0
+KeyReleaseEvent 0 299 0 48 1 0 0
+TimerEvent 0 299 0 0 0 0 0
+TimerEvent 0 299 0 0 0 0 0
+KeyPressEvent 0 299 0 48 1 0 0
+CharEvent 0 299 0 48 1 0 0
+KeyReleaseEvent 0 299 0 48 1 0 0
+TimerEvent 0 299 0 0 0 0 0

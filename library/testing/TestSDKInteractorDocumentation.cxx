@@ -7,7 +7,7 @@
 using mod_t = f3d::interaction_bind_t::ModifierKeys;
 
 constexpr int nGroup = 3;
-constexpr int nBindsCamera = 9;
+constexpr int nBindsCamera = 10;
 constexpr std::string_view initDoc = "Orthographic Projection";
 constexpr std::string_view initVal = "Unset";
 

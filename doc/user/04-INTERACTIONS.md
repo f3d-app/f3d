@@ -81,6 +81,7 @@ Camera hotkeys:
 - <kbd>7</kbd>: set Top View camera.
 - <kbd>8</kbd>: rotate camera up by 90 degrees.
 - <kbd>9</kbd>: set Isometric View camera.
+- <kbd>0</kbd>: play/pause camera orbit if any.
 - <kbd>Enter</kbd>: reset camera to initial parameters.
 
 Scene hotkeys:

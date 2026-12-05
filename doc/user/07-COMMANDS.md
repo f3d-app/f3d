@@ -78,6 +78,8 @@ Supports `front`, `top`, `right`, `back`, `bottom`, `left`, `isometric` argument
 
 `toggle_animation_backward`: A specific command to start/stop the animation backward. No argument.
 
+`toggle_camera_orbit`: A specific command to start/stop the camera orbit set with `interactor.orbit_period`. No argument.
+
 `jump_to_frame`: A specific command to load an animation at a specific frame, takes a frame index as argument.
 eg:
 

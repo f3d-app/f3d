@@ -767,6 +767,11 @@
           "helpText": "Use an orthographic camera",
           "valueHelper": "<bool>",
           "implicitValue": "1"
+        },
+        {
+          "longName": "camera-orbit",
+          "helpText": "Keep rotating the camera around its focal point, one turn in the given time in seconds (positive: counter-clockwise seen from above, negative: clockwise, 0: disabled)",
+          "valueHelper": "<seconds>"
         }
       ]
     },
