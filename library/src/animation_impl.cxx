@@ -169,7 +169,8 @@ std::vector<std::string> animation_impl::getNames() const
 // DEPRECATED
 animation& animation_impl::toggle(Direction direction)
 {
-  this->Internals->Options.scene.animation.mode = direction == Direction::BACKWARD ? "backward" : "forward";
+  this->Internals->Options.scene.animation.mode =
+    direction == Direction::BACKWARD ? "backward" : "forward";
   this->toggle();
   return *this;
 }
@@ -198,7 +199,8 @@ animation& animation_impl::toggle()
 // DEPRECATED
 animation& animation_impl::start(Direction direction)
 {
-  this->Internals->Options.scene.animation.mode = direction == Direction::BACKWARD ? "backward" : "forward";
+  this->Internals->Options.scene.animation.mode =
+    direction == Direction::BACKWARD ? "backward" : "forward";
   this->toggle();
   return *this;
 }
@@ -250,7 +252,8 @@ bool animation_impl::isPlaying()
 // DEPRECATED
 animation::Direction animation_impl::getDirection()
 {
-  return this->Internals->Options.scene.animation.mode == "backward" ? Direction::BACKWARD : Direction::FORWARD;
+  return this->Internals->Options.scene.animation.mode == "backward" ? Direction::BACKWARD
+                                                                     : Direction::FORWARD;
 }
 
 //----------------------------------------------------------------------------
@@ -333,7 +336,9 @@ void animation_impl::Tick()
     // Initialize time if not already
     if (!this->Internals->CurrentTime.has_value())
     {
-      this->Internals->CurrentTime = this->Internals->Options.scene.animation.mode == "backward" ? this->Internals->TimeRange[1] : this->Internals->TimeRange[0];
+      this->Internals->CurrentTime = this->Internals->Options.scene.animation.mode == "backward"
+        ? this->Internals->TimeRange[1]
+        : this->Internals->TimeRange[0];
     }
 
     // Check if animation mode has changed
@@ -359,23 +364,27 @@ void animation_impl::Tick()
     }
 
     // Compute the deltaTime and apply it to current time
-    double actualDeltaTime = this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor * this->Internals->CurrentAnimDir.value();
+    double actualDeltaTime = this->Internals->DeltaTime *
+      this->Internals->Options.scene.animation.speed_factor *
+      this->Internals->CurrentAnimDir.value();
     this->Internals->CurrentTime = this->Internals->CurrentTime.value() + actualDeltaTime;
 
     // Check if we are looping
     if (this->Internals->CurrentTime.value() < this->Internals->TimeRange[0] ||
-        this->Internals->CurrentTime.value() > this->Internals->TimeRange[1])
+      this->Internals->CurrentTime.value() > this->Internals->TimeRange[1])
     {
       // Count the loop
       // In ping_pong mode, count only when we come back
-      if (this->Internals->Options.scene.animation.mode != "ping_pong" || this->Internals->CurrentAnimDir.value() == -1)
+      if (this->Internals->Options.scene.animation.mode != "ping_pong" ||
+        this->Internals->CurrentAnimDir.value() == -1)
       {
         this->Internals->CurrentNumberOfLoop++;
       }
 
       // Check if the number of loops is reached
-      if (this->Internals->Options.scene.animation.number_of_loops.has_value()
-        &&  this->Internals->CurrentNumberOfLoop >= this->Internals->Options.scene.animation.number_of_loops.value())
+      if (this->Internals->Options.scene.animation.number_of_loops.has_value() &&
+        this->Internals->CurrentNumberOfLoop >=
+          this->Internals->Options.scene.animation.number_of_loops.value())
       {
         this->reset();
         return;
@@ -396,7 +405,7 @@ void animation_impl::Tick()
       };
       this->Internals->CurrentTime.value() = this->Internals->TimeRange[0] +
         modulo(this->Internals->CurrentTime.value() - this->Internals->TimeRange[0],
-               this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
+          this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
     }
 
     // Load the time value
@@ -415,9 +424,9 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   assert(this->Internals->DeltaTime > 0);
   const double frameDuration =
     (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
-  double time = this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
-  const double currentFrame =
-    (time - this->Internals->TimeRange[0]) / frameDuration;
+  double time =
+    this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
+  const double currentFrame = (time - this->Internals->TimeRange[0]) / frameDuration;
 
   double nextFrame = 0;
   if (relative)
@@ -468,8 +477,10 @@ void animation_impl::JumpToKeyFrame(int keyFrame, bool relative)
 
   const int timeStepsAvailable = this->Internals->AnimationTimeSteps->GetNumberOfTuples();
 
-  auto it = this->Internals->CurrentTime.has_value() ? std::lower_bound(this->Internals->AnimationTimeSteps->Begin(),
-    this->Internals->AnimationTimeSteps->End(), this->Internals->CurrentTime.value()) : this->Internals->AnimationTimeSteps->Begin();
+  auto it = this->Internals->CurrentTime.has_value()
+    ? std::lower_bound(this->Internals->AnimationTimeSteps->Begin(),
+        this->Internals->AnimationTimeSteps->End(), this->Internals->CurrentTime.value())
+    : this->Internals->AnimationTimeSteps->Begin();
   const int closestKeyFrame = (it != this->Internals->AnimationTimeSteps->End())
     ? static_cast<int>(std::distance(this->Internals->AnimationTimeSteps->Begin(), it))
     : timeStepsAvailable - 1;

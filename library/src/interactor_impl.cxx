@@ -641,10 +641,7 @@ public:
     if (this->EventLoopUserCallback)
     {
       std::optional<double> time = this->Anim.GetCurrentTime();
-      this->EventLoopUserCallback(
-        {
-          .animationTime = time.has_value() ? time.value() : 0.0
-        });
+      this->EventLoopUserCallback({ .animationTime = time.has_value() ? time.value() : 0.0 });
     }
 
     if (this->CommandBuffer.has_value())
@@ -1344,20 +1341,22 @@ interactor& interactor_impl::initCommands()
       "jump_to_key_frame_relative offset", "move a number of key frames forward or backward" });
 
   this->addCommand(
-    "toggle_animation", [&](const std::vector<std::string>& args)
-    {
-      this->Internals->Anim.toggle();
-    },
+    "toggle_animation",
+    [&](const std::vector<std::string>& args) { this->Internals->Anim.toggle(); },
     command_documentation_t{ "toggle_animation", "start/stop the animation" });
 
   this->addCommand(
-    "toggle_animation_backward", [&](const std::vector<std::string>&)
+    "toggle_animation_backward",
+    [&](const std::vector<std::string>&)
     {
-      log::print(log::VerboseLevel::INFO, "toggle_animation_backward is deprecated, use `set scene.animation.mode backward` instead.");
+      log::print(log::VerboseLevel::INFO,
+        "toggle_animation_backward is deprecated, use `set scene.animation.mode backward` "
+        "instead.");
       this->Internals->Options.scene.animation.mode = "backward";
       this->Internals->Anim.toggle();
     },
-    command_documentation_t{ "toggle_animation_backward", "start/stop the animation backward (deprecated)" });
+    command_documentation_t{
+      "toggle_animation_backward", "start/stop the animation backward (deprecated)" });
 
   // XXX: No filesystem completion, F3DStarter add its own command anyway
   this->addCommand(
