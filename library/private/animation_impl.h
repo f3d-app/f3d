@@ -42,10 +42,10 @@ public:
   std::string getName(std::optional<int> index = std::nullopt) const override;
   std::vector<std::string> getNames() const override;
   animation& toggle(Direction direction) override;
-  animation& toggle();
-  animation& reset();
+  animation& toggle() override;
+  animation& reset() override;
   animation& start(Direction direction) override;
-  animation& start();
+  animation& start() override;
   animation& stop() override;
   bool isPlaying() override;
   animation::Direction getDirection() override;
