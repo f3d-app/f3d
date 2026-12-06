@@ -75,7 +75,7 @@ public:
 
   /**
    * Implementation only API
-   * Unitialized the animation to a no-animation state.
+   * Uninitialize the animation to a no-animation state.
    */
   void Uninitialize();
 
@@ -88,7 +88,7 @@ public:
 
   /**
    * Implementation only API
-   * Return the current animation time in seconds
+   * Return the current animation time in seconds, if any
    */
   std::optional<double> GetCurrentTime() const;
 
