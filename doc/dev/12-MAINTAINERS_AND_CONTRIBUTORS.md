@@ -19,15 +19,15 @@ Contributors with a single contribution or that may not want to are not listed h
 
 | **Name/Alias**                  | **Handle**     | **Active** |
 | ------------------------------- | -------------- | ---------- |
-| jrushlow                        | 19jrushlow     | Yes        |
-| ssmncrf                         | samoncrief     | Yes        |
+| jrushlow                        | 19jrushlow     | No         |
+| ssmncrf                         | samoncrief     | No         |
 | Evgenii Startcev (PhilHellmuth) | exbluesbreaker | Yes        |
-| Louis Gombert                   | lgt2x          | Yes        |
-| Artem                           | 0xfedcafe      | Yes        |
+| Louis Gombert                   | lgt2x          | No         |
+| Artem                           | 0xfedcafe      | No         |
 | Nig3l                           | Ni-g-3l        | Yes        |
 | Luke                            | lknknm         | Yes        |
 | Larry Skuse                     | skusel         | Yes        |
-| Medyan Naser                    | Medyan-Naser   | Yes        |
+| Medyan Naser                    | Medyan-Naser   | No         |
 | Archie Payne                    | ArchiePayne    | Yes        |
 | Jean Fechter                    | noclone        | Yes        |
 | Ash Carter                      | iommu          | Yes        |
