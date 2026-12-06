@@ -1,5 +1,7 @@
 #include "vtkF3DHexagonalBokehBlurPass.h"
 
+#include "vtkF3DRenderUtils.h"
+
 #include "vtkObjectFactory.h"
 #include "vtkOpenGLError.h"
 #include "vtkOpenGLFramebufferObject.h"
@@ -255,22 +257,10 @@ void vtkF3DHexagonalBokehBlurPass::Render(const vtkRenderState* s)
 
   vtkRenderer* r = s->GetRenderer();
   vtkOpenGLRenderWindow* renWin = static_cast<vtkOpenGLRenderWindow*>(r->GetRenderWindow());
-  vtkOpenGLState* ostate = renWin->GetState();
-
-  const vtkOpenGLState::ScopedglEnableDisable bsaver(ostate, GL_BLEND);
-  const vtkOpenGLState::ScopedglEnableDisable dsaver(ostate, GL_DEPTH_TEST);
 
   // create FBO and texture
-  int x = 0, y = 0, w, h;
-  vtkFrameBufferObjectBase* fbo = s->GetFrameBuffer();
-  if (fbo)
-  {
-    fbo->GetLastSize(w, h);
-  }
-  else
-  {
-    r->GetTiledSizeAndOrigin(&w, &h, &x, &y);
-  }
+  int w, h;
+  vtkF3DRenderUtils::ComputeRenderSize(s, 1.0, w, h);
 
   this->InitializeGraphicsResources(renWin, w, h);
 
@@ -278,8 +268,7 @@ void vtkF3DHexagonalBokehBlurPass::Render(const vtkRenderState* s)
   this->VerticalBlurTexture->Resize(w, h);
   this->DiagonalBlurTexture->Resize(w, h);
 
-  ostate->vtkglViewport(x, y, w, h);
-  ostate->vtkglScissor(x, y, w, h);
+  vtkF3DRenderUtils::SetRenderOptions(r, { .Width = w, .Height = h });
 
   // Render the skybox to the internal framebuffer
   this->FrameBufferObject->GetContext()->GetState()->PushFramebufferBindings();
@@ -299,9 +288,6 @@ void vtkF3DHexagonalBokehBlurPass::Render(const vtkRenderState* s)
   this->FrameBufferObject->RemoveColorAttachments(1);
 
   this->FrameBufferObject->GetContext()->GetState()->PopFramebufferBindings();
-
-  ostate->vtkglDisable(GL_BLEND);
-  ostate->vtkglDisable(GL_DEPTH_TEST);
 
   this->RenderDirectionalBlur(renWin, w, h);
   this->RenderRhomboidBlur(renWin, w, h);
