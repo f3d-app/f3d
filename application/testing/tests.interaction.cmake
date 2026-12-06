@@ -129,6 +129,8 @@ f3d_test(NAME TestInteractionResetCameraWithCameraIndex DATA CameraAnimated.glb 
 f3d_test(NAME TestInteractionCameraUpdate DATA dragon.vtu INTERACTION) #MouseWheel;MouseWheel;MouseWheel;S
 f3d_test(NAME TestInteractionFocalPointPickingDefault DATA dragon.vtu INTERACTION LONG_TIMEOUT)
 f3d_test(NAME TestInteractionFocalPointPickingShift DATA dragon.vtu INTERACTION LONG_TIMEOUT)
+f3d_test(NAME TestInteractionFocalPointPickingLeftClickShift DATA dragon.vtu INTERACTION LONG_TIMEOUT BASELINE_PATH ${F3D_SOURCE_DIR}/testing/baselines/TestInteractionFocalPointPickingDefault.png)
+f3d_test(NAME TestInteractionFocalPointPickingLeftClickCtrlShift DATA dragon.vtu INTERACTION LONG_TIMEOUT BASELINE_PATH ${F3D_SOURCE_DIR}/testing/baselines/TestInteractionFocalPointPickingShift.png)
 f3d_test(NAME TestInteractionFocalPointPickingPoints DATA pointsCloud.vtp INTERACTION THRESHOLD 0.05) # Threshold needed because sometime a point does not appear
 
 # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/12489

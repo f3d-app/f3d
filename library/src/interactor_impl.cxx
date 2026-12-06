@@ -148,6 +148,16 @@ public:
     middleButtonReleaseCallback->SetCallback(OnMiddleButtonRelease);
     this->Style->AddObserver(vtkCommand::MiddleButtonReleaseEvent, middleButtonReleaseCallback);
 
+    vtkNew<vtkCallbackCommand> leftButtonPressCallback;
+    leftButtonPressCallback->SetClientData(this);
+    leftButtonPressCallback->SetCallback(OnLeftButtonPress);
+    this->Style->AddObserver(vtkCommand::LeftButtonPressEvent, leftButtonPressCallback);
+
+    vtkNew<vtkCallbackCommand> leftButtonReleaseCallback;
+    leftButtonReleaseCallback->SetClientData(this);
+    leftButtonReleaseCallback->SetCallback(OnLeftButtonRelease);
+    this->Style->AddObserver(vtkCommand::LeftButtonReleaseEvent, leftButtonReleaseCallback);
+
     this->Recorder = vtkSmartPointer<vtkF3DInteractorEventRecorder>::New();
     this->Recorder->SetInteractor(this->VTKInteractor);
   }
@@ -404,7 +414,7 @@ public:
          *     .--.-----------------.picked
          * pos1    pos2
          */
-        const camera_state_t state = self->Window.getCamera().getState();
+        const camera_state_t state = this->Window.getCamera().getState();
 
         double focV[3];
         vtkMath::Subtract(picked, state.focalPoint.data(), focV); /* foc -> picked */
@@ -412,7 +422,8 @@ public:
         double posV[3];
         vtkMath::Subtract(
           picked, state.focalPoint.data(), posV); /* pos -> pos1, parallel to focV */
-        if (!self->Style->GetInteractor()->GetShiftKey())
+
+        if (keepCameraPlane)
         {
           double v[3];
           vtkMath::Subtract(state.focalPoint.data(), state.position.data(), v); /* pos -> foc */
@@ -435,13 +446,11 @@ public:
             state.viewUp, state.viewAngle };
         };
 
-        self->AnimateCameraTransition(interpolateCameraState);
+        this->AnimateCameraTransition(interpolateCameraState);
 
-        self->Style->InvokeEvent(vtkCommand::InteractionEvent, nullptr);
+        this->Style->InvokeEvent(vtkCommand::InteractionEvent, nullptr);
       }
     }
-
-    self->Style->OnMiddleButtonUp();
   }
 
   /**
@@ -706,6 +715,8 @@ public:
   vtkNew<vtkPointPicker> PointPicker;
 
   int MiddleButtonDownPosition[2] = { 0, 0 };
+  int LeftButtonDownPosition[2] = { 0, 0 };
+  bool LeftButtonShiftDown = false;
 
   int DragDistanceTol = 3;      /* px */
   int TransitionDuration = 100; /* ms */
