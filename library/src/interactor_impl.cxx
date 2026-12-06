@@ -640,7 +640,8 @@ public:
 
     if (this->EventLoopUserCallback)
     {
-      this->EventLoopUserCallback({ .animationTime = this->Anim.GetCurrentTime() });
+      std::optional<double> time = this->Anim.GetCurrentTime();
+      this->EventLoopUserCallback({ .animationTime = time.has_value() ? time.value() : 0.0 });
     }
 
     if (this->CommandBuffer.has_value())
@@ -1340,13 +1341,22 @@ interactor& interactor_impl::initCommands()
       "jump_to_key_frame_relative offset", "move a number of key frames forward or backward" });
 
   this->addCommand(
-    "toggle_animation", [&](const std::vector<std::string>&) { this->Internals->Anim.toggle(); },
+    "toggle_animation",
+    [&](const std::vector<std::string>& args) { this->Internals->Anim.toggle(); },
     command_documentation_t{ "toggle_animation", "start/stop the animation" });
 
   this->addCommand(
-    "toggle_animation_backward", [&](const std::vector<std::string>&)
-    { this->Internals->Anim.toggle(animation::Direction::BACKWARD); },
-    command_documentation_t{ "toggle_animation_backward", "start/stop the animation backward" });
+    "toggle_animation_backward",
+    [&](const std::vector<std::string>&)
+    {
+      log::print(log::VerboseLevel::INFO,
+        "toggle_animation_backward is deprecated, use `set scene.animation.mode backward` "
+        "instead.");
+      this->Internals->Options.scene.animation.mode = "backward";
+      this->Internals->Anim.toggle();
+    },
+    command_documentation_t{
+      "toggle_animation_backward", "start/stop the animation backward (deprecated)" });
 
   // XXX: No filesystem completion, F3DStarter add its own command anyway
   this->addCommand(
@@ -1776,8 +1786,9 @@ interactor& interactor_impl::initBindings()
 #endif
   this->addBinding({.Bind = {mod_t::CTRL, "Q"}, .Commands = {"stop_interactor"}, .Group = "Others", .DocCallback = std::bind(docStr, "Stop the interactor"), .Type = f3d::interactor::BindingType::OTHER, .Notify = true});
   this->addBinding({.Bind = {mod_t::NONE, "Return"}, .Commands = {"reset_camera"}, .Group = "Others", .DocCallback = std::bind(docStr, "Reset camera to initial parameters")});
-  this->addBinding({.Bind = {mod_t::NONE, "Space"}, .Commands = {"toggle_animation"}, .Group = "Others", .DocCallback = std::bind(docStr, "Play/Pause animation if any")});
-  this->addBinding({.Bind = {mod_t::CTRL_SHIFT, "Space"}, .Commands = {"toggle_animation_backward"}, .Group = "Others", .DocCallback = std::bind(docStr, "Play/Pause animation backward if any")});
+  this->addBinding({.Bind = {mod_t::NONE, "Space"}, .Commands = {"set scene.animation.mode forward", "toggle_animation"}, .Group = "Others", .DocCallback = std::bind(docStr, "Play/Pause animation if any")});
+  this->addBinding({.Bind = {mod_t::CTRL, "Space"}, .Commands = {"set scene.animation.mode ping_pong", "toggle_animation"}, .Group = "Others", .DocCallback = std::bind(docStr, "Play/Pause animation in ping/pong mode if any")});
+  this->addBinding({.Bind = {mod_t::CTRL_SHIFT, "Space"}, .Commands = {"set scene.animation.mode backward", "toggle_animation"}, .Group = "Others", .DocCallback = std::bind(docStr, "Play/Pause animation backward if any")});
   this->addBinding({.Bind = {mod_t::NONE, "Drop"}, .Commands = {"add_files"}, .Group = "Others", .DocCallback = std::bind(docStr, "Add files to the scene"), .Type = f3d::interactor::BindingType::OTHER, .Notify = true});
   this->addBinding({.Bind = {mod_t::SHIFT, "V"}, .Commands = {"cycle_verbose_level"}, .Group = "Others", .DocCallback = docVerbose, .Type  =  f3d::interactor::BindingType::CYCLIC});
   // clang-format on

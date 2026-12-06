@@ -41,8 +41,11 @@ public:
   unsigned int count() const override;
   std::string getName(std::optional<int> index = std::nullopt) const override;
   std::vector<std::string> getNames() const override;
-  animation& toggle(Direction direction = Direction::FORWARD) override;
-  animation& start(Direction direction = Direction::FORWARD) override;
+  animation& toggle(Direction direction) override;
+  animation& toggle() override;
+  animation& reset() override;
+  animation& start(Direction direction) override;
+  animation& start() override;
   animation& stop() override;
   bool isPlaying() override;
   animation::Direction getDirection() override;
@@ -72,9 +75,9 @@ public:
 
   /**
    * Implementation only API
-   * Reset the animation to a no-animation state.
+   * Uninitialize the animation to a no-animation state.
    */
-  void Reset();
+  void Uninitialize();
 
   /**
    * Implementation only API
@@ -85,9 +88,9 @@ public:
 
   /**
    * Implementation only API
-   * Return the current animation time in seconds
+   * Return the current animation time in seconds, if any
    */
-  double GetCurrentTime() const;
+  std::optional<double> GetCurrentTime() const;
 
   /**
    * Implementation only API
