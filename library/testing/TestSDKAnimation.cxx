@@ -45,6 +45,10 @@ int TestSDKAnimation([[maybe_unused]] int argc, char* argv[])
   anim.stop();
   test("isPlaying after stop", !anim.isPlaying());
 
+  anim.start();
+  anim.reset();
+  test("isPlaying after reset", !anim.isPlaying());
+
   test("getName returns name at index", anim.getName(0), "stand"s);
 
   test("getName returns for out of range", anim.getName(9999), "No animation"s);
@@ -59,13 +63,6 @@ int TestSDKAnimation([[maybe_unused]] int argc, char* argv[])
   test("check key frames size", static_cast<int>(keyFrames.size()), 9);
   test("check first key frames", keyFrames[0], 0.0);
   test("check last key frames", keyFrames[8], 0.7999999999999999);
-
-  // TODO better test ?
-  opt.scene.animation.mode = "backward";
-  anim.start();
-  anim.stop();
-  anim.toggle();
-  anim.stop();
 
   return test.result();
 }
