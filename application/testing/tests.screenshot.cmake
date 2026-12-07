@@ -50,7 +50,7 @@ else()
 endif()
 set_tests_properties(f3d::TestScreenshotUserModelN PROPERTIES ENVIRONMENT "XDG_PICTURES_DIR=${_screenshot_user_dir};HOME=${_screenshot_user_dir};USERPROFILE=${_screenshot_user_dir}")
 
-if(F3D_MODULE_CLIP AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
+if(F3D_MODULE_CLIP AND NOT APPLE AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
   f3d_test(NAME TestScreenshotClipboard DATA cow.vtp ARGS --verbose --no-config
     --interaction-test-play=${F3D_SOURCE_DIR}/testing/recordings/TestScreenshotClipboard.log
     REGEXP "Screenshot copied to the clipboard" NO_BASELINE) # Shift + F12

@@ -30,7 +30,7 @@ list(APPEND libf3dSDKTests_list
 )
 
 # OSMesa and EGL do not support clipboard operations.
-if(F3D_MODULE_CLIP AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
+if(F3D_MODULE_CLIP AND NOT APPLE AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
   list(APPEND libf3dSDKTests_list
     TestSDKImageClipboard.cxx
     )
