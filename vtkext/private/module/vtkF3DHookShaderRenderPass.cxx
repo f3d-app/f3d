@@ -8,16 +8,6 @@
 vtkStandardNewMacro(vtkF3DHookShaderRenderPass);
 
 // ----------------------------------------------------------------------------
-void vtkF3DHookShaderRenderPass::SetDelegatePass(vtkRenderPass* delegate)
-{
-  if (this->DelegatePass != delegate)
-  {
-    this->DelegatePass = delegate;
-    this->Modified();
-  }
-}
-
-// ----------------------------------------------------------------------------
 void vtkF3DHookShaderRenderPass::ReleaseGraphicsResources(vtkWindow* w)
 {
   if (this->DelegatePass)

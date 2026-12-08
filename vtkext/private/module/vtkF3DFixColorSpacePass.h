@@ -1,9 +1,9 @@
 /**
  * @class   vtkF3DFixColorSpacePass
- * @brief   Render pass making the actors output in sRGB color space.
+ * @brief   Render pass making the actors output in the expected color space.
  *
- * vtkF3DFixColorSpacePass modifies the fragment shaders of the actors to convert
- * them to the proper color space.
+ * vtkF3DFixColorSpacePass modifies the fragment shaders of the actors to output either in linear
+ * or in sRGB color space.
  *
  * @sa
  * vtkF3DHookShaderRenderPass
@@ -21,9 +21,22 @@ public:
   vtkTypeMacro(vtkF3DFixColorSpacePass, vtkF3DHookShaderRenderPass);
 
   /**
-   * Apply the final gamma correction to the actors which are not lit and not PBR.
+   * Set whether the output is expected to be in linear color space, sRGB otherwise.
+   */
+  vtkSetMacro(OutputIsLinearColorSpace, bool);
+
+  /**
+   * Apply the final gamma correction to the actors which are not lit and not PBR if the output is
+   * not in linear color space.
    */
   bool PreReplaceShaderValues(std::string& vertexShader, std::string& geometryShader,
+    std::string& fragmentShader, vtkAbstractMapper* mapper, vtkProp* prop) override;
+
+  /**
+   * Remove the final gamma correction from the fragment shader if the output is in linear color
+   * space.
+   */
+  bool PostReplaceShaderValues(std::string& vertexShader, std::string& geometryShader,
     std::string& fragmentShader, vtkAbstractMapper* mapper, vtkProp* prop) override;
 
   vtkF3DFixColorSpacePass(const vtkF3DFixColorSpacePass&) = delete;
@@ -32,6 +45,9 @@ public:
 protected:
   vtkF3DFixColorSpacePass() = default;
   ~vtkF3DFixColorSpacePass() override = default;
+
+private:
+  bool OutputIsLinearColorSpace = true;
 };
 
 #endif

@@ -2,6 +2,7 @@
 
 //VTK::Output::Dec
 
+//#define INPUT_IS_LINEAR
 //#define ENABLE_TONEMAPPING
 //#define ENABLE_SSAA_DOWNSAMPLING
 
@@ -144,14 +145,23 @@ void main()
 #endif
 
   color = straightAlpha(color);
+
+#ifndef INPUT_IS_LINEAR
   color = linear(color);
+#endif
 
 #ifdef ENABLE_TONEMAPPING
   color.rgb = tonemap(color.rgb);
 #endif
 
+#ifdef INPUT_IS_LINEAR
+  // Blend with the (linear) background, then convert, the alpha is preserved
+  color.rgb = color.rgb * color.a + backgroundColor * (1.0 - color.a);
+  gl_FragData[0] = sRGB(color);
+#else
   // Blend with the (sRGB) background, the alpha is preserved
   color = sRGB(color);
   color.rgb = color.rgb * color.a + backgroundColor * (1.0 - color.a);
   gl_FragData[0] = color;
+#endif
 }
