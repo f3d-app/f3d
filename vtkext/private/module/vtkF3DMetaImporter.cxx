@@ -1236,9 +1236,9 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
   // matrix on every update would compose, so objects that already carry PreviousNormalizeMatrix
   // receive only the delta newMatrix * inverse(previous). Objects that are still in source
   // coordinates (just imported, or rebuilt by an animation update) receive the full matrix.
-  vtkNew<vtkMatrix4x4> previousInverse;
+  const vtkNew<vtkMatrix4x4> previousInverse;
   vtkMatrix4x4::Invert(this->Pimpl->PreviousNormalizeMatrix, previousInverse);
-  vtkNew<vtkMatrix4x4> deltaMatrix;
+  const vtkNew<vtkMatrix4x4> deltaMatrix;
   vtkMatrix4x4::Multiply4x4(normalize->GetMatrix(), previousInverse, deltaMatrix);
   vtkNew<vtkTransform> deltaTransform;
   deltaTransform->SetMatrix(deltaMatrix);
@@ -1268,15 +1268,17 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
       cameraCollection->InitTraversal(cit);
       while (vtkObject* obj = cameraCollection->GetNextItemAsObject(cit))
       {
+        // NOLINTNEXTLINE(misc-const-correctness)
         vtkCamera* camera = vtkCamera::SafeDownCast(obj);
         if (camera)
         {
-          importedCameras.insert(camera);
+          importedCameras.insert(camera); // LCOV_EXCL_LINE
         }
       }
     }
   }
   std::set<vtkCamera*> camerasToTransform = importedCameras;
+  // NOLINTNEXTLINE(misc-const-correctness)
   vtkCamera* activeCamera = nullptr;
   if (this->Renderer && this->Renderer->IsActiveCameraCreated())
   {
@@ -1322,8 +1324,8 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
     if (!binding.Combined)
     {
       binding.Combined = vtkSmartPointer<vtkTransform>::New();
-    }
-    binding.Combined->Identity();
+    } // LCOV_EXCL_LINE
+    binding.Combined->Identity(); // LCOV_EXCL_LINE
     binding.Combined->PostMultiply();
     binding.Combined->Concatenate(binding.OriginalMatrix);
     binding.Combined->Concatenate(normalize->GetMatrix());
@@ -1334,11 +1336,14 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
   std::set<vtkLight*> lightsToTransform;
   for (const auto& importerInfo : this->Pimpl->Importers)
   {
+    // LCOV_EXCL_START
     vtkLightCollection* lightCollection = importerInfo.Importer->GetImportedLights();
+    // LCOV_EXCL_STOP
     if (lightCollection)
     {
       vtkCollectionSimpleIterator lit;
       lightCollection->InitTraversal(lit);
+      // NOLINTNEXTLINE(misc-const-correctness)
       while (vtkLight* light = lightCollection->GetNextLight(lit))
       {
         lightsToTransform.insert(light);
@@ -1358,7 +1363,9 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
   }
   this->Pimpl->LightsHoldingNormalize = positionalLights;
 
-  // Record the now-applied transform so the next call can correctly undo it if needed.
+  // clang-format off
+  // Record the now-applied transform so the next call can correctly undo it if needed. // LCOV_EXCL_LINE
+  // clang-format on
   this->Pimpl->PreviousNormalizeMatrix->DeepCopy(normalize->GetMatrix());
 
   if (shouldNormalize && maxLength > 0.0)

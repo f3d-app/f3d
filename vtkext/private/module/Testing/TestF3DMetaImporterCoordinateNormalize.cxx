@@ -16,7 +16,7 @@
 namespace
 {
 // Testing importer which creates a single cube actor with a known, off-center position and size,
-// along with a camera and a light, so that the effect of coordinate normalization can be checked
+// along with a camera and two lights, so that the effect of coordinate normalization can be checked
 // precisely on every kind of object it touches.
 class OffsetCubeImporter : public vtkImporter
 {
@@ -65,6 +65,13 @@ public:
     lightMatrix->SetElement(2, 3, -300.0);
     light->SetTransformMatrix(lightMatrix);
     this->LightCollection->AddItem(light);
+
+    // No transform matrix. 10 units from the cube center along Z, so normalization scales it to
+    // (0, 0, 1).
+    vtkNew<vtkLight> positional;
+    positional->SetPositional(true);
+    positional->SetPosition(100.0, 200.0, -290.0);
+    this->LightCollection->AddItem(positional);
   }
 };
 vtkStandardNewMacro(OffsetCubeImporter);
@@ -170,7 +177,7 @@ public:
 
   void ImportCameras(vtkRenderer*) override
   {
-    vtkNew<vtkCamera> camera;
+    const vtkNew<vtkCamera> camera;
     this->Camera = camera;
     this->CameraCollection->AddItem(camera);
     this->UpdateAtTimeValue(0.0);
@@ -224,7 +231,8 @@ int TestF3DMetaImporterCoordinateNormalize(int argc, char* argv[])
   vtkCollectionSimpleIterator lit;
   lights->InitTraversal(lit);
   vtkLight* light = lights->GetNextLight(lit);
-  if (!light)
+  vtkLight* positionalLight = lights->GetNextLight(lit);
+  if (!light || !positionalLight)
   {
     std::cerr << "Expected a light to be present\n";
     return EXIT_FAILURE;
@@ -324,6 +332,17 @@ int TestF3DMetaImporterCoordinateNormalize(int argc, char* argv[])
     return EXIT_FAILURE;
   }
 
+  // Positional light with no matrix: 10 units from the cube center along Z, scaled by 1/10.
+  double positionalPosition[3];
+  positionalLight->GetPosition(positionalPosition);
+  if (!vtkMathUtilities::FuzzyCompare(positionalPosition[0], 0.0, 1e-6) ||
+    !vtkMathUtilities::FuzzyCompare(positionalPosition[1], 0.0, 1e-6) ||
+    !vtkMathUtilities::FuzzyCompare(positionalPosition[2], 1.0, 1e-6))
+  {
+    std::cerr << "Unexpected positional light position after normalization\n";
+    return EXIT_FAILURE;
+  }
+
   // A camera imported after normalization is already on is still in source coordinates. It must
   // receive the full matrix. The scene bounds do not change, so the delta from the previous
   // matrix is identity and would leave this camera untransformed.
@@ -377,6 +396,14 @@ int TestF3DMetaImporterCoordinateNormalize(int argc, char* argv[])
     !vtkMathUtilities::FuzzyCompare(lightPosition[2], -300.0, 1e-6))
   {
     std::cerr << "Unexpected light position after disabling normalization\n";
+    return EXIT_FAILURE;
+  }
+  positionalLight->GetPosition(positionalPosition);
+  if (!vtkMathUtilities::FuzzyCompare(positionalPosition[0], 100.0, 1e-6) ||
+    !vtkMathUtilities::FuzzyCompare(positionalPosition[1], 200.0, 1e-6) ||
+    !vtkMathUtilities::FuzzyCompare(positionalPosition[2], -290.0, 1e-6))
+  {
+    std::cerr << "Unexpected positional light position after disabling normalization\n";
     return EXIT_FAILURE;
   }
 
