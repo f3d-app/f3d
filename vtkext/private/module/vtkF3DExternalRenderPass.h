@@ -60,6 +60,11 @@ public:
   void SetAnariLibrary(const std::string& library);
 
   /**
+   * Set whether the output is in linear color space, in sRGB otherwise.
+   */
+  vtkSetMacro(OutputColorIsLinear, bool);
+
+  /**
    * Set the scale applied to the rendering resolution, used for supersampling.
    */
   vtkSetMacro(ResolutionScale, double);
@@ -80,6 +85,7 @@ private:
 
   Backend CurrentBackend = Backend::OSPRAY;
   std::string AnariLibrary = "environment";
+  bool OutputColorIsLinear = true;
   double ResolutionScale = 1.0;
 };
 

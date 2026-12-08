@@ -71,6 +71,11 @@ void vtkF3DPostprocessRenderPass::UpdateColorMapTexture(vtkOpenGLRenderWindow* r
     }
   }
 
+  if (this->ColorInputIsLinear)
+  {
+    std::ranges::transform(table, table.begin(), [](float v) { return std::pow(v, 2.2f); });
+  }
+
   this->ColorMapTexture->Create2DFromRaw(tableSize, 1, 3, VTK_FLOAT, table.data());
   this->ColorMapBuildTime.Modified();
 }
@@ -142,6 +147,12 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
         fsShader, "//#define ENABLE_SSAA_DOWNSAMPLING", "#define ENABLE_SSAA_DOWNSAMPLING");
     }
 
+    if (this->ColorInputIsLinear)
+    {
+      vtkShaderProgram::Substitute(
+        fsShader, "//#define INPUT_IS_LINEAR", "#define INPUT_IS_LINEAR");
+    }
+
     this->QuadHelper = std::make_shared<vtkOpenGLQuadHelper>(renWin,
       vtkOpenGLRenderUtilities::GetFullScreenQuadVertexShader().c_str(), fsShader.c_str(), "");
   }
@@ -196,7 +207,19 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
   std::array<double, 3> bgColor;
   r->GetBackground(bgColor.data());
 
-  this->QuadHelper->Program->SetUniform3f("backgroundColor", bgColor.data());
+  if (this->ColorInputIsLinear)
+  {
+    std::array<float, 3> linearBgColor;
+    std::ranges::transform(bgColor, linearBgColor.begin(),
+      [](double c) { return std::pow(static_cast<float>(c), 2.2f); });
+
+    this->QuadHelper->Program->SetUniform3f("backgroundColor", linearBgColor.data());
+  }
+  else
+  {
+    this->QuadHelper->Program->SetUniform3f("backgroundColor", bgColor.data());
+  }
+
   const int* size = renWin->GetSize();
 
   vtkF3DRenderUtils::SetRenderOptions(

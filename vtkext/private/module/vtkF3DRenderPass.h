@@ -59,6 +59,7 @@ public:
   vtkSetMacro(UseAOPass, bool);
   vtkSetMacro(UseBlurBackground, bool);
   vtkSetMacro(UseToneMappingPass, bool);
+  vtkSetMacro(SRGBBlending, bool);
   vtkSetMacro(UserShader, std::string);
   vtkSetSmartPointerMacro(ColorMap, vtkDiscretizableColorTransferFunction);
   vtkSetMacro(ForceOpaqueBackground, bool);
@@ -113,6 +114,7 @@ protected:
   bool UseAOPass = false;
   bool UseBlurBackground = false;
   bool UseToneMappingPass = false;
+  bool SRGBBlending = true;
   std::string UserShader;
   vtkSmartPointer<vtkDiscretizableColorTransferFunction> ColorMap;
   bool ForceOpaqueBackground = false;

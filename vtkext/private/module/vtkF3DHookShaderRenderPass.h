@@ -29,7 +29,7 @@ public:
   /**
    * Set the pass rendering the props with the modified shaders.
    */
-  void SetDelegatePass(vtkRenderPass* delegate);
+  vtkSetSmartPointerMacro(DelegatePass, vtkRenderPass);
 
   /**
    * Release the graphics resources of the delegate pass.

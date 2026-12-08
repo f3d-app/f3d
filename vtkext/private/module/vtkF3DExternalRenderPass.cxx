@@ -203,11 +203,12 @@ void vtkF3DExternalRenderPass::Render(const vtkRenderState* s)
     vtkShaderProgram::Substitute(fsSource, "//VTK::FSQ::Decl", "uniform sampler2D source;\n");
 
     std::string impl = "  vec4 color = texture(source, texCoord);\n";
-
-    // convert to straight alpha, then to sRGB, then back to premultiplied alpha
-    impl += "  if (color.a > 0.0)\n"
-            "    color.rgb = pow(color.rgb / color.a, vec3(1.0 / 2.2)) * color.a;\n";
-
+    if (!this->OutputColorIsLinear)
+    {
+      // convert to straight alpha, then to sRGB, then back to premultiplied alpha
+      impl += "  if (color.a > 0.0)\n"
+              "    color.rgb = pow(color.rgb / color.a, vec3(1.0 / 2.2)) * color.a;\n";
+    }
     impl += "  gl_FragData[0] = color;\n";
     vtkShaderProgram::Substitute(fsSource, "//VTK::FSQ::Impl", impl);
 

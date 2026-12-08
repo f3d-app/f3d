@@ -75,7 +75,8 @@
       "tone-mapping": false,
       "grid": false,
       "anti-aliasing": "none",
-      "blending": "sort"
+      "blending": "sort",
+      "srgb-blending": true
     }
   },
   {

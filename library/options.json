@@ -202,6 +202,10 @@
         "type": "bool",
         "default_value": "false"
       },
+      "srgb_blending": {
+        "type": "bool",
+        "default_value": "false"
+      },
       "final_shader": {
         "type": "string"
       },

@@ -5,7 +5,7 @@ f3d_test(NAME Test3DGaussiansSplattingStochastic DATA small.splat ARGS --colorin
 
 # Needs splat sorting with compute shaders
 if(NOT APPLE) # MacOS does not support compute shaders
-  f3d_test(NAME Test3DGaussiansSplatting DATA small.splat ARGS --coloring-mode=direct --up=-Y --point-sprites-absolute-size --point-sprites-size=1 --point-sprites=gaussian --blending=sort --camera-position=-3.6,0.5,-4.2 SKIP_GLES)
+  f3d_test(NAME Test3DGaussiansSplatting DATA small.splat ARGS --coloring-mode=direct --up=-Y --point-sprites-absolute-size --point-sprites-size=1 --point-sprites=gaussian --blending=sort --srgb-blending --camera-position=-3.6,0.5,-4.2 SKIP_GLES)
   # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/12489
   if(VTK_VERSION VERSION_GREATER_EQUAL 9.5.20251001)
     f3d_test(NAME TestDefaultConfigFileSPLAT DATA small.splat CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
