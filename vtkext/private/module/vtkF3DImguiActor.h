@@ -40,10 +40,6 @@ protected:
   vtkF3DImguiActor();
   ~vtkF3DImguiActor() override;
 
-private:
-  struct Internals;
-  std::unique_ptr<Internals> Pimpl;
-
   /**
    * Called at the beginning of the rendering step
    * Initialize the imgui context if needed and setup a new frame
@@ -55,6 +51,10 @@ private:
    * Finish the imgui frame and render data on the GPU
    */
   void EndFrame(vtkOpenGLRenderWindow* renWin) override;
+
+private:
+  struct Internals;
+  std::unique_ptr<Internals> Pimpl;
 
   /**
    * Render the dropzone UI widget
