@@ -1469,10 +1469,10 @@ void vtkF3DImguiActor::EndFrame(vtkOpenGLRenderWindow* renWin)
   ImGui::Render();
   this->Pimpl->RenderDrawData(renWin, ImGui::GetDrawData());
 
-  ImGuiIO& io = ImGui::GetIO();
+  const ImGuiIO& io = ImGui::GetIO();
   if ((io.ConfigFlags & ImGuiConfigFlags_NoMouseCursorChange) == 0)
   {
-    ImGuiMouseCursor cursor = ImGui::GetMouseCursor();
+    const ImGuiMouseCursor cursor = ImGui::GetMouseCursor();
     if (cursor == ImGuiMouseCursor_None)
     {
       renWin->HideCursor();
