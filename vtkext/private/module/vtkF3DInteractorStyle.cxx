@@ -202,7 +202,8 @@ void vtkF3DInteractorStyle::Rotate()
 //----------------------------------------------------------------------------
 void vtkF3DInteractorStyle::Spin()
 {
-  if (this->CameraMovementDisabled || this->InteractionMode == TWO_D || this->InteractionMode == ROTATE_ONLY)
+  if (this->CameraMovementDisabled || this->InteractionMode == TWO_D ||
+    this->InteractionMode == ROTATE_ONLY)
   {
     return;
   }
