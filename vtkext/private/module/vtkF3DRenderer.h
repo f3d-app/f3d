@@ -233,7 +233,7 @@ public:
 
   /**
    * Set the interaction style from a string.
-   * Accepted values: "default", "trackball", "2d".
+   * Accepted values: "default", "trackball", "2d", "rotate_only".
    */
   void SetInteractionStyle(const std::string& style);
 
