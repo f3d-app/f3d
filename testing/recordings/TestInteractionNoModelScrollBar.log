@@ -8,10 +8,10 @@ CharEvent 411 310 0 104 1 F1 0
 KeyReleaseEvent 411 310 0 104 1 F1 0
 
 # Drag scrollbar to bottom
-MouseMoveEvent 815 550 0 0 0 F1 0
-TimerEvent 815 550 0 0 0 F1 0
-LeftButtonPressEvent 815 550 0 0 0 F1 0
-MouseMoveEvent 801 -3 0 0 0 F1 0
-TimerEvent 801 -3 0 0 0 F1 0
-LeftButtonReleaseEvent 801 -3 0 0 0 F1 0
+MouseMoveEvent 830 565 0 0 0 F1 0
+TimerEvent 830 565 0 0 0 F1 0
+LeftButtonPressEvent 830 565 0 0 0 F1 0
+MouseMoveEvent 830 -3 0 0 0 F1 0
+TimerEvent 830 -3 0 0 0 F1 0
+LeftButtonReleaseEvent 830 -3 0 0 0 F1 0
 LeaveEvent 765 -60 0 0 0 F1 0
