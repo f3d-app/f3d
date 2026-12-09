@@ -33,6 +33,7 @@
 #include <vtkRenderWindowInteractor.h>
 #include <vtkRendererCollection.h>
 #include <vtkStringArray.h>
+#include <vtkTransform.h>
 #include <vtkVersion.h>
 #include <vtksys/SystemTools.hxx>
 
@@ -662,6 +663,31 @@ public:
     this->Anim.SetDeltaTime(deltaTime);
     this->Anim.Tick();
 
+    const double orbitPeriod = this->Options.interactor.orbit_period;
+    if (this->Options.interactor.style != "2d" && !this->Style->GetCameraMovementDisabled() &&
+      orbitPeriod != 0.0 && !this->OrbitPaused)
+    {
+      camera& cam = this->Window.getCamera();
+      const double angle = 360.0 * deltaTime / orbitPeriod;
+      if (this->Options.interactor.style == "trackball")
+      {
+        cam.azimuth(angle);
+      }
+      else
+      {
+        camera_state_t state = cam.getState();
+        const point3_t& fp = state.focalPoint;
+        vtkNew<vtkTransform> transform;
+        transform->Translate(fp[0], fp[1], fp[2]);
+        transform->RotateWXYZ(angle, this->Window.GetRenderer()->GetUpDirection());
+        transform->Translate(-fp[0], -fp[1], -fp[2]);
+        transform->TransformPoint(state.position.data(), state.position.data());
+        transform->TransformVector(state.viewUp.data(), state.viewUp.data());
+        cam.setState(state);
+      }
+      this->RenderRequested = true;
+    }
+
     vtkF3DRenderer* ren = this->Window.GetRenderer();
     ren->SetUIDeltaTime(deltaTime);
     ren->SetTotalTime(ren->GetTotalTime() + deltaTime);
@@ -715,6 +741,7 @@ public:
   int EventLoopObserverId = -1;
   std::atomic<bool> RenderRequested = false;
   std::atomic<bool> StopRequested = false;
+  bool OrbitPaused = false;
 
   double CallbackDeltaTime = 1.0 / 30; /* Default DeltaTime (30fps) */
 
@@ -1348,6 +1375,11 @@ interactor& interactor_impl::initCommands()
     { this->Internals->Anim.toggle(animation::Direction::BACKWARD); },
     command_documentation_t{ "toggle_animation_backward", "start/stop the animation backward" });
 
+  this->addCommand(
+    "toggle_camera_orbit", [&](const std::vector<std::string>&)
+    { this->Internals->OrbitPaused = !this->Internals->OrbitPaused; },
+    command_documentation_t{ "toggle_camera_orbit", "start/stop the camera orbit" });
+
   // XXX: No filesystem completion, F3DStarter add its own command anyway
   this->addCommand(
     "add_files",
@@ -1767,6 +1799,7 @@ interactor& interactor_impl::initBindings()
   this->addBinding({.Bind = {mod_t::ANY, "7"}, .Commands = {"set_camera top"}, .Group = "Camera", .DocCallback = std::bind(docStr, "Top View camera")});
   this->addBinding({.Bind = {mod_t::ANY, "8"}, .Commands = {"elevation_camera 90"}, .Group = "Camera", .DocCallback = std::bind(docStr, "Rotate camera up")});
   this->addBinding({.Bind = {mod_t::ANY, "9"}, .Commands = {"set_camera isometric"}, .Group = "Camera", .DocCallback = std::bind(docStr, "Isometric View camera")});
+  this->addBinding({.Bind = {mod_t::ANY, "0"}, .Commands = {"toggle_camera_orbit"}, .Group = "Camera", .DocCallback = std::bind(docStr, "Play/Pause camera orbit if any")});
   this->addBinding({.Bind = {mod_t::CTRL, "Y"}, .Commands = {"set scene.up_direction +Y"}, .Group = "Scene", .DocCallback = std::bind(docStr, "Set scene up direction to +Y")});
   this->addBinding({.Bind = {mod_t::CTRL, "Z"}, .Commands = {"set scene.up_direction +Z"}, .Group = "Scene", .DocCallback = std::bind(docStr, "Set scene up direction to +Z")});
 #if F3D_MODULE_UI
