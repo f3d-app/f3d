@@ -11,11 +11,8 @@ vtkStandardNewMacro(vtkF3DLinearColorSpaceFilter);
 
 int vtkF3DLinearColorSpaceFilter::RequestData(
   vtkInformation*, vtkInformationVector** inputVector, vtkInformationVector* outputVector)
-
 {
-  // get Image input
   vtkImageData* input = vtkImageData::GetData(inputVector[0]);
-  // prepare the output
   vtkImageData* output = vtkImageData::GetData(outputVector);
 
   if (input == nullptr || output == nullptr)
