@@ -23,10 +23,8 @@ int vtkF3DLinearColorSpaceFilter::RequestData(
     return 0;
   }
 
-  // get the type of scalar and if it is different then 16 bit integer (VTK_SHORT &
-  // VTK_UNSIGNED_SHORT) it returns the image as an output effictevely skipping it
+  // return early if we're not dealing with 16 bit integer type
   const int scalarType = input->GetScalarType();
-
   if (scalarType != VTK_SHORT && scalarType != VTK_UNSIGNED_SHORT)
   {
     output->ShallowCopy(input);
