@@ -50,7 +50,7 @@ bool CheckCursor(vtkF3DTestImguiActor* actor, vtkOpenGLRenderWindow* oglWin,
 
 int TestF3DImguiCursor(int argc, char* argv[])
 {
-  vtkNew<vtkRenderer> renderer;
+  const vtkNew<vtkRenderer> renderer;
   vtkNew<vtkRenderWindow> renWin;
   renWin->AddRenderer(renderer);
   renWin->SetSize(64, 64);
