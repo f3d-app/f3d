@@ -37,40 +37,18 @@ int vtkF3DLinearColorSpaceFilter::RequestData(
   const vtkIdType scalarValues =
     tempImage->GetNumberOfPoints() * tempImage->GetNumberOfScalarComponents();
 
+  // for signed short we normalize to [-1,+1] and apply the transfer function
+  // to the absolute value but keep the sign
   if (scalarType == VTK_SHORT)
   {
     short* pixels = static_cast<short*>(tempImage->GetScalarPointer());
 
-    // now we iterating scalar components using scalarValues to visit every scalar value in the
-    // image to normalize the value (tempValue variable) when dealing with signed Scalar type
-    // (VTK_SHORT)
-    for (vtkIdType i = 0; i < scalarValues; i++)
+    for (vtkIdType i = 0; i < scalarCount; i++)
     {
       const short value = pixels[i];
-
-      float tempValue;
-
-      if (value >= 0)
-      {
-        tempValue = static_cast<float>(value) / 32767.0f;
-      }
-      else
-      {
-        tempValue = static_cast<float>(value) / 32768.0f;
-      }
-      // now we transform the value and assign it to tempValue. first we get absolute value for
-      // calculations. Then we raise value to the power of 2.2, after that we return the original
-      // sign
-      tempValue = std::copysign(std::pow(std::abs(tempValue), 2.2f), tempValue);
-
-      if (tempValue >= 0)
-      {
-        pixels[i] = static_cast<short>(tempValue * 32767.0f);
-      }
-      else
-      {
-        pixels[i] = static_cast<short>(tempValue * 32768.0f);
-      }
+      const float normalized = static_cast<float>(value) / (value >= 0 ? 32767.0f : 32768.0f);
+      const float fixed = std::copysign(std::pow(std::abs(normalized), 2.2f), normalized);
+      pixels[i] = static_cast<short>(fixed * (fixed >= 0 ? 32767.0f : 32768.0f));
     }
   }
   // here we handle unsigned value hance we don't need those ifs we used before and we can just
