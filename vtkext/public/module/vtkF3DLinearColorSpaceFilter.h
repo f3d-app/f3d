@@ -1,3 +1,9 @@
+/**
+  * @class vtkF3DLinearColorSpaceFilter
+  * @brief Converts 16-bit sRGB pixel values to linear colour space
+  *
+  */
+
 #ifndef vtkF3DLinearColorSpaceFilter_h
 #define vtkF3DLinearColorSpaceFilter_h
 #include "vtkextModule.h"
