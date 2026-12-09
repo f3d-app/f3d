@@ -51,22 +51,20 @@ int vtkF3DLinearColorSpaceFilter::RequestData(
       pixels[i] = static_cast<short>(fixed * (fixed >= 0 ? 32767.0f : 32768.0f));
     }
   }
-  // here we handle unsigned value hance we don't need those ifs we used before and we can just
-  // transform the value.
-  if (scalarType == VTK_UNSIGNED_SHORT)
+
+  // for unsigned short we normalize to [0,1] and apply the transfer function
+  else if (scalarType == VTK_UNSIGNED_SHORT)
   {
     unsigned short* pixels = static_cast<unsigned short*>(tempImage->GetScalarPointer());
-    for (vtkIdType i = 0; i < scalarValues; i++)
+    for (vtkIdType i = 0; i < scalarCount; i++)
     {
       const unsigned short value = pixels[i];
-
-      float tempValue;
-
-      tempValue = static_cast<float>(value) / 65535.0f;
-      tempValue = std::pow(tempValue, 2.2f);
-      pixels[i] = static_cast<unsigned short>(tempValue * 65535.0f);
+      const float normalized = static_cast<float>(value) / 65535.0f;
+      const float fixed = std::pow(normalized, 2.2f);
+      pixels[i] = static_cast<unsigned short>(fixed * 65535.0f);
     }
   }
+
   output->ShallowCopy(tempImage);
   return 1;
 }
