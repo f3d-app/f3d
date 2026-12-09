@@ -22,6 +22,11 @@ int TestSDKImageClipboard([[maybe_unused]] int argc, char* argv[])
 
   test("clipboard image matches the rendered image", rendered == fromClipboard);
 
+  const f3d::image renderedNoBg = eng.getWindow().renderToImage(true);
+  renderedNoBg.toClipboard();
+  test("clipboard image matches a no-background screenshot",
+    renderedNoBg == f3d::image::fromClipboard());
+
   f3d::image gray(1, 1, 1, f3d::image::ChannelType::BYTE);
   test.expect<f3d::image::clipboard_exception>(
     "clipboard rejects a one channel image", [&]() { gray.toClipboard(); });
