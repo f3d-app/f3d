@@ -52,23 +52,17 @@ public:
    * Set the matrix of the reflection plane. The plane normal is the second column of the
    * matrix and the plane center is its translation. Nothing is rendered without a matrix.
    */
-  void SetReflectionMatrix(vtkMatrix4x4* matrix);
+  vtkSetSmartPointerMacro(ReflectionMatrix, vtkMatrix4x4);
 
   /**
    * Get the texture containing the reflection color.
    */
-  vtkTextureObject* GetColorTexture() const
-  {
-    return this->ColorTexture;
-  }
+  vtkGetMacro(ColorTexture, vtkTextureObject*);
 
   /**
    * Get the depth texture of the reflection.
    */
-  vtkTextureObject* GetDepthTexture() const
-  {
-    return this->DepthTexture;
-  }
+  vtkGetMacro(DepthTexture, vtkTextureObject*);
 
   /**
    * Set the scale applied to the rendering resolution, used for supersampling.
@@ -86,8 +80,8 @@ private:
 
   void ReflectCamera(vtkCamera* originalCam, vtkCamera* reflectedCam);
 
-  vtkSmartPointer<vtkTextureObject> ColorTexture;
-  vtkSmartPointer<vtkTextureObject> DepthTexture;
+  vtkNew<vtkTextureObject> ColorTexture;
+  vtkNew<vtkTextureObject> DepthTexture;
   vtkSmartPointer<vtkOpenGLFramebufferObject> FrameBufferObject;
 
   vtkSmartPointer<vtkRenderPass> DelegatePass;

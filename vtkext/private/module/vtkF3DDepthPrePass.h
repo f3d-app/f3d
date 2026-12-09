@@ -39,18 +39,12 @@ public:
   /**
    * Get the RG8 texture containing the octahedrally encoded view space normals.
    */
-  vtkTextureObject* GetNormalTexture() const
-  {
-    return this->NormalTexture;
-  }
+  vtkGetMacro(NormalTexture, vtkTextureObject*);
 
   /**
    * Get the depth texture, owned by this pass and shared with the other passes.
    */
-  vtkTextureObject* GetDepthTexture() const
-  {
-    return this->DepthTexture;
-  }
+  vtkGetMacro(DepthTexture, vtkTextureObject*);
 
   /**
    * Remove the fragment shader useless parts.
@@ -78,9 +72,9 @@ private:
 
   void InitializeResources(vtkOpenGLRenderWindow* renWin, int width, int height);
 
-  vtkSmartPointer<vtkTextureObject> NormalTexture;
-  vtkSmartPointer<vtkTextureObject> DepthTexture;
-  vtkSmartPointer<vtkOpenGLFramebufferObject> FrameBufferObject;
+  vtkNew<vtkTextureObject> NormalTexture;
+  vtkNew<vtkTextureObject> DepthTexture;
+  vtkNew<vtkOpenGLFramebufferObject> FrameBufferObject;
 
   vtkSmartPointer<vtkRenderPass> DelegatePass;
 

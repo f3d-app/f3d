@@ -48,26 +48,17 @@ public:
   /**
    * Set the depth texture, as written by vtkF3DDepthPrePass.
    */
-  void SetDepthTexture(vtkTextureObject* texture)
-  {
-    this->DepthTexture = texture;
-  }
+  vtkSetMacro(DepthTexture, vtkTextureObject*);
 
   /**
    * Set the octahedrally encoded view space normals, as written by vtkF3DDepthPrePass.
    */
-  void SetNormalTexture(vtkTextureObject* texture)
-  {
-    this->NormalTexture = texture;
-  }
+  vtkSetMacro(NormalTexture, vtkTextureObject*);
 
   /**
    * Get the resulting AO texture.
    */
-  vtkTextureObject* GetAOTexture() const
-  {
-    return this->AOTexture;
-  }
+  vtkGetMacro(AOTexture, vtkTextureObject*);
 
   /**
    * Set/Get the radius of the sampling hemisphere, in world units.
@@ -101,7 +92,7 @@ private:
   vtkTextureObject* DepthTexture = nullptr;
   vtkTextureObject* NormalTexture = nullptr;
 
-  vtkSmartPointer<vtkTextureObject> AOTexture;
+  vtkNew<vtkTextureObject> AOTexture;
   vtkSmartPointer<vtkOpenGLFramebufferObject> FrameBufferObject;
 
   std::shared_ptr<vtkOpenGLQuadHelper> AOQuadHelper;

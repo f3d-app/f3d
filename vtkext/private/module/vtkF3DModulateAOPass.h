@@ -30,10 +30,7 @@ public:
   /**
    * Set the ambient occlusion texture.
    */
-  void SetAOTexture(vtkTextureObject* texture)
-  {
-    this->AOTexture = texture;
-  }
+  vtkSetMacro(AOTexture, vtkTextureObject*);
 
   /**
    * Multiply the final color by the ambient occlusion.
@@ -50,7 +47,7 @@ public:
   vtkF3DModulateAOPass(const vtkF3DModulateAOPass&) = delete;
   void operator=(const vtkF3DModulateAOPass&) = delete;
 
-protected:
+private:
   vtkF3DModulateAOPass() = default;
   ~vtkF3DModulateAOPass() override = default;
 

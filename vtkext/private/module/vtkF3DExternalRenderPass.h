@@ -67,14 +67,14 @@ public:
   vtkF3DExternalRenderPass(const vtkF3DExternalRenderPass&) = delete;
   void operator=(const vtkF3DExternalRenderPass&) = delete;
 
-protected:
+private:
   vtkF3DExternalRenderPass();
   ~vtkF3DExternalRenderPass() override;
 
   void CreateDelegatePass();
 
+  vtkNew<vtkTextureObject> ColorTexture;
   vtkSmartPointer<vtkRenderPass> DelegatePass;
-  vtkSmartPointer<vtkTextureObject> ColorTexture;
   vtkSmartPointer<vtkOpenGLFramebufferObject> FrameBufferObject;
   std::shared_ptr<vtkOpenGLQuadHelper> QuadHelper;
 

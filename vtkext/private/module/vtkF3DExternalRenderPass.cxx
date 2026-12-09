@@ -29,10 +29,7 @@
 vtkStandardNewMacro(vtkF3DExternalRenderPass);
 
 //------------------------------------------------------------------------------
-vtkF3DExternalRenderPass::vtkF3DExternalRenderPass()
-{
-  this->ColorTexture = vtkSmartPointer<vtkTextureObject>::New();
-}
+vtkF3DExternalRenderPass::vtkF3DExternalRenderPass() = default;
 
 //------------------------------------------------------------------------------
 vtkF3DExternalRenderPass::~vtkF3DExternalRenderPass() = default;

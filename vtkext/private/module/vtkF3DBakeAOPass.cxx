@@ -25,10 +25,7 @@
 vtkStandardNewMacro(vtkF3DBakeAOPass);
 
 //------------------------------------------------------------------------------
-vtkF3DBakeAOPass::vtkF3DBakeAOPass()
-{
-  this->AOTexture = vtkSmartPointer<vtkTextureObject>::New();
-}
+vtkF3DBakeAOPass::vtkF3DBakeAOPass() = default;
 
 //------------------------------------------------------------------------------
 vtkF3DBakeAOPass::~vtkF3DBakeAOPass() = default;

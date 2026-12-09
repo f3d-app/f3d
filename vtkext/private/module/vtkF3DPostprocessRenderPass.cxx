@@ -34,16 +34,6 @@ vtkF3DPostprocessRenderPass::vtkF3DPostprocessRenderPass() = default;
 vtkF3DPostprocessRenderPass::~vtkF3DPostprocessRenderPass() = default;
 
 //------------------------------------------------------------------------------
-void vtkF3DPostprocessRenderPass::SetColorMap(vtkDiscretizableColorTransferFunction* colorMap)
-{
-  if (this->ColorMap != colorMap)
-  {
-    this->ColorMap = colorMap;
-    this->Modified();
-  }
-}
-
-//------------------------------------------------------------------------------
 void vtkF3DPostprocessRenderPass::UpdateColorMapTexture(vtkOpenGLRenderWindow* renWin)
 {
   if (!this->ColorMapTexture)

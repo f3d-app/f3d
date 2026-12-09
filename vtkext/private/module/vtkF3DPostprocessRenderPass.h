@@ -54,32 +54,23 @@ public:
   /**
    * Set the color texture to draw. Nothing is rendered without it.
    */
-  void SetColorTexture(vtkTextureObject* texture)
-  {
-    this->ColorTexture = texture;
-  }
+  vtkSetMacro(ColorTexture, vtkTextureObject*);
 
   /**
    * Set the optional depth texture.
    */
-  void SetDepthTexture(vtkTextureObject* texture)
-  {
-    this->DepthTexture = texture;
-  }
+  vtkSetMacro(DepthTexture, vtkTextureObject*);
 
   /**
    * Set the optional normal texture.
    */
-  void SetNormalTexture(vtkTextureObject* texture)
-  {
-    this->NormalTexture = texture;
-  }
+  vtkSetMacro(NormalTexture, vtkTextureObject*);
 
   /**
    * Set the optional color map available to the shader as a 256x1 RGB8 texture
    * If not set, the texture is a black to white ramp.
    */
-  void SetColorMap(vtkDiscretizableColorTransferFunction* colorMap);
+  vtkSetSmartPointerMacro(ColorMap, vtkDiscretizableColorTransferFunction);
 
   /**
    * Return whether the postprocess pass is using the time variable in the shader.

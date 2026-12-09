@@ -23,10 +23,6 @@ vtkStandardNewMacro(vtkF3DDepthPrePass);
 //------------------------------------------------------------------------------
 vtkF3DDepthPrePass::vtkF3DDepthPrePass()
 {
-  this->NormalTexture = vtkSmartPointer<vtkTextureObject>::New();
-  this->DepthTexture = vtkSmartPointer<vtkTextureObject>::New();
-  this->FrameBufferObject = vtkSmartPointer<vtkOpenGLFramebufferObject>::New();
-
   // render opaque props only with skinning and morphing support
   const vtkNew<vtkOpaquePass> opaqueP;
   const vtkNew<vtkF3DSkinningMorphingPass> skinningMorphingP;
