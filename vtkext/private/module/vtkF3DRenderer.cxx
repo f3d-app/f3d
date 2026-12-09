@@ -543,6 +543,7 @@ void vtkF3DRenderer::ConfigureRenderPasses()
     if (this->FinalShader.value().find("pixel") != std::string::npos)
     {
       newPass->SetUserShader(this->FinalShader.value());
+      newPass->SetUserUniforms(this->FinalShaderUniforms);
     }
     else
     {
@@ -2134,6 +2135,17 @@ void vtkF3DRenderer::SetFinalShader(const std::optional<std::string>& finalShade
   if (this->FinalShader != finalShader)
   {
     this->FinalShader = finalShader;
+    this->RenderPassesConfigured = false;
+  }
+}
+
+//----------------------------------------------------------------------------
+void vtkF3DRenderer::SetFinalShaderUniforms(
+  const std::map<std::string, std::vector<float>>& uniforms)
+{
+  if (this->FinalShaderUniforms != uniforms)
+  {
+    this->FinalShaderUniforms = uniforms;
     this->RenderPassesConfigured = false;
   }
 }

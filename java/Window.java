@@ -1,5 +1,7 @@
 package app.f3d.F3D;
 
+import java.util.Map;
+
 public class Window {
 
     public enum Type {
@@ -182,6 +184,25 @@ public class Window {
      * @return this window for method chaining
      */
     public native Window setUseHDRICache(boolean useHDRICache);
+
+    /**
+     * Set the values of the custom uniforms declared by the final shader.
+     * Each value is an array of 1 to 4 floats, setting a float, vec2, vec3 or vec4
+     * uniform respectively. Replaces any previously set uniforms.
+     *
+     * @param uniforms map of uniform name to value
+     * @return this window for method chaining
+     */
+    public Window setShaderUniforms(Map<String, float[]> uniforms) {
+        String[] names = uniforms.keySet().toArray(new String[0]);
+        float[][] values = new float[names.length][];
+        for (int i = 0; i < names.length; i++) {
+            values[i] = uniforms.get(names[i]);
+        }
+        return setShaderUniformsNative(names, values);
+    }
+
+    private native Window setShaderUniformsNative(String[] names, float[][] values);
 
     private long mNativeAddress;
     private Camera mCamera;

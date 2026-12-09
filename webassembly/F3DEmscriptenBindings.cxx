@@ -742,6 +742,22 @@ EMSCRIPTEN_BINDINGS(f3d)
       })
     .function("getDPIScale", &f3d::window::getDPIScale)
     .function("setUseHDRICache", &f3d::window::setUseHDRICache,
+      emscripten::return_value_policy::reference())
+    .function(
+      "setShaderUniforms",
+      +[](f3d::window& win, emscripten::val jsObject) -> f3d::window&
+      {
+        std::map<std::string, std::vector<float>> uniforms;
+        const emscripten::val keys =
+          emscripten::val::global("Object").call<emscripten::val>("keys", jsObject);
+        const unsigned length = keys["length"].as<unsigned>();
+        for (unsigned i = 0; i < length; i++)
+        {
+          const std::string key = keys[i].as<std::string>();
+          uniforms[key] = emscripten::convertJSArrayToNumberVector<float>(jsObject[key]);
+        }
+        return win.setShaderUniforms(uniforms);
+      },
       emscripten::return_value_policy::reference());
 
   // f3d::video_frame

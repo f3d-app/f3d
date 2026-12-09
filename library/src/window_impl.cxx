@@ -985,6 +985,13 @@ window& window_impl::setUseHDRICache(bool use)
 }
 
 //----------------------------------------------------------------------------
+window& window_impl::setShaderUniforms(const std::map<std::string, std::vector<float>>& uniforms)
+{
+  this->Internals->Renderer->SetFinalShaderUniforms(uniforms);
+  return *this;
+}
+
+//----------------------------------------------------------------------------
 void window_impl::SetImporter(vtkF3DMetaImporter* importer)
 {
   this->Internals->Renderer->SetImporter(importer);

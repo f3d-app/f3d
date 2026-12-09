@@ -179,3 +179,29 @@ JNIEXPORT jobject JAVA_BIND(Window, setUseHDRICache)(
   GetEngine(env, self)->getWindow().setUseHDRICache(static_cast<bool>(useHDRICache));
   return self;
 }
+
+JNIEXPORT jobject JAVA_BIND(Window, setShaderUniformsNative)(
+  JNIEnv* env, jobject self, jobjectArray names, jobjectArray values)
+{
+  std::map<std::string, std::vector<float>> uniforms;
+  const jsize count = env->GetArrayLength(names);
+  for (jsize i = 0; i < count; i++)
+  {
+    const JniLocalRef<jstring> name(
+      env, static_cast<jstring>(env->GetObjectArrayElement(names, i)));
+    const JniLocalRef<jfloatArray> value(
+      env, static_cast<jfloatArray>(env->GetObjectArrayElement(values, i)));
+    const JniUTFString nameStr(env, name);
+    if (!nameStr.c_str() || !value)
+    {
+      continue;
+    }
+
+    std::vector<float> components(static_cast<size_t>(env->GetArrayLength(value)));
+    env->GetFloatArrayRegion(value, 0, static_cast<jsize>(components.size()), components.data());
+    uniforms[nameStr.c_str()] = std::move(components);
+  }
+
+  GetEngine(env, self)->getWindow().setShaderUniforms(uniforms);
+  return self;
+}

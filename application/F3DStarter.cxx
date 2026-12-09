@@ -817,6 +817,7 @@ public:
 
     // Initialize libf3dOptions
     f3d::options libOptions;
+    std::map<std::string, std::vector<float>> shaderUniforms;
 #if F3D_MODULE_UI
 #if F3D_MODULE_TINYFILEDIALOGS
     libOptions.ui.drop_zone.custom_binds = "None+Drop Ctrl+O None+F1";
@@ -857,6 +858,27 @@ public:
                 if (logOptions)
                 {
                   loggingMap[key] = std::tuple(key, source, matchType, match, value);
+                }
+                continue;
+              }
+
+              // Custom uniforms of the final shader
+              constexpr std::string_view shaderPrefix = "shader.";
+              if (key.starts_with(shaderPrefix))
+              {
+                const std::string uniformName = key.substr(shaderPrefix.size());
+                std::vector<double> components;
+                if (F3DOptionsTools::Parse(value, components) && !components.empty() &&
+                  components.size() <= 4)
+                {
+                  std::vector<float> fComponents(components.size());
+                  std::ranges::transform(components, fComponents.begin(),
+                    [](const double component) { return static_cast<float>(component); });
+                  shaderUniforms[uniformName] = std::move(fComponents);
+                }
+                else if (!quiet)
+                {
+                  f3d::log::warn("Could not parse '", value, "' as 1 to 4 floats for '", key, "'");
                 }
                 continue;
               }
@@ -966,6 +988,7 @@ public:
 
     // Update libf3d options
     this->LibOptions = libOptions;
+    this->ShaderUniforms = std::move(shaderUniforms);
 
     // Update options that depends on both libf3d and app options
     // Note that this should not be used for interactive options
@@ -1282,7 +1305,24 @@ public:
 
   F3DAppOptions AppOptions;
   f3d::options LibOptions;
+  std::map<std::string, std::vector<float>> ShaderUniforms;
 
+  void ApplyOptionsToEngine()
+  {
+    this->Engine->setOptions(this->LibOptions);
+
+    try
+    {
+      if (!this->ShaderUniforms.empty())
+      {
+        this->Engine->getWindow().setShaderUniforms(this->ShaderUniforms);
+      }
+    }
+    catch (const f3d::engine::no_window_exception& ex)
+    {
+      f3d::log::warn("Failed to apply shader uniforms: ", ex.what());
+    }
+  }
   fs::path CacheFilePath() const
   {
     const fs::path cacheDir = this->Engine->getCachePath();
@@ -1703,7 +1743,7 @@ int F3DStarter::Start(int argc, char** argv)
     this->Internals->UpdateBindings({ "" });
   }
 
-  this->Internals->Engine->setOptions(this->Internals->LibOptions);
+  this->Internals->ApplyOptionsToEngine();
   f3d::log::debug("Engine configured");
 
   // Restore explicit statefile file groups first, so command-line input files append after them
@@ -2279,7 +2319,7 @@ void F3DStarter::LoadFileGroupInternal(
         this->Internals->RuntimeStatefileOptionsEntries, this->Internals->DynamicOptionsEntries,
         this->Internals->ImperativeConfigOptionsEntries },
       { "" }, false);
-    this->Internals->Engine->setOptions(this->Internals->LibOptions);
+    this->Internals->ApplyOptionsToEngine();
     f3d::log::debug("No files to load provided");
   }
   else
@@ -2300,7 +2340,7 @@ void F3DStarter::LoadFileGroupInternal(
       configPaths, false);
     this->Internals->UpdateBindings(configPaths);
 
-    this->Internals->Engine->setOptions(this->Internals->LibOptions);
+    this->Internals->ApplyOptionsToEngine();
 
     f3d::log::debug("Checking files:");
     for (const fs::path& tmpPath : paths)
@@ -2802,7 +2842,7 @@ void F3DStarter::ApplyStatefile(const std::map<std::string, std::string>& statef
   const std::optional<std::pair<int, int>>& statefileWindowSize,
   const std::optional<std::pair<int, int>>& statefileWindowPosition)
 {
-  this->Internals->Engine->setOptions(this->Internals->LibOptions);
+  this->Internals->ApplyOptionsToEngine();
   this->Internals->DynamicOptionsEntries.clear();
 
   if (statefileWindowSize.has_value() && !this->Internals->AppOptions.NoRender)

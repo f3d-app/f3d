@@ -7,8 +7,10 @@
 #include "video_frame.h"
 
 /// @cond
+#include <map>
 #include <string>
 #include <utility>
+#include <vector>
 /// @endcond
 
 namespace f3d
@@ -165,6 +167,14 @@ public:
    * Use engine::setCachePath for specifying the cache location.
    */
   virtual window& setUseHDRICache(bool use) = 0;
+
+  /**
+   * Set the values of the custom uniforms declared by the final shader
+   * (`render.effect.final_shader`). Each value is a vector of 1 to 4 floats, setting a float, vec2,
+   * vec3 or vec4 uniform respectively. Other sizes are ignored with a warning, unknown uniforms are
+   * silently ignored.
+   */
+  virtual window& setShaderUniforms(const std::map<std::string, std::vector<float>>& uniforms) = 0;
 
 protected:
   //! @cond

@@ -1,5 +1,6 @@
 #include "vtkF3DPostprocessRenderPass.h"
 
+#include "F3DLog.h"
 #include "vtkF3DPostprocessFS.h"
 #include "vtkF3DRenderUtils.h"
 #include "vtkF3DRenderer.h"
@@ -15,6 +16,7 @@
 #include <vtkOpenGLRenderWindow.h>
 #include <vtkOpenGLShaderCache.h>
 #include <vtkOpenGLState.h>
+#include <vtkOpenGLUniforms.h>
 #include <vtkRenderState.h>
 #include <vtkRenderer.h>
 #include <vtkShaderProgram.h>
@@ -76,6 +78,33 @@ void vtkF3DPostprocessRenderPass::UpdateColorMapTexture(vtkOpenGLRenderWindow* r
 }
 
 //------------------------------------------------------------------------------
+void vtkF3DPostprocessRenderPass::SetUserUniforms(
+  const std::map<std::string, std::vector<float>>& uniforms)
+{
+  this->ParsedUserUniforms = vtkSmartPointer<vtkOpenGLUniforms>::New();
+  for (const auto& [name, values] : uniforms)
+  {
+    switch (values.size())
+    {
+      case 1:
+        this->ParsedUserUniforms->SetUniformf(name.c_str(), values[0]);
+        break;
+      case 2:
+        this->ParsedUserUniforms->SetUniform2f(name.c_str(), values.data());
+        break;
+      case 3:
+        this->ParsedUserUniforms->SetUniform3f(name.c_str(), values.data());
+        break;
+      case 4:
+      default:
+        this->ParsedUserUniforms->SetUniform4f(name.c_str(), values.data());
+        break;
+    }
+  }
+  this->Modified();
+}
+
+//------------------------------------------------------------------------------
 void vtkF3DPostprocessRenderPass::ReleaseGraphicsResources(vtkWindow* w)
 {
   this->Superclass::ReleaseGraphicsResources(w);
@@ -96,7 +125,7 @@ void vtkF3DPostprocessRenderPass::ReleaseGraphicsResources(vtkWindow* w)
 //------------------------------------------------------------------------------
 bool vtkF3DPostprocessRenderPass::IsUsingTime() const
 {
-  if (this->QuadHelper)
+  if (this->QuadHelper && this->QuadHelper->Program)
   {
     return this->QuadHelper->Program->IsUniformUsed("time");
   }
@@ -132,7 +161,8 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
     }
     else
     {
-      constexpr std::string_view defaultFunction = "vec4 pixel(vec2 uv) { return sampleColor(); }";
+      constexpr std::string_view defaultFunction =
+        "vec4 pixel(vec2 uv) { return sampleColor(uv); }";
       vtkShaderProgram::Substitute(fsShader, "//VTK::User::Dec", defaultFunction.data());
     }
 
@@ -195,8 +225,13 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
 
   std::array<double, 3> bgColor;
   r->GetBackground(bgColor.data());
-
   this->QuadHelper->Program->SetUniform3f("backgroundColor", bgColor.data());
+
+  if (this->ParsedUserUniforms)
+  {
+    this->ParsedUserUniforms->SetUniforms(this->QuadHelper->Program);
+  }
+
   const int* size = renWin->GetSize();
 
   vtkF3DRenderUtils::SetRenderOptions(
