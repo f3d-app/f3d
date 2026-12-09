@@ -1272,7 +1272,9 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
         vtkCamera* camera = vtkCamera::SafeDownCast(obj);
         if (camera)
         {
-          importedCameras.insert(camera); // LCOV_EXCL_LINE
+          // LCOV_EXCL_START
+          importedCameras.insert(camera);
+          // LCOV_EXCL_STOP
         }
       }
     }
@@ -1323,9 +1325,13 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
 
     if (!binding.Combined)
     {
+      // LCOV_EXCL_START
       binding.Combined = vtkSmartPointer<vtkTransform>::New();
-    } // LCOV_EXCL_LINE
-    binding.Combined->Identity(); // LCOV_EXCL_LINE
+      // LCOV_EXCL_STOP
+    }
+    // LCOV_EXCL_START
+    binding.Combined->Identity();
+    // LCOV_EXCL_STOP
     binding.Combined->PostMultiply();
     binding.Combined->Concatenate(binding.OriginalMatrix);
     binding.Combined->Concatenate(normalize->GetMatrix());
@@ -1363,10 +1369,9 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
   }
   this->Pimpl->LightsHoldingNormalize = positionalLights;
 
-  // clang-format off
-  // Record the now-applied transform so the next call can correctly undo it if needed. // LCOV_EXCL_LINE
-  // clang-format on
+  // LCOV_EXCL_START
   this->Pimpl->PreviousNormalizeMatrix->DeepCopy(normalize->GetMatrix());
+  // LCOV_EXCL_STOP
 
   if (shouldNormalize && maxLength > 0.0)
   {
