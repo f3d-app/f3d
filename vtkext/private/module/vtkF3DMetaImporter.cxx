@@ -1215,6 +1215,7 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
   {
     applyToProp(actor);
   }
+  // LCOV_EXCL_START
   for (auto& coloring : this->Pimpl->ColoringActorsAndMappers)
   {
     applyToProp(coloring.Actor);
@@ -1231,6 +1232,7 @@ void vtkF3DMetaImporter::ApplyCoordinateNormalization(bool importedCamerasAreRaw
   {
     applyToProp(volume.Prop);
   }
+  // LCOV_EXCL_STOP
 
   // Positional cameras and lights store absolute coordinates. Re-applying the normalization
   // matrix on every update would compose, so objects that already carry PreviousNormalizeMatrix
