@@ -390,7 +390,7 @@ scene& scene_impl::add(const std::vector<fs::path>& filePaths)
              "check to skip content validation or force reader to "
              "force a specific reader");
         break;
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Unreachable
       case file_availability::EMPTY_STREAM:
         assert(false); // Unreachable
         break;

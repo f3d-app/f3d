@@ -353,8 +353,7 @@ public:
       return F3DInternals::ParseStatefileContent(
         stream, {}, outOptions, outFiles, outFileGroups, outWindowSize, outWindowPosition);
     }
-    // Cannot test clipboard failure in the CI
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Cannot test clipboard failure in the CI
     catch (const f3d::engine::statefile_exception& ex)
     {
       f3d::log::error(ex.what());
@@ -1364,9 +1363,9 @@ public:
       std::ofstream stream(cachePath);
       if (!stream.is_open())
       {
-        // Only reached when there is no cache path or when it is not writable, and only once an
-        // interactive window has been closed, which the coverage CI never does with such a path
-        // LCOV_EXCL_START
+        // LCOV_EXCL_START Only reached when there is no cache path or when it is not writable and
+        // only once an interactive window has been closed, which the coverage CI never does
+        // with such a path
         f3d::log::debug("Could not open ", cachePath.string(), " to cache the window geometry");
         return;
         // LCOV_EXCL_STOP
@@ -1636,8 +1635,7 @@ int F3DStarter::Start(int argc, char** argv)
       }
       else if (this->Internals->AppOptions.RenderingBackend == "xr")
       {
-        // OpenXR not tested yet
-        // LCOV_EXCL_START
+        // LCOV_EXCL_START OpenXR not tested yet
         this->Internals->Engine = std::make_unique<f3d::engine>(f3d::engine::createXR());
         // LCOV_EXCL_STOP
       }
@@ -2094,10 +2092,9 @@ int F3DStarter::Start(int argc, char** argv)
 
         while (!encoder->submit(videoFrame))
         {
-          // If submit returns false, it's not an error, it means the encoder is not ready
-          // to accept a new frame yet, so we wait a bit
-          // It's not deterministic so we cannot cover it in the CI
-          // LCOV_EXCL_START
+          // If submit returns false, it's not an error, it means the encoder is not
+          // ready to accept a new frame yet, so we wait a bit.
+          // LCOV_EXCL_START Not deterministic so we cannot cover it in the CI
           std::this_thread::sleep_for(std::chrono::milliseconds(10));
           // LCOV_EXCL_STOP
         }
@@ -2622,8 +2619,7 @@ void F3DStarter::SaveStatefile(const std::string& filenameTemplate)
     std::optional<std::string> file = f3d::utils::getEnv("CTEST_SAVE_STATEFILE_DIALOG_FILE");
     if (!file.has_value())
     {
-      // We cannot test dialogs in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START We cannot test dialogs in the CI
       const char* pattern = "*.json";
       const char* ptr =
         tinyfd_saveFileDialog("Save Statefile", "f3d_state.json", 1, &pattern, "Statefiles");
@@ -2704,8 +2700,7 @@ void F3DStarter::SaveStatefileToClipboard()
     state.toClipboard();
     f3d::log::info("Statefile copied to the clipboard");
   }
-  // Cannot test clipboard failure in the CI
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START Cannot test clipboard failure in the CI
   catch (const f3d::engine::statefile_exception& ex)
   {
     f3d::log::error(ex.what());
@@ -2723,8 +2718,7 @@ void F3DStarter::LoadStatefile(const std::string& source)
     std::optional<std::string> file = f3d::utils::getEnv("CTEST_LOAD_STATEFILE_DIALOG_FILE");
     if (!file.has_value())
     {
-      // We cannot test dialogs in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START We cannot test dialogs in the CI
 #ifdef __APPLE__
       // For some reason, tinyfiledialog requires public.json type identifier
       // The prepended `*.` is stripped by tinyfiledialog on macOS

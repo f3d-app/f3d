@@ -350,8 +350,7 @@ void vtkF3DRenderer::Initialize()
   dpiChangedCallback->SetCallback(
     [](vtkObject* const, unsigned long, void* clientData, void* callData)
     {
-      // Unreachable in CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Unreachable in CI
       vtkF3DRenderer* self = static_cast<vtkF3DRenderer*>(clientData);
       self->TextActorsConfigured = false;
       self->ConfigureTextActors();
@@ -364,8 +363,7 @@ void vtkF3DRenderer::Initialize()
 
   // camera only gets updated by openxr on the first render, so we have to create the bounding box
   // and align the scene on the first render as well.
-  // OpenXR not tested yet
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START OpenXR not tested yet
   vtkNew<vtkCallbackCommand> startEventCallback;
   startEventCallback->SetClientData(this);
   startEventCallback->SetCallback(
@@ -1280,8 +1278,7 @@ void vtkF3DRenderer::SetUseCache(bool useCache)
 }
 
 //----------------------------------------------------------------------------
-// OpenXR not tested yet
-// LCOV_EXCL_START
+// LCOV_EXCL_START OpenXR not tested yet
 vtkBoundingBox vtkF3DRenderer::CreateCameraFacingBoundingBox(
   vtkCamera* camera, double scale, double distance)
 {
@@ -1335,8 +1332,7 @@ vtkBoundingBox vtkF3DRenderer::CreateCameraFacingBoundingBox(
 // LCOV_EXCL_STOP
 
 //----------------------------------------------------------------------------
-// OpenXR not tested yet
-// LCOV_EXCL_START
+// LCOV_EXCL_START OpenXR not tested yet
 void vtkF3DRenderer::AlignSceneToBounds(const vtkBoundingBox& bounds)
 {
   if (!bounds.IsValid() || !this->Importer)
@@ -1933,9 +1929,10 @@ double vtkF3DRenderer::GetDPIScale()
 
   if (this->DPIAware && this->GetRenderWindow()->DetectDPI())
   {
-    // In the CI, DetectDPI() returns 0, even if .Xresources contains Xft.dpi
+    // LCOV_EXCL_START In the CI, DetectDPI() returns 0, even if .Xresources contains Xft.dpi
     // xvfb seems to ignore it, so we cannot cover this line
-    return static_cast<double>(this->GetRenderWindow()->GetDPI()) / baseDPI; // LCOV_EXCL_LINE
+    return static_cast<double>(this->GetRenderWindow()->GetDPI()) / baseDPI;
+    // LCOV_EXCL_STOP
   }
   return 1.0;
 }
@@ -3914,8 +3911,7 @@ void vtkF3DRenderer::SetComponentForColoring(const std::optional<int>& component
 //----------------------------------------------------------------------------
 void vtkF3DRenderer::SetXRMode(bool enable, bool showBbox)
 {
-  // OpenXR not tested yet
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START OpenXR not tested yet
   if (enable != this->UseXR)
   {
     this->UseXR = enable;

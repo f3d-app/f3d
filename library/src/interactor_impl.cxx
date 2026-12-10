@@ -1451,8 +1451,7 @@ interactor& interactor_impl::initCommands()
         f3d::engine::state::fromString(content).toClipboard();
         log::info("Statefile copied to the clipboard");
       }
-      // Cannot test clipboard failure in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Cannot test clipboard failure in the CI
       catch (const f3d::engine::statefile_exception& ex)
       {
         log::error(ex.what());
@@ -1474,8 +1473,7 @@ interactor& interactor_impl::initCommands()
           this->Internals->Scene, this->Internals->Window, this->Internals->Options, st.toString());
         log::info("Statefile loaded from the clipboard");
       }
-      // Cannot test clipboard failure in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Cannot test clipboard failure in the CI
       catch (const f3d::engine::statefile_exception& ex)
       {
         log::error(ex.what());
@@ -2154,8 +2152,7 @@ interactor& interactor_impl::requestStop()
 }
 
 //----------------------------------------------------------------------------
-// OpenXR not tested yet
-// LCOV_EXCL_START
+// LCOV_EXCL_START OpenXR not tested yet
 void interactor_impl::SetXRResourcesDirectory(const std::string& actionsManifestDirectory)
 {
 #if F3D_MODULE_OPENXR
