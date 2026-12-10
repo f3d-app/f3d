@@ -46,7 +46,7 @@ public:
    * Set the pass rendering the reflected props into the framebuffer.
    * It is expected to handle the camera, typically by being or containing a vtkCameraPass.
    */
-  void SetDelegatePass(vtkRenderPass* delegate);
+  vtkSetSmartPointerMacro(DelegatePass, vtkRenderPass);
 
   /**
    * Set the matrix of the reflection plane. The plane normal is the second column of the

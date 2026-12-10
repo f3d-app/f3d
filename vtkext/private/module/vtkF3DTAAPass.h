@@ -39,11 +39,8 @@ public:
   /**
    * Set/Get the pass rendering the props, with jittering applied.
    */
-  void SetDelegatePass(vtkRenderPass* delegate);
-  vtkRenderPass* GetDelegatePass() const
-  {
-    return this->DelegatePass;
-  }
+  vtkSetSmartPointerMacro(DelegatePass, vtkRenderPass);
+  vtkGetSmartPointerMacro(DelegatePass, vtkRenderPass);
   ///@}
 
   /**

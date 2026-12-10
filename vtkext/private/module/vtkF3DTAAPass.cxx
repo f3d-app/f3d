@@ -211,16 +211,6 @@ void vtkF3DTAAPass::Render(const vtkRenderState* state)
 }
 
 //------------------------------------------------------------------------------
-void vtkF3DTAAPass::SetDelegatePass(vtkRenderPass* delegate)
-{
-  if (this->DelegatePass != delegate)
-  {
-    this->DelegatePass = delegate;
-    this->Modified();
-  }
-}
-
-//------------------------------------------------------------------------------
 void vtkF3DTAAPass::ReleaseGraphicsResources(vtkWindow* window)
 {
   this->Superclass::ReleaseGraphicsResources(window);

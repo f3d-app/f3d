@@ -27,16 +27,6 @@ vtkF3DReflectionRenderPass::vtkF3DReflectionRenderPass() = default;
 vtkF3DReflectionRenderPass::~vtkF3DReflectionRenderPass() = default;
 
 //------------------------------------------------------------------------------
-void vtkF3DReflectionRenderPass::SetDelegatePass(vtkRenderPass* delegate)
-{
-  if (this->DelegatePass != delegate)
-  {
-    this->DelegatePass = delegate;
-    this->Modified();
-  }
-}
-
-//------------------------------------------------------------------------------
 void vtkF3DReflectionRenderPass::ReleaseGraphicsResources(vtkWindow* w)
 {
   this->Superclass::ReleaseGraphicsResources(w);
