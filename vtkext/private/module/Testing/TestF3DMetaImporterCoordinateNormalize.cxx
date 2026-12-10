@@ -331,6 +331,16 @@ int TestF3DMetaImporterCoordinateNormalize(int argc, char* argv[])
   {
     return EXIT_FAILURE;
   }
+  const auto& glyphActors = importer->GetNormalGlyphsActorsAndMappers();
+  if (glyphActors.empty())
+  {
+    std::cerr << "Expected a normal glyphs actor to be present\n";
+    return EXIT_FAILURE;
+  }
+  if (!expectOriginCenter(glyphActors.front().Actor, "normal glyphs"))
+  {
+    return EXIT_FAILURE;
+  }
 
   // The imported camera should be shifted and scaled by the same transform: it was 20 units
   // away from the cube center along Z, so after scaling by 1/10 it should be 2 units away from
