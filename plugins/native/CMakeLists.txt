@@ -417,6 +417,16 @@ f3d_plugin_declare_reader(
 )
 
 f3d_plugin_declare_reader(
+  NAME KSplat
+  EXTENSIONS ksplat
+  MIMETYPES application/vnd.ksplat
+  VTK_READER vtkF3DKSplatReader
+  FORMAT_DESCRIPTION "KSplat 3D Gaussian splats"
+  SUPPORTS_STREAM
+  CAN_READ STATIC
+)
+
+f3d_plugin_declare_reader(
   NAME PLYReader
   EXTENSIONS ply
   MIMETYPES application/vnd.ply

@@ -12,6 +12,13 @@ if(NOT APPLE) # MacOS does not support compute shaders
   endif()
   f3d_test(NAME TestThumbnailConfigFileSPLAT DATA small.splat CONFIG thumbnail_build LONG_TIMEOUT SKIP_GLES)
 
+  f3d_test(NAME TestKSPLATLevel0Degree1 DATA white_rose_l0_sh1.ksplat ARGS --coloring-mode=direct --up=-Y --point-sprites-absolute-size --point-sprites-size=1 --point-sprites=gaussian --blending=sort SKIP_GLES)
+  f3d_test(NAME TestKSPLATLevel2Degree2 DATA white_rose_l2_sh2.ksplat ARGS --coloring-mode=direct --up=-Y --point-sprites-absolute-size --point-sprites-size=1 --point-sprites=gaussian --blending=sort SKIP_GLES)
+  if(VTK_VERSION VERSION_GREATER_EQUAL 9.5.20251001)
+    f3d_test(NAME TestDefaultConfigFileKSPLAT DATA white_rose_l2_sh2.ksplat CONFIG config_build LONG_TIMEOUT UI SKIP_GLES)
+  endif()
+  f3d_test(NAME TestThumbnailConfigFileKSPLAT DATA white_rose_l2_sh2.ksplat CONFIG thumbnail_build LONG_TIMEOUT SKIP_GLES)
+
   f3d_test(NAME Test3DGSPLY DATA bonsai_small.ply ARGS --coloring-mode=direct --up=-Y --point-sprites-absolute-size --point-sprites-size=1 --point-sprites=gaussian --blending=sort --camera-position=-2.6,0.5,-3.2 SKIP_GLES)
   f3d_test(NAME Test3DGSPLYNoSH DATA bonsai_small_no_sh.ply ARGS --coloring-mode=direct --up=-Y --point-sprites-absolute-size --point-sprites-size=1 --point-sprites=gaussian --blending=sort --camera-position=-2.6,0.5,-3.2 SKIP_GLES)
   f3d_test(NAME Test3DGSPLYHDRI DATA bonsai_small.ply HDRI shanghai_bund_1k.hdr ARGS --coloring-mode=direct --up=-Y --point-sprites-absolute-size --point-sprites-size=1 --point-sprites=gaussian --blending=sort --camera-position=-2.6,0.5,-3.2 SKIP_GLES)

@@ -3,6 +3,7 @@ set(classes
   vtkF3DQuakeMDLImporter
   vtkF3DSPZReader
   vtkF3DSplatReader
+  vtkF3DKSplatReader
   vtkF3DPLYReader
   )
 
