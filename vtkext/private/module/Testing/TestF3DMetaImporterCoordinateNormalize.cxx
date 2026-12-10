@@ -290,6 +290,48 @@ int TestF3DMetaImporterCoordinateNormalize(int argc, char* argv[])
     return EXIT_FAILURE;
   }
 
+  auto expectOriginCenter = [](vtkProp3D* prop, const char* label)
+  {
+    if (!prop)
+    {
+      std::cerr << "Expected a " << label << " actor to be present\n";
+      return false;
+    }
+    double bounds[6];
+    prop->GetBounds(bounds);
+    const double center[3] = { (bounds[0] + bounds[1]) / 2.0, (bounds[2] + bounds[3]) / 2.0,
+      (bounds[4] + bounds[5]) / 2.0 };
+    if (!vtkMathUtilities::FuzzyCompare(center[0], 0.0, 1e-6) ||
+      !vtkMathUtilities::FuzzyCompare(center[1], 0.0, 1e-6) ||
+      !vtkMathUtilities::FuzzyCompare(center[2], 0.0, 1e-6))
+    {
+      std::cerr << "Unexpected " << label << " bounds center after normalization\n";
+      return false;
+    }
+    return true;
+  };
+
+  const auto& coloringActors = importer->GetColoringActorsAndMappers();
+  if (coloringActors.empty())
+  {
+    std::cerr << "Expected a coloring actor to be present\n";
+    return EXIT_FAILURE;
+  }
+  if (!expectOriginCenter(coloringActors.front().Actor, "coloring"))
+  {
+    return EXIT_FAILURE;
+  }
+  const auto& spriteActors = importer->GetPointSpritesActorsAndMappers();
+  if (spriteActors.empty())
+  {
+    std::cerr << "Expected a point sprites actor to be present\n";
+    return EXIT_FAILURE;
+  }
+  if (!expectOriginCenter(spriteActors.front().Actor, "point sprites"))
+  {
+    return EXIT_FAILURE;
+  }
+
   // The imported camera should be shifted and scaled by the same transform: it was 20 units
   // away from the cube center along Z, so after scaling by 1/10 it should be 2 units away from
   // the origin along Z
