@@ -34,7 +34,7 @@ int vtkF3DLinearColorSpaceFilter::RequestData(
   tempImage->DeepCopy(input);
 
   // calculating total number of scalars and assigning them to scalarValues
-  const vtkIdType scalarValues =
+  const vtkIdType scalarCount =
     tempImage->GetNumberOfPoints() * tempImage->GetNumberOfScalarComponents();
 
   // for signed short we normalize to [-1,+1] and apply the transfer function
