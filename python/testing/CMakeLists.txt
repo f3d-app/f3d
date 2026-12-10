@@ -42,6 +42,7 @@ if(VTK_VERSION VERSION_GREATER_EQUAL 9.6.20260128)
   list(APPEND pyf3d_test_env "F3D_TESTING_CONTENT_CHECK=1")
 endif()
 
+# Image clipboard SIGBUS in clip on the macOS CI, see #3791
 if(F3D_MODULE_CLIP AND NOT APPLE AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
   list(APPEND pyf3dTests_list
        test_image_clipboard.py
