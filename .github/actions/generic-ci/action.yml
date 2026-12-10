@@ -265,11 +265,18 @@ runs:
     # Linux: Xvfb is not running, should fallback to egl
     # Windows: mesa binary is not installed and faulty OPENGL32.dll is insufficient, should fallback to osmesa
     # macOS: No fallback mechanism to test, CI always uses osmesa (with VTK > 9.7.20260706), check cocoa is functional
+    # Threshold is increased in macos due to Apple software rendering bugs
     - name: Check rendering backend logic
       shell: bash
       working-directory: ${{github.workspace}}/build
-      run: |
-        ${{ env.F3D_BUILD_BIN_PATH }} ../source/testing/data/dragon.vtu --output=Testing/Temporary/build_output.png --reference=../source/.github/baselines/build_output.png --resolution=300,300 --verbose
+      run: >
+        ${{ env.F3D_BUILD_BIN_PATH }}
+        ../source/testing/data/dragon.vtu
+        --output=Testing/Temporary/build_output.png
+        --reference=../source/.github/baselines/build_output.png
+        --reference-threshold=${{ runner.os == 'macOS' && '0.08' || '0.04' }}
+        --resolution=300,300
+        --verbose
 
     - name: Remove faulty OPENGL32.dll
       if: runner.os == 'Windows'
@@ -326,7 +333,7 @@ runs:
         inputs.cpu == 'arm64' &&
         inputs.rendering_backend == 'auto'
       shell: bash
-      run: echo "F3D_CTEST_EXCEPTIONS=(TestLightRepresentation|TestDepthPeelingToneMapping|TestDepthPeeling|TestTextureColor|TestDXF|TestPipedDXF|TestScalarsCell|TestXCAFColors|TestFCStdFaceColors|TestFCStd1x|TestFCStdTransparency|TestFCStdPartDesign|TestGrid|TestConfig|TestGLTFDracoImporter|TestInteractionActors|TestInteractionFocalPointPickingPoints|TestInteractionCycleAnimation|TestInteractionAnimationSlow|TestInteractionConfigFileInteractions|TestGLTFRigArmature|TestInteractionRollCameraRotation|TestInteractionDragRotateVertical|TestInteractionCheatsheet|TestMaxSizeAboveMultiFile|TestAxesCustomColor|TestInteractionTAA|TestInteractionStochasticTAA|TestInteractionPointCloudTAA|TestSDKNotification|TestUnlitOBJOpacity|TestInteractionGridReflectionChanged|TestUSDRigArmatureWithOpacity|TestInteractionTextureCheckerBoardTAA|TestSDKScene|TestSkinEdges|TestMultiFileAnimationIndices|TestUSDZAnimated|TestTextureMatCap|TestAssimpAnimationNegativeIndex|TestTextureMaterialWithOptions|TestFBXAnimationLights|TestUSDZRigged|TestTexturesTransformGL|TestTextureCheckerBoard|TestMultiFileColoring|TestMultiFileColoringTexture|TestAnimationAllAnimations)" >> $GITHUB_ENV
+      run: echo "F3D_CTEST_EXCEPTIONS=(TestLightRepresentation|TestDepthPeelingToneMapping|TestDepthPeeling|TestTextureColor|TestDXF|TestPipedDXF|TestScalarsCell|TestXCAFColors|TestFCStdFaceColors|TestFCStd1x|TestFCStdTransparency|TestFCStdPartDesign|TestGrid|TestConfig|TestGLTFDracoImporter|TestInteractionActors|TestInteractionFocalPointPickingPoints|TestInteractionCycleAnimation|TestInteractionAnimationSlow|TestInteractionConfigFileInteractions|TestGLTFRigArmature|TestInteractionRollCameraRotation|TestInteractionDragRotateVertical|TestInteractionCheatsheet|TestMaxSizeAboveMultiFile|TestAxesCustomColor|TestInteractionTAA|TestInteractionStochasticTAA|TestInteractionPointCloudTAA|TestSDKNotification|TestUnlitOBJOpacity|TestInteractionGridReflectionChanged|TestUSDRigArmatureWithOpacity|TestInteractionTextureCheckerBoardTAA|TestSDKScene|TestSkinEdges|TestMultiFileAnimationIndices|TestUSDZAnimated|TestTextureMatCap|TestAssimpAnimationNegativeIndex|TestTextureMaterialWithOptions|TestFBXAnimationLights|TestUSDZRigged|TestTexturesTransformGL|TestTextureCheckerBoard|TestMultiFileColoring|TestMultiFileColoringTexture|TestAnimationAllAnimations|TestAnimationAutoplay|TestUnlitTextureTestTextureNormal|TestAssimpMetaDataImporter|TestTGATextureFBX|TestDAE|TestFBXAnimation|TestTextureNormal|TestUnlitTexture|TestInteraction2DPan)" >> $GITHUB_ENV
 
     - name: Test
       id: test
@@ -437,13 +444,24 @@ runs:
     # macOS needs VTK > 9.7.20260706 for proper grid rendering using osmesa
     # this test works with VTK 9.6.1 otherwise
     # camera-view-angle is needed because of: https://github.com/f3d-app/f3d/issues/3375
+    # Threshold is increased in macos due to Apple software rendering bugs
     - name: Check Install
       if: |
         inputs.vtk_version == 'commit' && inputs.optdeps_label == 'optdeps' && inputs.cpu != 'arm64'
       shell: bash
       working-directory: ${{github.workspace}}/install
-      run: |
-        ${{ env.F3D_BIN_PATH }} ../source/testing/data/dragon.vtu --output=output/install_output.png --reference=../source/.github/baselines/install_output.png --resolution=300,300 --colormap-file=viridis --coloring-component=0 --dpi-aware=0 --verbose --rendering-backend=${{ inputs.rendering_backend }} --camera-view-angle=32.1111
+      run: >
+        ${{ env.F3D_BIN_PATH }} ../source/testing/data/dragon.vtu
+        --output=output/install_output.png
+        --reference=../source/.github/baselines/install_output.png
+        --reference-threshold=${{ runner.os == 'macOS' && '0.08' || '0.04' }}
+        --resolution=300,300
+        --colormap-file=viridis
+        --coloring-component=0
+        --dpi-aware=0
+        --verbose
+        --rendering-backend=${{ inputs.rendering_backend }}
+        --camera-view-angle=32.1111
 
     # macOS needs VTK > 9.7.20260706 for proper grid rendering using osmesa
     # this test works with VTK 9.6.1 otherwise

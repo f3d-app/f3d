@@ -86,51 +86,72 @@ the command line options logic.
 
 There is also a dedicated `testing` directory which contains all of the [applicative testing](06-TESTING.md#application-layer) of the F3D application as well as many functional testing of the libf3d.
 
-## Render passes
+## Rendering pipeline
 
-Here's a raw overview of the render passes:
+Here's a raw overview of the rendering pipeline:
 
 ```mermaid
-graph TD
+flowchart TB
+    Prepass["Depth prepass"]
 
-    SSAA --> rp
-    ToneMapping --> SSAA
-    BlendBackground["Blend background\n(if no skybox)"] --> ToneMapping
-    FXAA --> BlendBackground
-    FinalShader --> FXAA
-
-    subgraph rp[F3D Render Pass]
+    subgraph Delegates["Bake passes"]
         direction LR
-
-        Blend --> Blur
-        Blend --> TAA
-        Blend --> Top["Always on top"]
-
-        Blur --> Skybox["Opaque\n(skybox only)"]
-        Top --> Armature["Opaque\n(armature only)"]
-
-        subgraph Sequence
-            direction LR
-            Light -.-> SSAO -.-> Translucency@{ label: "Depth peeling\nStochastic", shape: processes }
-
-            SSAO --> Opaque["Opaque\n(except skybox/armature)"]
-            Translucency --> Translucent
-            Translucency --> Volume
-        end
-
-        Camera --> Sequence
-        TAA --> Camera
-        Reflection --> Camera
+        Shadow["Shadow"]
+        Reflection["Reflection"]
+        AO["AO"]
+        Blur["Blur"]
     end
 
+    subgraph Framebuffer["Main framebuffer"]
+        direction TB
+        Background
+        Main["Lighting pass (PBR)"]
+        DepthPeeling
+        Top["Always on top"]
+        Background --- Main --- DepthPeeling -.- Top
+    end
+
+    Top --> TAA -.-> Postprocess --- FXAA -.- TwoD --- UI
+
+    TAA["TAA"]
+    FXAA["FXAA"]
+    TwoD["2D"]
+    UI["UI"]
+
+    subgraph Postprocess["Post process"]
+        ToneMapping["Tone mapping"]
+        SSAA["SSAA downsampling"]
+        FinalShader["Final shader"]
+    end
+
+    Prepass depth1@--o Framebuffer
+    Blur -.-> Background
+
+    Prepass depth2@--> AO
+    Prepass normal1@--> AO
+
+    Prepass normal2@--> Postprocess
+    Prepass depth3@--> Postprocess
+    Shadow -.-> Main
+    Reflection -.-> Main
+    AO -.-> Main
+
     classDef optional stroke-dasharray: 5 5
-    class Blur,Reflection,TAA,SSAO,Translucency,SSAA,ToneMapping,FXAA,FinalShader optional
+    class Shadow,Reflection,AO,Blur,FXAA,TAA,ToneMapping,SSAA,FinalShader,DepthPeeling optional
+
+    classDef depth stroke:#e67e22
+    class depth1,depth2,depth3 depth
+
+    classDef normal stroke:#27ae60
+    class normal1,normal2 normal
 ```
 
-- A dashed node means it's optional, in which case it's just a passthrough to the next node.
-- A stacked node means one of the options is selected.
-- A dashed edge means the next node is run on the same framebuffer.
-- A solid edge means the next node is a delegate pass (it's run before and the pass uses its result).
+- A dashed node/edge means it's optional.
+- A directional arrow means the result is passed as texture input.
+- A simple line means it's sequential.
+- A circle edge means the result is attached to the framebuffer and reused.
+- An orange line indicates a depth buffer.
+- A green line indicated octohedrally encoded normals.
 
 ## Other f3d-app repositories
 

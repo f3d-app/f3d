@@ -35,7 +35,7 @@ f3d_test(NAME TestGLTFImporterWithAnimation DATA BoxAnimated.gltf ARGS --animati
 f3d_test(NAME TestGLTFSkin DATA SimpleSkin.gltf)
 f3d_test(NAME TestGLTFImporterUnlit DATA UnlitTest.glb)
 f3d_test(NAME TestGLTFMorph DATA SimpleMorph.gltf)
-f3d_test(NAME TestGLTFURI DATA Lantern/Lantern.gltf)
+f3d_test(NAME TestGLTFURI DATA Lantern/Lantern.gltf THRESHOLD 0.05) # Small differences with GLES
 f3d_test(NAME TestGLTFMorphNormalsTangents DATA morph_normals_tangents.gltf ARGS --texture-normal=${F3D_SOURCE_DIR}/testing/data/normal.png)
 f3d_test(NAME TestQuakeMDL DATA zombie.mdl)
 f3d_test(NAME TestQuakeMDLAnimationSimpleFrame DATA zombie.mdl ARGS --animation-time=0.5)

@@ -10,14 +10,11 @@
 #include "vtkF3DDisplayDepthRenderPass.h"
 #include "vtkF3DInteractorStyle.h"
 #include "vtkF3DOpenGLGridMapper.h"
-#include "vtkF3DOverlayRenderPass.h"
 #include "vtkF3DPointSplatMapper.h"
 #include "vtkF3DPointSplatUtilsSDF.h"
 #include "vtkF3DPolyDataMapper.h"
 #include "vtkF3DRenderPass.h"
-#include "vtkF3DSolidBackgroundPass.h"
 #include "vtkF3DUserEvents.h"
-#include "vtkF3DUserRenderPass.h"
 
 #include <vtkActor.h>
 #include <vtkActorCollection.h>
@@ -52,7 +49,6 @@
 #include <vtkMultiBlockDataSet.h>
 #include <vtkObjectFactory.h>
 #include <vtkOpaquePass.h>
-#include <vtkOpenGLFXAAPass.h>
 #include <vtkOpenGLFramebufferObject.h>
 #include <vtkOpenGLRenderWindow.h>
 #include <vtkOpenGLRenderer.h>
@@ -60,6 +56,7 @@
 #include <vtkOpenGLTexture.h>
 #include <vtkOrientationMarkerWidget.h>
 #include <vtkOutlineSource.h>
+#include <vtkOverlayPass.h>
 #include <vtkPBRLUTTexture.h>
 #include <vtkPNGReader.h>
 #include <vtkPiecewiseFunction.h>
@@ -68,10 +65,11 @@
 #include <vtkPolyData.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
+#include <vtkRenderPassCollection.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
-#include <vtkSSAAPass.h>
 #include <vtkScalarBarActor.h>
+#include <vtkSequencePass.h>
 #include <vtkShaderProperty.h>
 #include <vtkShadowMapBakerPass.h>
 #include <vtkShadowMapPass.h>
@@ -81,7 +79,6 @@
 #include <vtkTextActor.h>
 #include <vtkTextProperty.h>
 #include <vtkTextureObject.h>
-#include <vtkToneMappingPass.h>
 #include <vtkTransform.h>
 #include <vtkTransformFilter.h>
 #include <vtkUniforms.h>
@@ -534,8 +531,27 @@ void vtkF3DRenderer::ConfigureRenderPasses()
   newPass->SetUseAnari(this->CurrentRenderingMode == RenderingMode::ANARI);
   newPass->SetAnariLibrary(this->AnariLibrary);
 #endif
-  newPass->SetUseSSAOPass(this->UseSSAOPass);
+  newPass->SetUseAOPass(this->UseSSAOPass);
   newPass->SetUseBlurBackground(this->UseBlurBackground);
+  newPass->SetUseToneMappingPass(this->UseToneMappingPass);
+
+  vtkSmartPointer<vtkRenderPass> renderingPass = newPass;
+
+  if (this->FinalShader.has_value())
+  {
+    // basic validation
+    if (this->FinalShader.value().find("pixel") != std::string::npos)
+    {
+      newPass->SetUserShader(this->FinalShader.value());
+    }
+    else
+    {
+      F3DLog::Print(
+        F3DLog::Severity::Warning, "Final shader must define a function named \"pixel\"");
+    }
+  }
+
+  newPass->SetColorMap(this->ColorTransferFunction);
   newPass->SetCircleOfConfusionRadius(this->CircleOfConfusionRadius);
   newPass->SetForceOpaqueBackground(this->HDRISkyboxVisible);
   newPass->SetArmatureVisible(this->ArmatureVisible);
@@ -548,9 +564,6 @@ void vtkF3DRenderer::ConfigureRenderPasses()
   double bounds[6];
   this->ComputeVisiblePropBounds(bounds);
   newPass->SetBounds(bounds);
-
-  // Image post processing passes
-  vtkSmartPointer<vtkRenderPass> renderingPass = newPass;
 
   if (this->DisplayDepth)
   {
@@ -565,63 +578,15 @@ void vtkF3DRenderer::ConfigureRenderPasses()
       this->ConfigureColoringAndVisibilities();
       depthP->SetColorMap(this->ColorTransferFunction);
     }
-    renderingPass = depthP;
-  }
 
-  if (this->AntiAliasingModeEnabled == vtkF3DRenderer::AntiAliasingMode::SSAA)
-  {
-    vtkNew<vtkSSAAPass> ssaaP;
-    ssaaP->SetColorFormat(vtkTextureObject::Float16);
-    ssaaP->SetDelegatePass(renderingPass);
-    renderingPass = ssaaP;
-  }
+    vtkNew<vtkRenderPassCollection> passes;
+    passes->AddItem(depthP);
+    passes->AddItem(vtkSmartPointer<vtkOverlayPass>::New()); // for the color bar
 
-  if (this->UseToneMappingPass)
-  {
-    vtkNew<vtkToneMappingPass> toneP;
-    toneP->SetToneMappingType(vtkToneMappingPass::NeutralPBR);
-    toneP->SetDelegatePass(renderingPass);
-    renderingPass = toneP;
-  }
+    vtkNew<vtkSequencePass> seqP;
+    seqP->SetPasses(passes);
 
-  if (!this->HDRISkyboxVisible)
-  {
-    // if the background is transparent, we need to blend the result to the RGB background
-    // before it goes through the next passes
-    vtkNew<vtkF3DSolidBackgroundPass> bgPass;
-    bgPass->SetDelegatePass(renderingPass);
-    renderingPass = bgPass;
-  }
-
-  if (this->AntiAliasingModeEnabled == vtkF3DRenderer::AntiAliasingMode::FXAA)
-  {
-    vtkNew<vtkOpenGLFXAAPass> fxaaP;
-    fxaaP->SetDelegatePass(renderingPass);
-    renderingPass = fxaaP;
-  }
-
-  if (this->FinalShader.has_value())
-  {
-    // basic validation
-    if (this->FinalShader.value().find("pixel") != std::string::npos)
-    {
-      vtkNew<vtkF3DUserRenderPass> userP;
-      userP->SetUserShader(this->FinalShader.value().c_str());
-      userP->SetDelegatePass(renderingPass);
-      renderingPass = userP;
-    }
-    else
-    {
-      F3DLog::Print(
-        F3DLog::Severity::Warning, "Final shader must define a function named \"pixel\"");
-    }
-  }
-
-  if (!this->UseXR)
-  {
-    vtkNew<vtkF3DOverlayRenderPass> overlayP;
-    overlayP->SetDelegatePass(renderingPass);
-    renderingPass = overlayP;
+    renderingPass = seqP;
   }
 
   this->SetPass(renderingPass);
@@ -2639,21 +2604,12 @@ void vtkF3DRenderer::UpdateActors()
 }
 
 //----------------------------------------------------------------------------
-bool vtkF3DRenderer::CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane)
+void vtkF3DRenderer::CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane)
 {
-  // Use the final rendered texture as input for the frame capture
-  vtkF3DOverlayRenderPass* overlayPass = vtkF3DOverlayRenderPass::SafeDownCast(this->GetPass());
-
-  if (overlayPass == nullptr)
-  {
-    F3DLog::Print(
-      F3DLog::Severity::Error, "Cannot capture video frame: renderer is not initialized");
-    return false;
-  }
-
-  this->FrameCapture->SetInputTexture(overlayPass->GetColorTexture());
+  vtkOpenGLRenderWindow* renWin = vtkOpenGLRenderWindow::SafeDownCast(this->RenderWindow);
+  this->FrameCapture->SetInputTexture(
+    renWin->GetDisplayFramebuffer()->GetColorAttachmentAsTextureObject(0));
   this->FrameCapture->Capture(this, yPlane, uPlane, vPlane);
-  return true;
 }
 
 //----------------------------------------------------------------------------
@@ -4612,8 +4568,7 @@ vtkMatrix4x4* vtkF3DRenderer::GetGridMatrix() const
 //----------------------------------------------------------------------------
 double vtkF3DRenderer::GetScreenSpaceScaling() const
 {
-  return this->AntiAliasingModeEnabled == vtkF3DRenderer::AntiAliasingMode::SSAA ? std::sqrt(5.0)
-                                                                                 : 1.0;
+  return this->AntiAliasingModeEnabled == vtkF3DRenderer::AntiAliasingMode::SSAA ? 2.0 : 1.0;
 }
 
 //----------------------------------------------------------------------------

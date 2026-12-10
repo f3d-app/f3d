@@ -1,0 +1,84 @@
+/**
+ * @class   vtkF3DDepthPrePass
+ * @brief   Render pass writing octahedrally encoded view space normals and depth of opaque actors.
+ *
+ * vtkF3DDepthPrePass renders the opaque actors only into an internal framebuffer made of
+ * a depth texture and a RG8 color texture.
+ * The color texture contains the view space normals, octahedrally encoded.
+ *
+ * The resulting textures are exposed with GetNormalTexture() and GetDepthTexture(), they are
+ * consumed by vtkF3DBakeAOPass and the post-process pass.
+ *
+ * @sa
+ * vtkOpenGLRenderPass
+ */
+
+#ifndef vtkF3DDepthPrePass_h
+#define vtkF3DDepthPrePass_h
+
+#include <vtkOpenGLRenderPass.h>
+#include <vtkSmartPointer.h>
+
+class vtkCameraPass;
+class vtkOpenGLFramebufferObject;
+class vtkOpenGLRenderWindow;
+class vtkProp;
+class vtkRenderPass;
+class vtkTextureObject;
+
+class vtkF3DDepthPrePass : public vtkOpenGLRenderPass
+{
+public:
+  static vtkF3DDepthPrePass* New();
+  vtkTypeMacro(vtkF3DDepthPrePass, vtkOpenGLRenderPass);
+
+  void Render(const vtkRenderState* s) override;
+
+  void ReleaseGraphicsResources(vtkWindow* w) override;
+
+  /**
+   * Get the RG8 texture containing the octahedrally encoded view space normals.
+   */
+  vtkGetMacro(NormalTexture, vtkTextureObject*);
+
+  /**
+   * Get the depth texture, owned by this pass and shared with the other passes.
+   */
+  vtkGetMacro(DepthTexture, vtkTextureObject*);
+
+  /**
+   * Remove the fragment shader useless parts.
+   */
+  bool PreReplaceShaderValues(std::string& vertexShader, std::string& geometryShader,
+    std::string& fragmentShader, vtkAbstractMapper* mapper, vtkProp* prop) override;
+
+  /**
+   * Replace the fragment shader output by the octahedrally encoded normal.
+   */
+  bool PostReplaceShaderValues(std::string& vertexShader, std::string& geometryShader,
+    std::string& fragmentShader, vtkAbstractMapper* mapper, vtkProp* prop) override;
+
+  /**
+   * Set the scale applied to the rendering resolution, used for supersampling.
+   */
+  vtkSetMacro(ResolutionScale, double);
+
+  vtkF3DDepthPrePass(const vtkF3DDepthPrePass&) = delete;
+  void operator=(const vtkF3DDepthPrePass&) = delete;
+
+private:
+  vtkF3DDepthPrePass();
+  ~vtkF3DDepthPrePass() override;
+
+  void InitializeResources(vtkOpenGLRenderWindow* renWin, int width, int height);
+
+  vtkNew<vtkTextureObject> NormalTexture;
+  vtkNew<vtkTextureObject> DepthTexture;
+  vtkNew<vtkOpenGLFramebufferObject> FrameBufferObject;
+
+  vtkSmartPointer<vtkRenderPass> DelegatePass;
+
+  double ResolutionScale = 1.0;
+};
+
+#endif
