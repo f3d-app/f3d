@@ -6,8 +6,11 @@
 
 #ifndef vtkF3DLinearColorSpaceFilter_h
 #define vtkF3DLinearColorSpaceFilter_h
-#include "vtkextModule.h"
+/// @cond
 #include <vtkImageAlgorithm.h>
+/// @endcond
+
+#include "vtkextModule.h"
 
 class VTKEXT_EXPORT vtkF3DLinearColorSpaceFilter : public vtkImageAlgorithm
 {
