@@ -693,8 +693,7 @@ public:
     {
       BRepTools::Read(shape, stream, builder);
     }
-    // Unreachable in testing: OCCT only raises on range checked builds
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Unreachable in testing: OCCT only raises on range checked builds
     catch (const Standard_Failure&)
     {
       return std::nullopt;
@@ -890,8 +889,7 @@ public:
       {
         polydata = this->CreatePolyData(placedShape, *shapeOwner);
       }
-      // Unreachable in testing: needs a geometry BRepMesh fails to mesh
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Unreachable in testing: needs a geometry BRepMesh fails to mesh
       catch (const Standard_Failure&)
       {
         vtkWarningWithObjectMacro(this->Parent, "Failed to mesh object: " << obj.Label);

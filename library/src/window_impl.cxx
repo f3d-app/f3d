@@ -200,8 +200,7 @@ window_impl::window_impl(const options& options, const std::optional<Type>& type
   }
   else if (type == Type::XR)
   {
-    // OpenXR not tested yet
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START OpenXR not tested yet
 #ifdef F3D_MODULE_OPENXR
     this->Internals->RenWin = vtkSmartPointer<vtkOpenXRRenderWindow>::New();
 #else
@@ -239,8 +238,7 @@ window_impl::window_impl(const options& options, const std::optional<Type>& type
   if (type == Type::XR)
   {
 #ifdef F3D_MODULE_OPENXR
-    // OpenXR not tested yet
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START OpenXR not tested yet
     vtkOpenXRRenderWindow* xrRenWin = vtkOpenXRRenderWindow::SafeDownCast(this->Internals->RenWin);
     xrRenWin->vtkOpenGLRenderWindow::AddRenderer(this->Internals->Renderer);
     vtkNew<vtkOpenXRCamera> xrCamera;
@@ -1051,8 +1049,7 @@ void window_impl::SetResourcesPath(const fs::path& resourcesPath)
 #endif
     }
   }
-  // OpenXR not tested yet
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START OpenXR not tested yet
   catch (const fs::filesystem_error& ex)
   {
     throw engine::resource_exception(std::string("Could not use resources: ") + ex.what());

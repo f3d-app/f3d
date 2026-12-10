@@ -413,8 +413,7 @@ engine::state engine::state::fromClipboard()
   std::string content;
   if (!F3DUtils::GetFromClipboard(content))
   {
-    // Cannot test clipboard failure in the CI
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Cannot test clipboard failure in the CI
     throw engine::statefile_exception("Could not read a state from the clipboard");
     // LCOV_EXCL_STOP
   }
@@ -459,8 +458,7 @@ void engine::state::toClipboard() const
 #if F3D_MODULE_CLIP
   if (!F3DUtils::CopyToClipboard(this->Content))
   {
-    // Cannot test clipboard failure in the CI
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Cannot test clipboard failure in the CI
     throw engine::statefile_exception("Could not copy the state to the clipboard");
     // LCOV_EXCL_STOP
   }
