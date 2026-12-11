@@ -53,6 +53,12 @@ f3d model.obj --final-shader-file=negative
 - `outlineColor` (type `vec4`): premultiplied alpha color of the outline, defaults to fully transparent
 - `bgColor` (type `vec4`): premultiplied alpha background color, defaults to fully transparent
 
+For example, in order to get only a black outline over a white background, use the following command:
+
+```
+f3d model.stp --final-shader-file=outline --anti-aliasing=ssaa -Dshader.bgColor=1,1,1,1 -Dshader.outlineColor=0,0,0,1 -Dshader.thickness=2 -Dshader.normalThreshold=1 -Dshader.depthThreshold=0.001 -Dshader.grazingDepthThresholdScale=200
+```
+
 ## Requirements
 
 Implement the function `vec4 pixel(vec2 uv)`.

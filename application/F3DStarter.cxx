@@ -817,7 +817,7 @@ public:
 
     // Initialize libf3dOptions
     f3d::options libOptions;
-    std::map<std::string, std::vector<float>> shaderUniforms;
+    this->ShaderUniforms.clear();
 #if F3D_MODULE_UI
 #if F3D_MODULE_TINYFILEDIALOGS
     libOptions.ui.drop_zone.custom_binds = "None+Drop Ctrl+O None+F1";
@@ -874,7 +874,7 @@ public:
                   std::vector<float> fComponents(components.size());
                   std::ranges::transform(components, fComponents.begin(),
                     [](const double component) { return static_cast<float>(component); });
-                  shaderUniforms[uniformName] = std::move(fComponents);
+                  this->ShaderUniforms[uniformName] = std::move(fComponents);
                 }
                 else if (!quiet)
                 {
@@ -988,7 +988,6 @@ public:
 
     // Update libf3d options
     this->LibOptions = libOptions;
-    this->ShaderUniforms = std::move(shaderUniforms);
 
     // Update options that depends on both libf3d and app options
     // Note that this should not be used for interactive options
