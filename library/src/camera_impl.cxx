@@ -1,6 +1,7 @@
 #include "camera_impl.h"
 
 #include <vtkCamera.h>
+#include <vtkMath.h>
 #include <vtkMatrix4x4.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderer.h>

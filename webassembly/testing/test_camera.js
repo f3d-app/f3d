@@ -57,11 +57,11 @@ const settings = {
       utils.numArrayEquals(camera.position, [0, -0.016, 7.059], 0.01),
     );
 
-    camera.resetToDefault();
+    utils.assert(Math.abs(camera.getWorldAzimuth() - 0) < 0.01);
+    utils.assert(Math.abs(camera.getWorldElevation() - 0) < 0.01);
+    utils.assert(Math.abs(camera.getDistance() - 7.037) < 0.01);
 
-    camera.getWorldAzimuth();
-    camera.getWorldElevation();
-    camera.getDistance();
+    camera.resetToDefault();
   },
 };
 
