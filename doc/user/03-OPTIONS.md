@@ -1116,14 +1116,11 @@ Takes precedence over `--final-shader`.
 
 ### `--display-depth` (_bool_, default: `false`)
 
+> [!WARNING]
+> This option is deprecated, use `--final-shader`, see [final shaders](11-FINAL_SHADER.md).
+
 Display the depth buffer as a grayscale image or with a colormap if `--coloring-mode` is `scivis`.
 Only opaque objects are displayed, the grid and translucent/volumetric objects are ignored.
-
-#### compare
-
-| OFF                                                  | ON                                                 |
-| ---------------------------------------------------- | -------------------------------------------------- |
-| ![display depth off](./images/display_depth_off.png) | ![display depth on](./images/display_depth_on.png) |
 
 ## Testing options
 

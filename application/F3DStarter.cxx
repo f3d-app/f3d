@@ -142,6 +142,7 @@ public:
     std::string AntiAliasing;
     std::string PointSprites;
     std::string Blending;
+    bool DisplayDepth; // Deprecated
   };
 
   void SetupCamera(const CameraConfiguration& camConf)
@@ -956,6 +957,14 @@ public:
     // Update typed app options from the string version
     this->UpdateTypedAppOptions(appOptions);
 
+    if (appOptions.at("display-depth") == "1")
+    {
+      // TODO: Add final-shader preset and document which preset to use
+      f3d::log::warn("Option 'display-depth' is deprecated, use --final-shader-file=depth instead");
+
+      this->AppOptions.FinalShaderFile = "depth";
+    }
+
     // Update Verbose level as soon as possible, redirecting logs to stderr whenever data is
     // written to stdout so it stays usable when piped
     F3DInternals::SetVerboseLevel(this->AppOptions.VerboseLevel,
@@ -1062,6 +1071,7 @@ public:
     this->ParseOption(
       appOptions, "interaction-test-play", this->AppOptions.InteractionTestPlayFile);
     this->ParseOption(appOptions, "command-script", this->AppOptions.CommandScriptFile);
+    this->ParseOption(appOptions, "display-depth", this->AppOptions.DisplayDepth);
   }
 
   void UpdateInterdependantOptions()

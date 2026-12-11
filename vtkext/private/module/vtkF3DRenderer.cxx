@@ -7,7 +7,6 @@
 #include "F3DUtils.h"
 #include "vtkF3DCachedLUTTexture.h"
 #include "vtkF3DCachedSpecularTexture.h"
-#include "vtkF3DDisplayDepthRenderPass.h"
 #include "vtkF3DInteractorStyle.h"
 #include "vtkF3DOpenGLGridMapper.h"
 #include "vtkF3DPointSplatMapper.h"
@@ -24,7 +23,6 @@
 #include <vtkCamera.h>
 #include <vtkCameraOrientationRepresentation.h>
 #include <vtkCameraOrientationWidget.h>
-#include <vtkCameraPass.h>
 #include <vtkCellData.h>
 #include <vtkConeSource.h>
 #include <vtkCornerAnnotation.h>
@@ -535,8 +533,6 @@ void vtkF3DRenderer::ConfigureRenderPasses()
   newPass->SetUseBlurBackground(this->UseBlurBackground);
   newPass->SetUseToneMappingPass(this->UseToneMappingPass);
 
-  vtkSmartPointer<vtkRenderPass> renderingPass = newPass;
-
   if (this->FinalShader.has_value())
   {
     // basic validation
@@ -565,31 +561,7 @@ void vtkF3DRenderer::ConfigureRenderPasses()
   this->ComputeVisiblePropBounds(bounds);
   newPass->SetBounds(bounds);
 
-  if (this->DisplayDepth)
-  {
-    // discard vtkF3DRenderPass if displaying depth
-    const vtkNew<vtkOpaquePass> opaqueP;
-    vtkNew<vtkCameraPass> camP;
-    vtkNew<vtkF3DDisplayDepthRenderPass> depthP;
-    camP->SetDelegatePass(opaqueP);
-    depthP->SetDelegatePass(camP);
-    if (this->Coloring == vtkF3DRenderer::ColoringMode::SCIVIS)
-    {
-      this->ConfigureColoringAndVisibilities();
-      depthP->SetColorMap(this->ColorTransferFunction);
-    }
-
-    vtkNew<vtkRenderPassCollection> passes;
-    passes->AddItem(depthP);
-    passes->AddItem(vtkSmartPointer<vtkOverlayPass>::New()); // for the color bar
-
-    vtkNew<vtkSequencePass> seqP;
-    seqP->SetPasses(passes);
-
-    renderingPass = seqP;
-  }
-
-  this->SetPass(renderingPass);
+  this->SetPass(newPass);
 
 #if F3D_MODULE_RAYTRACING
   vtkOSPRayRendererNode::SetRendererType("pathtracer", this);
@@ -2168,16 +2140,6 @@ void vtkF3DRenderer::SetUseToneMappingPass(bool use)
 }
 
 //----------------------------------------------------------------------------
-void vtkF3DRenderer::SetDisplayDepth(bool use)
-{
-  if (this->DisplayDepth != use)
-  {
-    this->DisplayDepth = use;
-    this->RenderPassesConfigured = false;
-  }
-}
-
-//----------------------------------------------------------------------------
 void vtkF3DRenderer::SetRenderingMode(RenderingMode mode)
 {
   if (this->CurrentRenderingMode != mode)
@@ -2668,8 +2630,8 @@ void vtkF3DRenderer::Render()
 //----------------------------------------------------------------------------
 void vtkF3DRenderer::ResetCameraClippingRange()
 {
-  const bool gridUseBounds = this->GridActor->GetUseBounds();
-  this->GridActor->SetUseBounds(!this->DisplayDepth);
+  // TODO: how to handle that?
+  this->GridActor->SetUseBounds(!this->FinalShader.has_value());
   if (!this->UseXR)
   {
     this->Superclass::ResetCameraClippingRange();
@@ -2706,7 +2668,7 @@ void vtkF3DRenderer::ResetCameraClippingRange()
     assert(false); // Unreachable
 #endif
   }
-  this->GridActor->SetUseBounds(gridUseBounds);
+  this->GridActor->UseBoundsOff();
 }
 
 //---------------------------------------------------------------------------
@@ -4225,7 +4187,7 @@ void vtkF3DRenderer::ConfigureOpacityTransferFunction(vtkPiecewiseFunction* otf,
 void vtkF3DRenderer::ConfigureScalarBarActorForColoring(
   vtkScalarBarActor* scalarBar, std::string arrayName, vtkColorTransferFunction* ctf)
 {
-  if (this->DisplayDepth)
+  if (this->FinalShader.has_value()) // TODO: shader metadata
   {
     arrayName = "Depth";
   }
@@ -4288,8 +4250,9 @@ void vtkF3DRenderer::ConfigureRangeAndCTFForColoring(
     }
     else
     {
-      minRange = this->DisplayDepth ? 0.0 : info.MagnitudeRange[0];
-      maxRange = this->DisplayDepth ? 1.0 : info.MagnitudeRange[1];
+      // TODO: final shader metadata
+      minRange = this->FinalShader.has_value() ? 0.0 : info.MagnitudeRange[0];
+      maxRange = this->FinalShader.has_value() ? 1.0 : info.MagnitudeRange[1];
     }
     if (this->ExpandingRangeSet)
     {
