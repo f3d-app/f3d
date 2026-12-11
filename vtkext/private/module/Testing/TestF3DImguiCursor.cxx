@@ -3,6 +3,7 @@
 #include <vtkOpenGLRenderWindow.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderer.h>
+#include <vtkVersion.h>
 
 #include "vtkF3DImguiActor.h"
 
@@ -77,26 +78,11 @@ int TestF3DImguiCursor(int argc, char* argv[])
     return EXIT_FAILURE;
   }
 
-#ifdef VTK_CURSOR_IBEAM
-  if (!CheckCursor(actor, oglWin, renWin, ImGuiMouseCursor_TextInput, VTK_CURSOR_IBEAM))
-  {
-    return EXIT_FAILURE;
-  }
-#endif
-#ifdef VTK_CURSOR_WAIT
-  if (!CheckCursor(actor, oglWin, renWin, ImGuiMouseCursor_Wait, VTK_CURSOR_WAIT))
-  {
-    return EXIT_FAILURE;
-  }
-#endif
-#ifdef VTK_CURSOR_PROGRESS
-  if (!CheckCursor(actor, oglWin, renWin, ImGuiMouseCursor_Progress, VTK_CURSOR_PROGRESS))
-  {
-    return EXIT_FAILURE;
-  }
-#endif
-#ifdef VTK_CURSOR_NOTALLOWED
-  if (!CheckCursor(actor, oglWin, renWin, ImGuiMouseCursor_NotAllowed, VTK_CURSOR_NOTALLOWED))
+#if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 7, 20261130)
+  if (!CheckCursor(actor, oglWin, renWin, ImGuiMouseCursor_TextInput, VTK_CURSOR_IBEAM) ||
+    !CheckCursor(actor, oglWin, renWin, ImGuiMouseCursor_Wait, VTK_CURSOR_WAIT) ||
+    !CheckCursor(actor, oglWin, renWin, ImGuiMouseCursor_Progress, VTK_CURSOR_PROGRESS) ||
+    !CheckCursor(actor, oglWin, renWin, ImGuiMouseCursor_NotAllowed, VTK_CURSOR_NOTALLOWED))
   {
     return EXIT_FAILURE;
   }

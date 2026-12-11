@@ -1481,11 +1481,6 @@ void vtkF3DImguiActor::EndFrame(vtkOpenGLRenderWindow* renWin)
     renWin->ShowCursor();
     switch (cursor)
     {
-#ifdef VTK_CURSOR_IBEAM
-      case ImGuiMouseCursor_TextInput:
-        renWin->SetCurrentCursor(VTK_CURSOR_IBEAM);
-        break;
-#endif
       case ImGuiMouseCursor_ResizeAll:
         renWin->SetCurrentCursor(VTK_CURSOR_SIZEALL);
         break;
@@ -1504,17 +1499,16 @@ void vtkF3DImguiActor::EndFrame(vtkOpenGLRenderWindow* renWin)
       case ImGuiMouseCursor_Hand:
         renWin->SetCurrentCursor(VTK_CURSOR_HAND);
         break;
-#ifdef VTK_CURSOR_WAIT
+#if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 7, 20261130)
+      case ImGuiMouseCursor_TextInput:
+        renWin->SetCurrentCursor(VTK_CURSOR_IBEAM);
+        break;
       case ImGuiMouseCursor_Wait:
         renWin->SetCurrentCursor(VTK_CURSOR_WAIT);
         break;
-#endif
-#ifdef VTK_CURSOR_PROGRESS
       case ImGuiMouseCursor_Progress:
         renWin->SetCurrentCursor(VTK_CURSOR_PROGRESS);
         break;
-#endif
-#ifdef VTK_CURSOR_NOTALLOWED
       case ImGuiMouseCursor_NotAllowed:
         renWin->SetCurrentCursor(VTK_CURSOR_NOTALLOWED);
         break;

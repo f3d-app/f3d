@@ -43,12 +43,14 @@ protected:
   /**
    * Called at the beginning of the rendering step
    * Initialize the imgui context if needed and setup a new frame
+   * Protected so tests can drive a frame.
    */
   void StartFrame(vtkOpenGLRenderWindow* renWin) override;
 
   /**
    * Called at the end of the rendering step
    * Finish the imgui frame and render data on the GPU
+   * Protected so tests can drive a frame.
    */
   void EndFrame(vtkOpenGLRenderWindow* renWin) override;
 
