@@ -1098,6 +1098,10 @@ Enable neutral _Tone Mapping_. This technique maps colors properly to the monito
 | ----------------------------------------------------------------------- | ------------------------------------------------ |
 | ![Damaged Helmet baseline render](./images/damaged_helmet_baseline.png) | ![tone mapping on](./images/tone_mapping_on.png) |
 
+### `--srgb-blending` (_bool_, default: `false`)
+
+Blend colors in _sRGB_ color space instead of linear color space. Blending in linear color space is physically correct, while sRGB blending might be desirable for specific assets like gaussian splatting.
+
 ### `--final-shader` (_string_)
 
 Add a final shader to the output image. See the [final shader documentation](11-FINAL_SHADER.md) for more details.

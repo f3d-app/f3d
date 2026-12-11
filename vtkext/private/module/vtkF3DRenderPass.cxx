@@ -184,6 +184,7 @@ vtkSmartPointer<vtkSequencePass> vtkF3DRenderPass::CreatePropsSequence(vtkF3DRen
   shaderHooks = skinningMorphingP;
 
   const vtkNew<vtkF3DFixColorSpacePass> fixColorSpaceP;
+  fixColorSpaceP->SetOutputIsLinearColorSpace(!this->SRGBBlending);
   fixColorSpaceP->SetDelegatePass(propsSequence);
   skinningMorphingP->SetDelegatePass(fixColorSpaceP);
 
@@ -246,6 +247,7 @@ void vtkF3DRenderPass::Initialize(const vtkRenderState* s)
 
   const vtkNew<vtkOpaquePass> onTopOpaqueP;
   vtkNew<vtkF3DFixColorSpacePass> onTopFixColorSpaceP;
+  onTopFixColorSpaceP->SetOutputIsLinearColorSpace(!this->SRGBBlending);
   onTopFixColorSpaceP->SetDelegatePass(onTopOpaqueP);
   this->OnTopPass = onTopFixColorSpaceP;
 
@@ -272,6 +274,8 @@ void vtkF3DRenderPass::Initialize(const vtkRenderState* s)
   if (externalP)
   {
     externalP->SetResolutionScale(this->ResolutionScale);
+    // the main pass target is in linear color space only without sRGB blending
+    externalP->SetOutputColorIsLinear(!this->SRGBBlending);
     this->PropsPass = externalP;
   }
   else
@@ -385,6 +389,7 @@ void vtkF3DRenderPass::Initialize(const vtkRenderState* s)
   this->PostprocessPass->SetUserShader(this->UserShader);
   this->PostprocessPass->SetColorMap(this->ColorMap);
   this->PostprocessPass->SetUseToneMapping(this->UseToneMappingPass);
+  this->PostprocessPass->SetColorInputIsLinear(!this->SRGBBlending);
 
   if (this->FXAAPass)
   {
@@ -431,8 +436,18 @@ bool vtkF3DRenderPass::PreReplaceShaderValues(
 
       vtkShaderProgram::Substitute(fragmentShader, "  //VTK::Color::Impl", customColor);
 
-      vtkShaderProgram::Substitute(fragmentShader, "//VTK::Light::Impl",
-        "gl_FragData[0] = vec4(pow(ambientColor, vec3(1.0/2.2)), 1.0);\n");
+      std::string customLight;
+
+      if (this->SRGBBlending)
+      {
+        customLight = "gl_FragData[0] = vec4(pow(ambientColor, vec3(1.0/2.2)), 1.0);\n";
+      }
+      else
+      {
+        customLight = "gl_FragData[0] = vec4(ambientColor, 1.0);\n";
+      }
+
+      vtkShaderProgram::Substitute(fragmentShader, "//VTK::Light::Impl", customLight);
 
       // disable default behavior of VTK with textures to avoid blending with itself
       vtkShaderProgram::Substitute(fragmentShader, "//VTK::TCoord::Impl", "");

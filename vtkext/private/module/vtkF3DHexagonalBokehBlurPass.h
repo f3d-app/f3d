@@ -70,7 +70,7 @@ protected:
   /**
    * Second pass: Combine and blur the two inputs to get the final result.
    */
-  void RenderRhomboidBlur(vtkOpenGLRenderWindow* renWin, int width, int height);
+  void RenderRhomboidBlur(vtkOpenGLRenderWindow* renWin, int width, int height, bool sRGBConvert);
 
   /**
    * Graphics resources.

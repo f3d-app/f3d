@@ -37,6 +37,11 @@ public:
   void ReleaseGraphicsResources(vtkWindow* w) override;
 
   /**
+   * Set whether the input color texture is in linear color space.
+   */
+  vtkSetMacro(ColorInputIsLinear, bool);
+
+  /**
    * Set the resolution scale of the input textures, if above 1 the color is downsampled (SSAA).
    */
   vtkSetMacro(ResolutionScale, double);
@@ -96,6 +101,7 @@ private:
   vtkSmartPointer<vtkTextureObject> ColorMapTexture;
   vtkTimeStamp ColorMapBuildTime;
 
+  bool ColorInputIsLinear = true;
   bool UseToneMapping = false;
   std::string UserShader;
   double ResolutionScale = 1.0;

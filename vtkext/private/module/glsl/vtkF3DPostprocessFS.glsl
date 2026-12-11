@@ -2,6 +2,7 @@
 
 //VTK::Output::Dec
 
+//#define INPUT_IS_LINEAR
 //#define ENABLE_TONEMAPPING
 //#define ENABLE_SSAA_DOWNSAMPLING
 
@@ -46,10 +47,22 @@ vec4 linear(vec4 color)
   return vec4(pow(color.rgb, vec3(2.2)), color.a);
 }
 
+// Convert a color from sRGB to linear space
+vec3 linear(vec3 color)
+{
+  return pow(color, vec3(2.2));
+}
+
 // Convert a color from linear to sRGB space
 vec4 sRGB(vec4 color)
 {
   return vec4(pow(color.rgb, vec3(1.0/2.2)), color.a);
+}
+
+// Convert a color from linear to sRGB space
+vec3 sRGB(vec3 color)
+{
+  return pow(color, vec3(1.0/2.2));
 }
 
 // Khronos neutral tonemapping function
@@ -156,14 +169,23 @@ void main()
 #endif
 
   color = straightAlpha(color);
+
+#ifndef INPUT_IS_LINEAR
   color = linear(color);
+#endif
 
 #ifdef ENABLE_TONEMAPPING
   color.rgb = tonemap(color.rgb);
 #endif
 
+#ifdef INPUT_IS_LINEAR
+  // Blend with the (linear) background, then convert, the alpha is preserved
+  color.rgb = color.rgb * color.a + backgroundColor * (1.0 - color.a);
+  gl_FragData[0] = sRGB(color);
+#else
   // Blend with the (sRGB) background, the alpha is preserved
   color = sRGB(color);
   color.rgb = color.rgb * color.a + backgroundColor * (1.0 - color.a);
   gl_FragData[0] = color;
+#endif
 }
