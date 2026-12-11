@@ -210,7 +210,6 @@ public:
   void SetAntiAliasingMode(AntiAliasingMode mode);
   AntiAliasingMode GetAntiAliasingMode() const;
   void SetUseToneMappingPass(bool use);
-  void SetDisplayDepth(bool use);
   void SetUseBlurBackground(bool use);
   void SetBlurCircleOfConfusionRadius(double radius);
   void SetRaytracingSamples(int samples);
@@ -942,7 +941,6 @@ private:
   BlendingMode BlendingModeEnabled = BlendingMode::NONE;
   bool UseSSAOPass = false;
   bool UseToneMappingPass = false;
-  bool DisplayDepth = false;
   bool UseBlurBackground = false;
   std::optional<bool> UseOrthographicProjection = false;
   bool InvertZoom = false;

@@ -77,10 +77,11 @@ f3d_test(NAME TestAnimationMorphColoring DATA SimpleMorph.gltf ARGS --coloring-m
 f3d_test(NAME TestAnimationInputChangeColoring DATA v_rock2.mdl ARGS --coloring-mode=scivis --animation-time=0.01 --animation-indices=1)
 
 # Depth
-f3d_test(NAME TestDisplayDepth DATA dragon.vtu ARGS --display-depth)
-f3d_test(NAME TestDisplayDepthColorMap DATA dragon.vtu ARGS --display-depth --coloring-mode=scivis --coloring-scalar-bar=True)
-f3d_test(NAME TestDisplayDepthCustomColorMap DATA dragon.vtu ARGS --display-depth --coloring-mode=scivis --colormap=0,red,1,blue)
-f3d_test(NAME TestDisplayDepthWithGrid DATA cow.vtp ARGS --display-depth -g)
+f3d_test(NAME TestDisplayDepth DATA dragon.vtu ARGS --final-shader-file=depth)
+f3d_test(NAME TestDisplayDepthColorMap DATA dragon.vtu ARGS --final-shader-file=depth --coloring-mode=scivis --coloring-scalar-bar=True)
+f3d_test(NAME TestDisplayDepthCustomColorMap DATA dragon.vtu ARGS --final-shader-file=depth --coloring-mode=scivis --colormap=0,red,1,blue)
+f3d_test(NAME TestDisplayDepthWithGrid DATA cow.vtp ARGS --final-shader-file=depth -g)
+f3d_test(NAME TestDisplayDepthDeprecated DATA dragon.vtu ARGS --display-depth NO_BASELINE REGEXP "Option 'display-depth' is deprecated")
 
 # DPI scaling
 f3d_test(NAME TestDPI125 DATA dragon.vtu ARGS -nm --dpi-aware DPI_SCALE 1.25 UI)
@@ -476,14 +477,13 @@ if(F3D_MODULE_WEBP)
 endif()
 
 ## Final shader
-f3d_test(NAME TestFinalShaderNegative DATA cow.vtp ARGS --final-shader "vec4 pixel(vec2 uv){return vec4(vec3(1.0) - texture(source, uv).rgb, 1.0)\\\\\\\;}")
-f3d_test(NAME TestFinalShaderNegativeFileName DATA cow.vtp ARGS --filename --final-shader "vec4 pixel(vec2 uv){return vec4(vec3(1.0) - texture(source, uv).rgb, 1.0)\\\\\\\;}" UI)
+f3d_test(NAME TestFinalShaderNegative DATA cow.vtp ARGS --final-shader "vec4 pixel(vec2 uv){return vec4(vec3(1.0) - sampleColor().rgb, 1.0)\\\\\\\;}")
+f3d_test(NAME TestFinalShaderNegativeFileName DATA cow.vtp ARGS --filename --final-shader "vec4 pixel(vec2 uv){return vec4(vec3(1.0) - sampleColor().rgb, 1.0)\\\\\\\;}" UI)
 f3d_test(NAME TestFinalShaderFileFullPath DATA cow.vtp ARGS --final-shader-file=${F3D_SOURCE_DIR}/resources/shaders/negative.glsl)
-if(NOT F3D_MACOS_BUNDLE)
-  file(COPY "${F3D_SOURCE_DIR}/resources/shaders/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/shaders")
-  f3d_test(NAME TestFinalShaderFileStem DATA cow.vtp ARGS --final-shader-file=negative)
-  f3d_test(NAME TestFinalShaderFileName DATA cow.vtp ARGS --final-shader-file=negative.glsl)
-endif()
+
+file(COPY "${F3D_SOURCE_DIR}/resources/shaders/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/shaders")
+f3d_test(NAME TestFinalShaderFileStem DATA cow.vtp ARGS --final-shader-file=negative)
+f3d_test(NAME TestFinalShaderFileName DATA cow.vtp ARGS --final-shader-file=negative.glsl)
 f3d_test(NAME TestFinalShaderFileNonExistent DATA cow.vtp ARGS --final-shader-file=${F3D_SOURCE_DIR}/resources/shaders/non_existent.glsl REGEXP "Cannot find the final shader" NO_BASELINE)
 f3d_test(NAME TestFinalShaderUndefined DATA cow.vtp ARGS --final-shader "undefined" REGEXP "Final shader must define a function" NO_BASELINE)
 f3d_test(NAME TestFinalShaderCompilationFailure DATA cow.vtp ARGS --final-shader "vec4 pixel(vec2 uv){}" --verbose REGEXP "Couldn't build the full screen shader program" NO_BASELINE)
