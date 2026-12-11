@@ -40,8 +40,7 @@ private:
 
 void EnsurePlugins()
 {
-  static const bool loaded = []()
-  {
+  static const bool loaded = []() {
     f3d::engine::autoloadPlugins();
     return true;
   }();
