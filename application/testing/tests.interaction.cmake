@@ -124,8 +124,8 @@ f3d_test(NAME TestInteraction2DZoom DATA cow.vtp ARGS --interaction-style=2d INT
 f3d_test(NAME TestInteraction2DCycle DATA cow.vtp INTERACTION) #K;K;LeftMouse;MouseMovements
 
 ## Rotate only mode
-f3d_test(NAME TestInteractionRotateOnly DATA cow.vtp ARGS --interaction-style=rotate_only INTERACTION) #MouseMovements
-f3d_test(NAME TestInteractionRotateOnlyBind DATA cow.vtp INTERACTION) #MouseMovements
+f3d_test(NAME TestInteractionRotateOnly DATA cow.vtp ARGS --interaction-style=rotate_only INTERACTION) #LeftMouse;Left and Up MouseMovements
+f3d_test(NAME TestInteractionRotateOnlyBind DATA cow.vtp INTERACTION) #K;K;K;LeftMouse;Right MouseMovements
 
 ## Camera
 f3d_test(NAME TestInteractionResetCamera DATA dragon.vtu INTERACTION LONG_TIMEOUT) #MouseMovements;Return;

@@ -1,4 +1,6 @@
 # StreamVersion 1.2
+# Press left button then move the mouse in the left direction, then up direction
+# then let go of the mouse button
 EnterEvent 1278 559 0 0 0 0 0
 LeftButtonPressEvent 1247 534 0 0 0 0 0
 StartInteractionEvent 1247 534 0 0 0 0 0
