@@ -1,3 +1,4 @@
+#include "pseudo_unit_test.h"
 #include <log_c_api.h>
 
 #include <stdio.h>
@@ -20,23 +21,27 @@ static void test_log_callback(f3d_log_verbose_level_t level, const char* message
 
 int test_log()
 {
-  int failed = 0;
+  test_t test = { 0, 0 };
 
   f3d_log_verbose_level_t initial_level = f3d_log_get_verbose_level();
 
   f3d_log_set_verbose_level(F3D_LOG_DEBUG, 0);
-  if (f3d_log_get_verbose_level() != F3D_LOG_DEBUG)
-  {
-    puts("[ERROR] Expected F3D_LOG_DEBUG");
-    failed++;
-  }
+  // if (f3d_log_get_verbose_level() != F3D_LOG_DEBUG)
+  // {
+  //   puts("[ERROR] Expected F3D_LOG_DEBUG");
+  //   failed++;
+  // }
+  test_equality_int(
+    &test, "set/get verbose level DEBUG", f3d_log_get_verbose_level(), F3D_LOG_DEBUG);
 
   f3d_log_set_verbose_level(F3D_LOG_QUIET, 0);
-  if (f3d_log_get_verbose_level() != F3D_LOG_QUIET)
-  {
-    puts("[ERROR] Expected F3D_LOG_QUIET");
-    failed++;
-  }
+  // if (f3d_log_get_verbose_level() != F3D_LOG_QUIET)
+  // {
+  //   puts("[ERROR] Expected F3D_LOG_QUIET");
+  //   failed++;
+  // }
+  test_equality_int(
+    &test, "set/get verbose level QUIET", f3d_log_get_verbose_level(), F3D_LOG_QUIET);
 
   f3d_log_set_verbose_level(initial_level, 0);
 
@@ -60,23 +65,27 @@ int test_log()
   f3d_log_forward(test_log_callback);
   f3d_log_print(F3D_LOG_WARN, "Test callback message");
 
-  if (g_callback_count != 1)
-  {
-    puts("[ERROR] Callback should have been called once");
-    failed++;
-  }
+  // if (g_callback_count != 1)
+  // {
+  //   puts("[ERROR] Callback should have been called once");
+  //   failed++;
+  // }
+  test_equality_int(&test, "callback should been called once", g_callback_count, 1);
 
-  if (g_last_level != F3D_LOG_WARN)
-  {
-    puts("[ERROR] Expected callback level F3D_LOG_WARN");
-    failed++;
-  }
+  // if (g_last_level != F3D_LOG_WARN)
+  // {
+  //   puts("[ERROR] Expected callback level F3D_LOG_WARN");
+  //   failed++;
+  // }
+  test_equality_int(&test, "callback level is WARN", g_last_level, F3D_LOG_WARN);
 
-  if (strcmp(g_last_message, "Test callback message") != 0)
-  {
-    puts("[ERROR] Expected callback message 'Test callback message'");
-    failed++;
-  }
+  // if (strcmp(g_last_message, "Test callback message") != 0)
+  // {
+  //   puts("[ERROR] Expected callback message 'Test callback message'");
+  //   failed++;
+  // }
+  test_equality_string(&test, "Expected callback message 'Test callback message'", g_last_message,
+    "Test callback message");
 
   f3d_log_debug(NULL);
   f3d_log_warn(NULL);
@@ -84,5 +93,5 @@ int test_log()
   f3d_log_error(NULL);
   f3d_log_forward(NULL);
 
-  return failed;
+  return test_result(&test);
 }
