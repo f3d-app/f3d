@@ -181,6 +181,10 @@ if(F3D_COVERAGE)
   set(f3d_coverage_link_options --coverage)
 endif()
 
+# Fuzzing. Clang and libFuzzer only. Kept separate from F3D_SANITIZER.
+option(F3D_ENABLE_FUZZING "Build libFuzzer harnesses (Clang, -fsanitize=fuzzer,address)" OFF)
+mark_as_advanced(F3D_ENABLE_FUZZING)
+
 # Sanitizer
 if(NOT F3D_SANITIZER)
   set(F3D_SANITIZER "none" CACHE STRING "Sanitizer type" FORCE)
@@ -221,6 +225,20 @@ list(APPEND f3d_link_options_public ${f3d_coverage_link_options})
 ## Sanitizer
 list(APPEND f3d_compile_options_public ${f3d_sanitizer_compile_options})
 list(APPEND f3d_link_options_public ${f3d_sanitizer_link_options})
+
+if(F3D_ENABLE_FUZZING)
+  if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    message(FATAL_ERROR "F3D_ENABLE_FUZZING requires Clang")
+  endif()
+  if(NOT F3D_SANITIZER STREQUAL "none")
+    message(FATAL_ERROR "F3D_ENABLE_FUZZING cannot be combined with F3D_SANITIZER")
+  endif()
+  # Instrument the libraries. The harness links -fsanitize=fuzzer itself.
+  list(APPEND f3d_compile_options_public -fsanitize=fuzzer-no-link,address -fno-omit-frame-pointer -g)
+  list(APPEND f3d_link_options_public -fsanitize=address)
+  list(APPEND f3d_sanitizer_compile_options -fsanitize=fuzzer-no-link,address -fno-omit-frame-pointer -g)
+  list(APPEND f3d_sanitizer_link_options -fsanitize=address)
+endif()
 
 # Testing
 option(BUILD_TESTING "Build the tests" OFF)
@@ -366,3 +384,4 @@ f3d_report_variable(F3D_PLUGIN_BUILD_USD)
 f3d_report_variable(F3D_PLUGIN_BUILD_VDB)
 f3d_report_variable(F3D_PLUGIN_BUILD_WEBIFC)
 f3d_report_variable(F3D_USE_GLES)
+f3d_report_variable(F3D_ENABLE_FUZZING)
