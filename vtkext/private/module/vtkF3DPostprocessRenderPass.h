@@ -18,12 +18,15 @@
 #include <vtkSmartPointer.h>
 #include <vtkTimeStamp.h>
 
+#include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
 class vtkDiscretizableColorTransferFunction;
 class vtkOpenGLQuadHelper;
 class vtkOpenGLRenderWindow;
+class vtkOpenGLUniforms;
 class vtkTextureObject;
 
 class vtkF3DPostprocessRenderPass : public vtkRenderPass
@@ -45,6 +48,12 @@ public:
    * Set the custom user shader for the postprocess pass.
    */
   vtkSetMacro(UserShader, std::string);
+
+  /**
+   * Set the values of the uniforms declared by the user shader, as strings keyed by uniform name.
+   * Each value is a comma separated list of 1 to 4 floats, setting a float, vec2, vec3 or vec4.
+   */
+  void SetUserUniforms(const std::map<std::string, std::vector<float>>& uniforms);
 
   /**
    * Set whether to use tone mapping in the postprocess pass.
@@ -98,6 +107,7 @@ private:
 
   bool UseToneMapping = false;
   std::string UserShader;
+  vtkSmartPointer<vtkOpenGLUniforms> ParsedUserUniforms;
   double ResolutionScale = 1.0;
 
   std::shared_ptr<vtkOpenGLQuadHelper> QuadHelper;

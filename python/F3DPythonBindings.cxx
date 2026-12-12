@@ -1079,7 +1079,11 @@ PYBIND11_MODULE(pyf3d, module)
       "Get display coordinate point from world coordinate")
     .def("get_dpi_scale", &f3d::window::getDPIScale, "Get the DPI scale of the window")
     .def("set_use_hdri_cache", &f3d::window::setUseHDRICache,
-      "Enable or disable the use of HDRI cache");
+      "Enable or disable the use of HDRI cache")
+    .def("set_shader_uniforms", &f3d::window::setShaderUniforms,
+      "Set the values of the custom uniforms of the final shader, as a dict of uniform name to "
+      "a list of 1 to 4 floats",
+      py::arg("uniforms"));
 
   // libInformation
   py::class_<f3d::engine::libInformation>(module, "LibInformation")

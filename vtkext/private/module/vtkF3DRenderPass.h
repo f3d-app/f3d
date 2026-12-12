@@ -20,7 +20,9 @@
 #include <vtkSmartPointer.h>
 #include <vtkTimeStamp.h>
 
+#include <map>
 #include <memory>
+#include <string>
 #include <vector>
 
 class vtkActor;
@@ -72,6 +74,18 @@ public:
   vtkSetMacro(AnariLibrary, std::string);
 
   /**
+   * Set uniforms used in the postprocess pass
+   */
+  void SetUserUniforms(const std::map<std::string, std::vector<float>>& uniforms)
+  {
+    if (this->UserUniforms != uniforms)
+    {
+      this->UserUniforms = uniforms;
+      this->Modified();
+    }
+  }
+
+  /**
    * Modify shader code for matcap and IBL intensity
    */
   bool PreReplaceShaderValues(std::string& vertexShader, std::string& geometryShader,
@@ -114,6 +128,7 @@ protected:
   bool UseBlurBackground = false;
   bool UseToneMappingPass = false;
   std::string UserShader;
+  std::map<std::string, std::vector<float>> UserUniforms;
   vtkSmartPointer<vtkDiscretizableColorTransferFunction> ColorMap;
   bool ForceOpaqueBackground = false;
   bool RenderReflection = false;

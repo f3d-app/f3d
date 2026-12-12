@@ -159,7 +159,7 @@ If not specified, the library is selected from the value of the `ANARI_LIBRARY` 
 
 ### `-D`, `--define=<libf3d.option=value>` (_special_)
 
-A repeatable option to set [libf3d](../libf3d/03-OPTIONS.md) and [reader](02-SUPPORTED_FORMATS.md#reader-options) option manually. May trigger unexpected behavior.
+A repeatable option to set [libf3d](../libf3d/03-OPTIONS.md), [shader](11-FINAL_SHADER.md#custom-uniforms) and [reader](02-SUPPORTED_FORMATS.md#reader-options) option manually. May trigger unexpected behavior.
 
 ### `-R`, `--reset=<libf3d.option>` (_special_)
 

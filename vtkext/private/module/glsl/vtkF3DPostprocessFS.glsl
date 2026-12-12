@@ -46,10 +46,22 @@ vec4 linear(vec4 color)
   return vec4(pow(color.rgb, vec3(2.2)), color.a);
 }
 
+// Convert a color from sRGB to linear space
+vec3 linear(vec3 color)
+{
+  return pow(color, vec3(2.2));
+}
+
 // Convert a color from linear to sRGB space
 vec4 sRGB(vec4 color)
 {
   return vec4(pow(color.rgb, vec3(1.0/2.2)), color.a);
+}
+
+// Convert a color from linear to sRGB space
+vec3 sRGB(vec3 color)
+{
+  return pow(color, vec3(1.0/2.2));
 }
 
 // Khronos neutral tonemapping function
@@ -90,34 +102,16 @@ vec4 sampleColor(vec2 uv)
   return texture(source, uv);
 }
 
-// Convenient function to sample the color at the current fragment's UV coordinates
-vec4 sampleColor()
-{
-  return sampleColor(texCoord);
-}
-
 // Convenient function to sample the normal at the given UV coordinates
 vec3 sampleNormal(vec2 uv)
 {
   return octahedralDecode(texture(normal, uv).xy);
 }
 
-// Convenient function to sample the normal at the current fragment's UV coordinates
-vec3 sampleNormal()
-{
-  return sampleNormal(texCoord);
-}
-
 // Convenient function to sample the depth at the given UV coordinates
 float sampleDepth(vec2 uv)
 {
   return texture(depth, uv).r;
-}
-
-// Convenient function to sample the depth at the current fragment's UV coordinates
-float sampleDepth()
-{
-  return sampleDepth(texCoord);
 }
 
 // Convenient function to map a value to a color using the colormap
@@ -131,12 +125,6 @@ vec3 viewPosition(vec2 uv, float d)
 {
   vec4 view = matInvProjection * vec4(vec3(uv, d) * 2.0 - 1.0, 1.0);
   return view.xyz / view.w;
-}
-
-// Compute the view space position at the current fragment's UV coordinates
-vec3 viewPosition()
-{
-  return viewPosition(texCoord, sampleDepth());
 }
 
 //VTK::User::Dec
