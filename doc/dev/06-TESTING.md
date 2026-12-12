@@ -198,3 +198,14 @@ then implement your test in C++ using VTK and F3D VTKExtensions modules.
 Then add you new file to `library/VTKExtensions/ModuleName/Testing/CMakeLists.txt`.
 
 It is supported to read file as input if needed, see other tests as examples.
+
+## Fuzzing
+
+Requires Clang. Configure with `-DF3D_ENABLE_FUZZING=ON` and do not set `F3D_SANITIZER`.
+
+```bash
+cmake --build . --target FuzzGLTF
+./bin/FuzzGLTF -dict=library/testing/fuzz/gltf.dict library/testing/fuzz/corpus
+```
+
+Leave off `-runs` and `-max_total_time` to run until you stop it. Crashes are written as `crash-*` in the working directory. Replay one with `./bin/FuzzGLTF crash-....`.

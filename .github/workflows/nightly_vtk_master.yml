@@ -243,6 +243,17 @@ jobs:
           -max_total_time=120
           library/testing/fuzz/corpus
 
+      - name: Upload fuzzer findings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gltf-fuzz-findings
+          path: |
+            build/crash-*
+            build/leak-*
+            build/timeout-*
+          if-no-files-found: ignore
+
   #----------------------------------------------------------------------------
   # Build android/wasm docker images
   #----------------------------------------------------------------------------
