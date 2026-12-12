@@ -185,6 +185,32 @@ extern "C"
     return nullptr;
   }
 
+  JNIEXPORT jobject JAVA_BIND(Image, toClipboard)(JNIEnv* env, jobject self)
+  {
+    try
+    {
+      GetImage(env, self)->toClipboard();
+    }
+    catch (const f3d::image::clipboard_exception& e)
+    {
+      F3DThrowJavaException(env, "app/f3d/F3D/Image$ClipboardException", e.what());
+    }
+    return self;
+  }
+
+  JNIEXPORT jlong JAVA_BIND(Image, nativeFromClipboard)(JNIEnv* env, jclass)
+  {
+    try
+    {
+      return reinterpret_cast<jlong>(new f3d::image(f3d::image::fromClipboard()));
+    }
+    catch (const f3d::image::clipboard_exception& e)
+    {
+      F3DThrowJavaException(env, "app/f3d/F3D/Image$ClipboardException", e.what());
+    }
+    return 0;
+  }
+
   JNIEXPORT jstring JAVA_BIND(Image, toTerminalText)(JNIEnv* env, jobject self)
   {
     const std::string text = GetImage(env, self)->toTerminalText();

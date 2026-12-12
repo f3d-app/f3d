@@ -166,8 +166,12 @@ F3D provides a few more commands.
 `take_screenshot [filename]`: A specific command to [take a screenshot](04-INTERACTIONS.md#take-screenshots). If filename is not specified,
 rely on the `--screenshot-filename` CLI option. eg: `take_screenshot path/to/file.png`.
 
+`take_screenshot_to_clipboard`: A specific command to copy a screenshot to the clipboard. Requires a build with the `clip` module. No argument.
+
 `take_minimal_screenshot [filename]`: A specific command to [take a minimal screenshot](04-INTERACTIONS.md#take-screenshots). If filename is not specified,
 rely on the `--screenshot-filename` CLI option. eg: `take_minimal_screenshot path/to/file.png`.
+
+`take_minimal_screenshot_to_clipboard`: A specific command to copy a minimal screenshot to the clipboard. Requires a build with the `clip` module. No argument.
 
 `add_files [path/to/file1] [path/to/file2]`: A specific command to add files to the scene according to the current grouping logic. Takes one or more files as arguments.
 eg: `add_files /path/to/dragon.vtu`.

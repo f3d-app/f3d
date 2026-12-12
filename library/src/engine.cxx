@@ -724,6 +724,12 @@ engine::libInformation engine::getLibInfo()
   libInfo.Modules["MeshOptimizer"] = false;
 #endif
 
+#if F3D_MODULE_CLIP
+  libInfo.Modules["Clip"] = true;
+#else
+  libInfo.Modules["Clip"] = false;
+#endif
+
   const std::string vtkVersion = std::string(vtkVersion::GetVTKVersionFull());
   if (!vtkVersion.empty())
   {
