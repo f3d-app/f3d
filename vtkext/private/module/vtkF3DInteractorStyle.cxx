@@ -202,7 +202,8 @@ void vtkF3DInteractorStyle::Rotate()
 //----------------------------------------------------------------------------
 void vtkF3DInteractorStyle::Spin()
 {
-  if (this->CameraMovementDisabled || this->InteractionMode == TWO_D)
+  if (this->CameraMovementDisabled || this->InteractionMode == TWO_D ||
+    this->InteractionMode == ROTATE_ONLY)
   {
     return;
   }
@@ -212,7 +213,7 @@ void vtkF3DInteractorStyle::Spin()
 //----------------------------------------------------------------------------
 void vtkF3DInteractorStyle::Pan()
 {
-  if (this->CameraMovementDisabled)
+  if (this->CameraMovementDisabled || this->InteractionMode == ROTATE_ONLY)
   {
     return;
   }
@@ -222,7 +223,7 @@ void vtkF3DInteractorStyle::Pan()
 //----------------------------------------------------------------------------
 void vtkF3DInteractorStyle::Dolly()
 {
-  if (this->CameraMovementDisabled)
+  if (this->CameraMovementDisabled || this->InteractionMode == ROTATE_ONLY)
   {
     return;
   }
@@ -249,7 +250,7 @@ void vtkF3DInteractorStyle::Dolly()
 //----------------------------------------------------------------------------
 void vtkF3DInteractorStyle::Dolly(double factor)
 {
-  if (this->CameraMovementDisabled)
+  if (this->CameraMovementDisabled || this->InteractionMode == ROTATE_ONLY)
   {
     return;
   }

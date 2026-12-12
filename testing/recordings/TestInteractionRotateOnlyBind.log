@@ -1,0 +1,23 @@
+# StreamVersion 1.2
+# Cycle to rotate only interaction style, press left button then move the mouse in the right direction,
+# then let go of the mouse button
+KeyPressEvent 1555 596 0 107 1 k 0
+KeyReleaseEvent 1555 596 0 107 1 k 0
+KeyPressEvent 1555 596 0 107 1 k 0
+KeyReleaseEvent 1555 596 0 107 1 k 0
+KeyPressEvent 1555 596 0 107 1 k 0
+KeyReleaseEvent 1555 596 0 107 1 k 0
+EnterEvent 1543 575 0 0 0 k 0
+LeftButtonPressEvent 765 553 0 0 0 k 0
+StartInteractionEvent 765 553 0 0 0 k 0
+MouseMoveEvent 764 554 0 0 0 k 0
+MouseMoveEvent 1033 553 0 0 0 k 0
+MouseMoveEvent 1410 518 0 0 0 k 0
+MouseMoveEvent 1450 514 0 0 0 k 0
+MouseMoveEvent 1479 514 0 0 0 k 0
+MouseMoveEvent 1497 514 0 0 0 k 0
+MouseMoveEvent 1508 514 0 0 0 k 0
+MouseMoveEvent 1475 549 0 0 0 k 0
+LeftButtonReleaseEvent 1475 549 0 0 0 k 0
+EndInteractionEvent 1475 549 0 0 0 k 0
+LeaveEvent 1564 549 0 0 0 k 0

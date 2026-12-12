@@ -621,7 +621,7 @@
       "default_value": "default",
       "domain": {
         "style": "enum",
-        "enum": ["default", "trackball", "2d"]
+        "enum": ["default", "trackball", "2d", "rotate_only"]
       }
     },
     "invert_zoom": {

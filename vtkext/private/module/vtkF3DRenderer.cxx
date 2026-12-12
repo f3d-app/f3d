@@ -2472,6 +2472,10 @@ void vtkF3DRenderer::SetInteractionStyle(const std::string& style)
   {
     interactorStyle->SetInteractionMode(vtkF3DInteractorStyle::DEFAULT);
   }
+  else if (style == "rotate_only")
+  {
+    interactorStyle->SetInteractionMode(vtkF3DInteractorStyle::ROTATE_ONLY);
+  }
   else
   {
     F3DLog::Print(
