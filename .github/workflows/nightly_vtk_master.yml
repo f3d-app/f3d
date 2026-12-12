@@ -157,6 +157,104 @@ jobs:
           lfs_sha: ${{ needs.cache_lfs.outputs.lfs_sha}}
 
   #----------------------------------------------------------------------------
+  # glTF libFuzzer. Separate from the sanitizer matrix: F3D_SANITIZER stays none.
+  #----------------------------------------------------------------------------
+  gltf-fuzz:
+    needs: [cache_lfs, check_nightly]
+    if: ${{ needs.check_nightly.outputs.should_run == 'true' }}
+    runs-on: ubuntu-24.04
+    container: ghcr.io/f3d-app/f3d-ci
+
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: 3.5
+      CC: clang
+      CXX: clang++
+      VTK_SMP_BACKEND_IN_USE: Sequential
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          path: "source"
+          fetch-depth: 0
+          lfs: false
+
+      - name: Recover LFS Data
+        uses: f3d-app/lfs-data-cache-action@v2
+        with:
+          type: "consumer"
+          lfs_sha: ${{ needs.cache_lfs.outputs.lfs_sha}}
+          cache_postfix: cache-0
+
+      - name: Extract python version
+        id: python_ver
+        uses: f3d-app/extract-version-action@main
+        with:
+          file: ./source/.github/workflows/versions.json
+          name: python
+
+      - name: Install all F3D dependencies
+        uses: ./source/.github/actions/generic-dependencies
+        with:
+          versions_file: ./source/.github/workflows/versions.json
+          python_version: ${{steps.python_ver.outputs.extract}}
+
+      - name: Install VTK dependency
+        uses: ./source/.github/actions/vtk-install-dep
+        with:
+          versions_file: ./source/.github/workflows/versions.json
+          vtk_version: ${{needs.check_nightly.outputs.vtk_sha}}
+
+      - name: Setup Build Directory
+        shell: bash
+        working-directory: ${{github.workspace}}
+        run: mkdir build
+
+      - name: Configure
+        shell: bash
+        working-directory: ${{github.workspace}}/build
+        run: >
+          cmake ../source
+          -Werror=dev
+          -Werror=deprecated
+          --warn-uninitialized
+          -DBUILD_TESTING=OFF
+          -DF3D_BUILD_APPLICATION=OFF
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON
+          -DCMAKE_PREFIX_PATH:PATH=$(pwd)/../dependencies/install/
+          -DF3D_ENABLE_FUZZING=ON
+          -DF3D_MODULE_UI=OFF
+          -DF3D_PLUGIN_BUILD_HDF=OFF
+          -DF3D_STRICT_BUILD=ON
+
+      - name: Build
+        shell: bash
+        working-directory: ${{github.workspace}}/build
+        run: cmake --build . --target FuzzGLTF --parallel 2
+
+      - name: Fuzz glTF
+        shell: bash
+        working-directory: ${{github.workspace}}/build
+        run: >
+          ./bin/FuzzGLTF
+          -dict=library/testing/fuzz/gltf.dict
+          -runs=200
+          -max_total_time=120
+          library/testing/fuzz/corpus
+
+      - name: Upload fuzzer findings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gltf-fuzz-findings
+          path: |
+            build/crash-*
+            build/leak-*
+            build/timeout-*
+          if-no-files-found: ignore
+
+  #----------------------------------------------------------------------------
   # Build android/wasm docker images
   #----------------------------------------------------------------------------
   build_docker_images:

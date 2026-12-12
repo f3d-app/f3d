@@ -299,6 +299,10 @@ if(BUILD_TESTING)
   add_subdirectory(testing)
 endif()
 
+if(F3D_ENABLE_FUZZING)
+  add_subdirectory(testing/fuzz)
+endif()
+
 # Installing
 
 ## Install f3dConfig.cmake and f3dVersion.cmake so the f3d::f3d target can be found
