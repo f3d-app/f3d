@@ -344,7 +344,7 @@
           "longName": "interaction-style",
           "shortName": "k",
           "helpText": "Interaction style",
-          "valueHelper": "default|trackball|2d",
+          "valueHelper": "default|trackball|2d|rotate_only",
           "implicitValue": "2d"
         },
         {

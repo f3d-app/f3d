@@ -1,0 +1,25 @@
+# StreamVersion 1.2
+# Press left button then move the mouse in the left direction, then up direction
+# then let go of the mouse button
+EnterEvent 1278 559 0 0 0 0 0
+LeftButtonPressEvent 1247 534 0 0 0 0 0
+StartInteractionEvent 1247 534 0 0 0 0 0
+MouseMoveEvent 1247 534 0 0 0 0 0
+MouseMoveEvent 981 508 0 0 0 0 0
+MouseMoveEvent 960 507 0 0 0 0 0
+MouseMoveEvent 943 506 0 0 0 0 0
+MouseMoveEvent 925 505 0 0 0 0 0
+MouseMoveEvent 908 504 0 0 0 0 0
+MouseMoveEvent 897 503 0 0 0 0 0
+MouseMoveEvent 892 503 0 0 0 0 0
+MouseMoveEvent 872 502 0 0 0 0 0
+MouseMoveEvent 847 500 0 0 0 0 0
+MouseMoveEvent 828 499 0 0 0 0 0
+MouseMoveEvent 806 499 0 0 0 0 0
+MouseMoveEvent 688 516 0 0 0 0 0
+MouseMoveEvent 599 533 0 0 0 0 0
+MouseMoveEvent 574 527 0 0 0 0 0
+MouseMoveEvent 574 527 0 0 0 0 0
+LeftButtonReleaseEvent 574 527 0 0 0 0 0
+EndInteractionEvent 574 527 0 0 0 0 0
+LeaveEvent 1557 619 0 0 0 0 0
