@@ -240,6 +240,7 @@ endif ()
 # clip
 if (F3D_MODULE_CLIP)
   target_compile_definitions(libf3d PRIVATE F3D_MODULE_CLIP)
+  target_link_libraries(libf3d PRIVATE clip::clip)
 endif ()
 
 # anari

@@ -21,7 +21,7 @@ Instead of showing a render view and render to it, _render directly into a video
 
 ### `--no-background` (_bool_, default: `false`)
 
-Use with --output to output a png file with a transparent background.
+Use with `--output` or when taking a screenshot so the image has a transparent background. Minimal screenshots always use a transparent background.
 
 ### `--no-cache` (_bool_, default: `false`)
 
