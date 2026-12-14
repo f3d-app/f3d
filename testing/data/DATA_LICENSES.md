@@ -87,6 +87,7 @@
 - vertex_color_meshopt.glb: glTF-Sample-Models/Analytical Graphics, Inc.: [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - warsaw_small.las: PDAL: Copyright (c) 2025, Hobu, Inc.
 - WaterBottle.glb: glTF-Sample-Models: Public Domain
+- white_rose_l\*.ksplat: Converted from [White Rose 2](https://superspl.at/scene/e34ad55d) by Natural Splats: [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - world\*: VTK Data: BSD-3-Clause
 - xform_anim.abc: Public Domain
 - zombie\*.mdl: LibreQuake Project: BSD-3-Clause
