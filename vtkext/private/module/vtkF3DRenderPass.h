@@ -27,10 +27,12 @@
 
 class vtkActor;
 class vtkF3DBakeAOPass;
+class vtkF3DColorGradingPass;
 class vtkF3DDepthPrePass;
 class vtkF3DPostprocessRenderPass;
 class vtkF3DReflectionRenderPass;
 class vtkF3DRenderer;
+class vtkF3DTAAPass;
 class vtkSequencePass;
 class vtkDefaultPass;
 class vtkOpenGLFXAAPass;
@@ -114,6 +116,17 @@ protected:
   void FilterProps(const vtkRenderState* s);
 
   /**
+   * Advance to the next TAA sub-pixel jitter of the Halton sequence, for a render size of
+   * width x height, and set it on the TAA passes.
+   */
+  void UpdateJitter(int width, int height);
+
+  /**
+   * Advance the Halton sequence in the given direction, 0 or 1, and return the new value.
+   */
+  float NextHaltonValue(int direction);
+
+  /**
    * Create the sequence of passes rendering the lit props (opaque, translucent and volumetric).
    * If modulateSSAO is true, the opaque props are modulated by the ambient occlusion baked by
    * BakeAOPass.
@@ -143,6 +156,7 @@ protected:
 
   vtkSmartPointer<vtkDefaultPass> OverlayPass;
   vtkSmartPointer<vtkF3DPostprocessRenderPass> PostprocessPass;
+  vtkSmartPointer<vtkF3DColorGradingPass> ColorGradingPass;
   vtkSmartPointer<vtkF3DDepthPrePass> DepthPrePass;
 
   // Bake passes
@@ -154,6 +168,10 @@ protected:
   vtkSmartPointer<vtkRenderPass> PropsPass;
   vtkSmartPointer<vtkRenderPass> BackgroundPass;
   vtkSmartPointer<vtkRenderPass> OnTopPass;
+
+  // jitter the props and the depth pre-pass for TAA, null if TAA is not used
+  vtkSmartPointer<vtkF3DTAAPass> TAAPass;
+  vtkSmartPointer<vtkF3DTAAPass> TAADepthPass;
 
   // owned
   vtkSmartPointer<vtkTextureObject> ColorTexture;
@@ -172,6 +190,9 @@ protected:
   double Bounds[6] = {};
 
   vtkMTimeType InitializeTime = 0;
+
+  int HaltonNumerator[2] = { 0, 0 };
+  int HaltonDenominator[2] = { 1, 1 };
 };
 
 #endif

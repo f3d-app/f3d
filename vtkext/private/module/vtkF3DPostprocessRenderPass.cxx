@@ -11,6 +11,7 @@
 #include <vtkNew.h>
 #include <vtkObjectFactory.h>
 #include <vtkOpenGLError.h>
+#include <vtkOpenGLFramebufferObject.h>
 #include <vtkOpenGLQuadHelper.h>
 #include <vtkOpenGLRenderUtilities.h>
 #include <vtkOpenGLRenderWindow.h>
@@ -120,11 +121,36 @@ void vtkF3DPostprocessRenderPass::ReleaseGraphicsResources(vtkWindow* w)
     this->QuadHelper = nullptr;
   }
 
+  if (this->FrameBufferObject)
+  {
+    this->FrameBufferObject->ReleaseGraphicsResources(w);
+    this->FrameBufferObject = nullptr;
+  }
+
+  if (this->HistoryTexture)
+  {
+    this->HistoryTexture->ReleaseGraphicsResources(w);
+    this->HistoryTexture = nullptr;
+  }
+
+  if (this->ResultTexture)
+  {
+    this->ResultTexture->ReleaseGraphicsResources(w);
+    this->ResultTexture = nullptr;
+  }
+
   if (this->ColorMapTexture)
   {
     this->ColorMapTexture->ReleaseGraphicsResources(w);
     this->ColorMapTexture = nullptr;
   }
+}
+
+//------------------------------------------------------------------------------
+vtkTextureObject* vtkF3DPostprocessRenderPass::GetOutputTexture() const
+{
+  // Return the texture containing the result of the postprocess pass
+  return this->HistoryTexture;
 }
 
 //------------------------------------------------------------------------------
@@ -154,10 +180,10 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
   {
     std::string fsShader = vtkF3DPostprocessFS;
 
-    if (this->UseToneMapping)
+    if (this->UseTAA)
     {
       vtkShaderProgram::Substitute(
-        fsShader, "//VTK::Defines::Dec", "//VTK::Defines::Dec\n#define ENABLE_TONEMAPPING");
+        fsShader, "//VTK::Defines::Dec", "//VTK::Defines::Dec\n#define ENABLE_TAA");
     }
 
     if (!this->UserShader.empty())
@@ -177,12 +203,6 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
         fsShader, "//VTK::Defines::Dec", "//VTK::Defines::Dec\n#define ENABLE_SSAA_DOWNSAMPLING");
     }
 
-    if (this->ColorInputIsLinear)
-    {
-      vtkShaderProgram::Substitute(
-        fsShader, "//VTK::Defines::Dec", "//VTK::Defines::Dec\n#define INPUT_IS_LINEAR");
-    }
-
     this->QuadHelper = std::make_shared<vtkOpenGLQuadHelper>(renWin,
       vtkOpenGLRenderUtilities::GetFullScreenQuadVertexShader().c_str(), fsShader.c_str(), "");
   }
@@ -197,8 +217,20 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
     return;
   }
 
+  const int* size = renWin->GetSize();
+  this->InitializeResources(renWin, size[0], size[1]);
+
   this->ColorTexture->Activate();
   this->QuadHelper->Program->SetUniformi("source", this->ColorTexture->GetTextureUnit());
+
+  this->HistoryTexture->Activate();
+  this->QuadHelper->Program->SetUniformi("history", this->HistoryTexture->GetTextureUnit());
+
+  if (this->UseTAA)
+  {
+    const float taaFactor = this->HistoryIteration / (this->HistoryIteration + 1.0f);
+    this->QuadHelper->Program->SetUniformf("taaFactor", taaFactor);
+  }
 
   if (this->DepthTexture)
   {
@@ -225,45 +257,25 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
 
   this->QuadHelper->Program->SetUniform2i("resolution", renWin->GetSize());
 
-  if (!ren)
-  {
-    this->QuadHelper->Program->SetUniformf("time", 0);
-  }
-  else
-  {
-    this->QuadHelper->Program->SetUniformf("time", ren->GetTotalTime());
-  }
-
-  std::array<double, 3> bgColor;
-  r->GetBackground(bgColor.data());
-
-  if (this->ColorInputIsLinear)
-  {
-    std::array<float, 3> linearBgColor;
-    std::ranges::transform(bgColor, linearBgColor.begin(),
-      [](double c) { return std::pow(static_cast<float>(c), 2.2f); });
-
-    this->QuadHelper->Program->SetUniform3f("backgroundColor", linearBgColor.data());
-  }
-  else
-  {
-    this->QuadHelper->Program->SetUniform3f("backgroundColor", bgColor.data());
-  }
+  this->QuadHelper->Program->SetUniformf("time", ren ? ren->GetTotalTime() : 0);
 
   if (this->ParsedUserUniforms)
   {
     this->ParsedUserUniforms->SetUniforms(this->QuadHelper->Program);
   }
 
-  const int* size = renWin->GetSize();
+  // The result and history textures are swapped each time so the attachment is updated
+  this->FrameBufferObject->Bind();
+  this->FrameBufferObject->AddColorAttachment(0, this->ResultTexture);
+  this->FrameBufferObject->StartNonOrtho(size[0], size[1]);
 
-  vtkF3DRenderUtils::SetRenderOptions(
-    vtkOpenGLRenderer::SafeDownCast(r), { .Width = size[0], .Height = size[1] });
+  vtkF3DRenderUtils::SetRenderOptions(r, { .Width = size[0], .Height = size[1] });
 
   this->QuadHelper->Render();
 
   this->ColorTexture->Deactivate();
   this->ColorMapTexture->Deactivate();
+  this->HistoryTexture->Deactivate();
   if (this->DepthTexture)
   {
     this->DepthTexture->Deactivate();
@@ -273,5 +285,41 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
     this->NormalTexture->Deactivate();
   }
 
+  std::swap(this->HistoryTexture, this->ResultTexture);
+  this->HistoryIteration = std::min(this->HistoryIteration + 1, 1024);
+
   vtkOpenGLCheckErrorMacro("failed after Render");
+}
+
+//------------------------------------------------------------------------------
+void vtkF3DPostprocessRenderPass::InitializeResources(
+  vtkOpenGLRenderWindow* renWin, int width, int height)
+{
+  const auto prepareTexture = [&](vtkSmartPointer<vtkTextureObject>& texture)
+  {
+    if (!texture)
+    {
+      texture = vtkSmartPointer<vtkTextureObject>::New();
+      texture->SetContext(renWin);
+      texture->SetFormat(GL_RGBA);
+      texture->SetInternalFormat(GL_RGBA16F);
+      texture->SetDataType(GL_FLOAT);
+      texture->SetMinificationFilter(vtkTextureObject::Linear);
+      texture->SetMagnificationFilter(vtkTextureObject::Linear);
+      texture->SetWrapS(vtkTextureObject::ClampToEdge);
+      texture->SetWrapT(vtkTextureObject::ClampToEdge);
+      texture->Allocate2D(width, height, 4, VTK_FLOAT);
+      this->ResetIterations();
+    }
+    texture->Resize(width, height);
+  };
+
+  prepareTexture(this->ResultTexture);
+  prepareTexture(this->HistoryTexture);
+
+  if (!this->FrameBufferObject)
+  {
+    this->FrameBufferObject = vtkSmartPointer<vtkOpenGLFramebufferObject>::New();
+    this->FrameBufferObject->SetContext(renWin);
+  }
 }

@@ -1,55 +1,29 @@
 /**
  * @class   vtkF3DTAAPass
- * @brief   Temporal Anti-Aliasing resolve pass
+ * @brief   Temporal Anti-Aliasing jittering pass
  *
- * This pass is used to perform jittering of the geometry pass and to blend the current frame
- * with the history frame to achieve Temporal Anti-Aliasing (TAA).
+ * This pass jitters the geometry rendered by its delegate pass by the given sub-pixel offset.
+ * The accumulation of the jittered frames is done by vtkF3DPostprocessRenderPass.
  * Adapted from https://sugulee.wordpress.com/2021/06/21/temporal-anti-aliasingtaa-tutorial/
  */
 
 #ifndef vtkF3DTAAPass_h
 #define vtkF3DTAAPass_h
 
-#include <vtkOpenGLRenderPass.h>
-#include <vtkSmartPointer.h>
+#include "vtkF3DHookShaderRenderPass.h"
 
-#include <memory>
-
-class vtkOpenGLFramebufferObject;
-class vtkOpenGLQuadHelper;
-class vtkTextureObject;
-
-class vtkF3DTAAPass : public vtkOpenGLRenderPass
+class vtkF3DTAAPass : public vtkF3DHookShaderRenderPass
 {
 public:
   static vtkF3DTAAPass* New();
-  vtkTypeMacro(vtkF3DTAAPass, vtkOpenGLRenderPass);
-
-  /**
-   * Perform rendering according to a render state.
-   */
-  void Render(const vtkRenderState* state) override;
-
-  /**
-   * Release graphics resources and ask components to release their own resources.
-   */
-  void ReleaseGraphicsResources(vtkWindow* window) override;
+  vtkTypeMacro(vtkF3DTAAPass, vtkF3DHookShaderRenderPass);
 
   ///@{
   /**
-   * Set/Get the pass rendering the props, with jittering applied.
+   * Set the jitter offset
    */
-  vtkSetSmartPointerMacro(DelegatePass, vtkRenderPass);
-  vtkGetSmartPointerMacro(DelegatePass, vtkRenderPass);
+  vtkSetVector2Macro(Jitter, float);
   ///@}
-
-  /**
-   * Reset the iterations count.
-   */
-  void ResetIterations()
-  {
-    this->HistoryIteration = 0;
-  }
 
   /**
    * Modify shader code for jittering
@@ -67,30 +41,6 @@ private:
   vtkF3DTAAPass() = default;
   ~vtkF3DTAAPass() override = default;
 
-  /**
-   * Configure screen spaced jittering for TAA
-   */
-  void ConfigureJitter(int w, int h);
-
-  /**
-   * Configure Halton sequence for TAA. Valid direction values are 0 and 1. Returns a value that is
-   * used for jitter
-   */
-  float ConfigureHaltonSequence(int direction);
-
-  vtkSmartPointer<vtkRenderPass> DelegatePass;
-  vtkSmartPointer<vtkOpenGLFramebufferObject> FrameBufferObject;
-  vtkSmartPointer<vtkOpenGLFramebufferObject> AccumulateFrameBufferObject;
-  vtkSmartPointer<vtkTextureObject> ColorTexture;
-  vtkSmartPointer<vtkTextureObject> HistoryTexture;
-  vtkSmartPointer<vtkTextureObject> ResultTexture;
-
-  std::shared_ptr<vtkOpenGLQuadHelper> QuadHelper;
-  std::shared_ptr<vtkOpenGLQuadHelper> ResultQuadHelper;
-
-  int HistoryIteration = 0;
   float Jitter[2] = { 0.0f, 0.0f };
-  int TaaHaltonNumerator[2] = { 0, 0 };
-  int TaaHaltonDenominator[2] = { 1, 1 };
 };
 #endif

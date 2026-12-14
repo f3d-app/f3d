@@ -56,6 +56,7 @@ set(shader_files
   glsl/vtkF3DPointSplatVS.glsl
   glsl/vtkF3DPointSplatUtilsSDF.glsl
   glsl/vtkF3DPostprocessFS.glsl
+  glsl/vtkF3DColorGradingFS.glsl
   glsl/vtkF3DBakeAOFS.glsl
  )
 
@@ -87,6 +88,7 @@ set(classes
   vtkF3DBakeAOPass
   vtkF3DCachedLUTTexture
   vtkF3DCachedSpecularTexture
+  vtkF3DColorGradingPass
   vtkF3DConsoleOutputWindow
   vtkF3DDepthPrePass
   vtkF3DExternalRenderPass
