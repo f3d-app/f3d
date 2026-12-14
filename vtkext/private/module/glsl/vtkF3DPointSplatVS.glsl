@@ -150,4 +150,6 @@ void main()
   //VTK::PositionVC::Impl
 
   //VTK::Picking::Impl
+  
+  //VTK::CustomEnd::Impl
 }
