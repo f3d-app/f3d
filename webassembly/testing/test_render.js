@@ -30,6 +30,8 @@ const settings = {
     // check that space conversion works
     const window = Module.engineInstance.getWindow();
     window.setUseHDRICache(true);
+    window.setShaderUniforms({ thickness: [2], outlineColor: [0, 1, 0] });
+    window.setShaderUniforms({});
 
     const ptWorld = window.getWorldFromDisplay([0, 0, 0]);
 

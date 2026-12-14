@@ -10,13 +10,11 @@ if(VTK_VERSION VERSION_GREATER_EQUAL 9.5.20250923)
   f3d_test(NAME TestPipedGLTFDracoImporter DATA Box_draco.glb PLUGIN draco PIPED_READER GLBDraco PIPED)
 endif()
 
-if(NOT F3D_MACOS_BUNDLE)
-  file(COPY "${F3D_SOURCE_DIR}/plugins/draco/configs/config.d/" DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/configs/config_build.d")
-  # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13818
-  if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261016)
-    f3d_test(NAME TestDefaultConfigFileDraco DATA suzanne.drc CONFIG config_build LONG_TIMEOUT UI SKIP_GLES LABELS "plugin;draco")
-  endif()
-
-  file(COPY "${F3D_SOURCE_DIR}/plugins/draco/configs/thumbnail.d/" DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/configs/thumbnail_build.d")
-  f3d_test(NAME TestThumbnailConfigFileDraco DATA suzanne.drc CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES LABELS "plugin;draco")
+file(COPY "${F3D_SOURCE_DIR}/plugins/draco/configs/config.d/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/config_build.d")
+# Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13818
+if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261016)
+  f3d_test(NAME TestDefaultConfigFileDraco DATA suzanne.drc CONFIG config_build LONG_TIMEOUT UI SKIP_GLES LABELS "plugin;draco")
 endif()
+
+file(COPY "${F3D_SOURCE_DIR}/plugins/draco/configs/thumbnail.d/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/thumbnail_build.d")
+f3d_test(NAME TestThumbnailConfigFileDraco DATA suzanne.drc CONFIG thumbnail_build LONG_TIMEOUT DEFAULT_HDRI SKIP_GLES LABELS "plugin;draco")

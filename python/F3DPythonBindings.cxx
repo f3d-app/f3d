@@ -216,6 +216,10 @@ PYBIND11_MODULE(pyf3d, module)
     .def("_repr_png_",
       [&](const f3d::image& img) { return getFileBytes(img, f3d::image::SaveFormat::PNG); })
     .def("to_terminal_text", [](const f3d::image& img) { return img.toTerminalText(); })
+    .def("to_clipboard", &f3d::image::toClipboard,
+      "Copy this image to the system clipboard. Only 8-bit RGB and RGBA images are supported.")
+    .def_static("from_clipboard", &f3d::image::fromClipboard,
+      "Read an image from the system clipboard. Only 8-bit RGB and RGBA images are supported.")
     .def("set_metadata", &f3d::image::setMetadata)
     .def("get_metadata",
       [](const f3d::image& img, const std::string& key)
@@ -1092,7 +1096,11 @@ PYBIND11_MODULE(pyf3d, module)
       "Get display coordinate point from world coordinate")
     .def("get_dpi_scale", &f3d::window::getDPIScale, "Get the DPI scale of the window")
     .def("set_use_hdri_cache", &f3d::window::setUseHDRICache,
-      "Enable or disable the use of HDRI cache");
+      "Enable or disable the use of HDRI cache")
+    .def("set_shader_uniforms", &f3d::window::setShaderUniforms,
+      "Set the values of the custom uniforms of the final shader, as a dict of uniform name to "
+      "a list of 1 to 4 floats",
+      py::arg("uniforms"));
 
   // libInformation
   py::class_<f3d::engine::libInformation>(module, "LibInformation")
@@ -1140,6 +1148,8 @@ PYBIND11_MODULE(pyf3d, module)
       "create_glx", &f3d::engine::createGLX, "Create an engine with an GLX window (Linux only)")
     .def_static(
       "create_wgl", &f3d::engine::createWGL, "Create an engine with an WGL window (Windows only)")
+    .def_static(
+      "create_cocoa", &f3d::engine::createCOCOA, "Create an engine with an COCOA window (Mac only)")
     .def_static("create_egl", &f3d::engine::createEGL,
       "Create an engine with an EGL window (Windows/Linux only)")
     .def_static("create_osmesa", &f3d::engine::createOSMesa,

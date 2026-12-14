@@ -26,3 +26,12 @@ def test_window_use_hdri_cache():
     engine = f3d.Engine.create(True)
     engine.window.set_use_hdri_cache(True)
     engine.window.render()
+
+
+def test_window_final_shader_uniforms():
+    engine = f3d.Engine.create(True)
+    engine.window.set_shader_uniforms(
+        {"thickness": [2.0], "outlineColor": [0.0, 1.0, 0.0]}
+    )
+    engine.window.set_shader_uniforms({})
+    engine.window.render()

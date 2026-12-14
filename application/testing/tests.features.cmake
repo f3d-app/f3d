@@ -102,11 +102,9 @@ f3d_test(NAME TestColorMap16bits DATA dragon.vtu ARGS --colormap-file=${F3D_SOUR
 f3d_test(NAME TestColorMap32bits DATA dragon.vtu ARGS --colormap-file=${F3D_SOURCE_DIR}/testing/data/viridis32.hdr --coloring-mode=scivis --coloring-component=1)
 f3d_test(NAME TestColorDiscretization DATA dragon.vtu ARGS --colormap-file=${F3D_SOURCE_DIR}/testing/data/viridis32.hdr --coloring-mode=scivis --coloring-component=1 --colormap-discretization=4)
 
-if(NOT F3D_MACOS_BUNDLE)
-  file(COPY "${F3D_SOURCE_DIR}/resources/colormaps/" DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/colormaps")
-  f3d_test(NAME TestColorMapStem DATA dragon.vtu ARGS --colormap-file=magma --coloring-mode=scivis --coloring-component=1)
-  f3d_test(NAME TestColorMapFile DATA dragon.vtu ARGS --colormap-file=magma.png --coloring-mode=scivis --coloring-component=1)
-endif()
+file(COPY "${F3D_SOURCE_DIR}/resources/colormaps/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/colormaps")
+f3d_test(NAME TestColorMapStem DATA dragon.vtu ARGS --colormap-file=magma --coloring-mode=scivis --coloring-component=1)
+f3d_test(NAME TestColorMapFile DATA dragon.vtu ARGS --colormap-file=magma.png --coloring-mode=scivis --coloring-component=1)
 
 ## Axes grid
 # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/11209
@@ -383,7 +381,7 @@ f3d_test(NAME TestHDRIBlurCoCLarge DATA suzanne.ply HDRI shanghai_bund_1k.hdr AR
 f3d_test(NAME TestHDRIBlurCoCZero DATA suzanne.ply HDRI shanghai_bund_1k.hdr ARGS --hdri-skybox=blurred --blur-coc=0 --camera-position=-20,0,20)
 f3d_test(NAME TestHDRIBlurCoCNegative DATA suzanne.ply HDRI shanghai_bund_1k.hdr ARGS --hdri-skybox=blurred --blur-coc=-100 --camera-position=-20,0,20 THRESHOLD 0.05) # Small rendering differences on GLES due to LUT precision
 f3d_test(NAME TestHDRIBlurRatio DATA suzanne.ply HDRI shanghai_bund_1k.hdr RESOLUTION 600,100 ARGS --hdri-skybox=blurred)
-f3d_test(NAME TestHDRIEdges DATA suzanne.ply HDRI shanghai_bund_1k.hdr ARGS -e THRESHOLD 0.06 THRESHOLD 0.07) # Small rendering differences on GLES due to LUT precision
+f3d_test(NAME TestHDRIEdges DATA suzanne.ply HDRI shanghai_bund_1k.hdr ARGS -e THRESHOLD 0.07) # Small rendering differences on GLES due to LUT precision
 f3d_test(NAME TestHDRI8Bit DATA suzanne.ply HDRI f3d.tif ARGS --color=1.0,0.0,0.0 THRESHOLD 0.1) # Threshold is needed for IBL change after VTK 9.6
 f3d_test(NAME TestHDRIOrient DATA suzanne.stl HDRI shanghai_bund_1k.hdr ARGS --up=+Z THRESHOLD 0.05) # Small rendering differences on GLES due to LUT precision
 f3d_test(NAME TestHDRIToneMapping DATA suzanne.ply HDRI shanghai_bund_1k.hdr ARGS -t THRESHOLD 0.06) # Small rendering differences on GLES due to LUT precision
@@ -421,7 +419,7 @@ if(F3D_MODULE_RAYTRACING)
   f3d_test(NAME TestHDRIRaytracingNone DATA suzanne.ply ARGS --hdri-file=${F3D_SOURCE_DIR}/testing/data/shanghai_bund_1k.hdr -rd --raytracing-samples=4 LONG_TIMEOUT)
 endif()
 
-f3d_test(NAME TestHDRIToneMappingSSAA DATA suzanne.ply HDRI shanghai_bund_1k.hdr ARGS -t --anti-aliasing=ssaa)
+f3d_test(NAME TestHDRIToneMappingSSAA DATA suzanne.ply HDRI shanghai_bund_1k.hdr ARGS -t --anti-aliasing=ssaa THRESHOLD 0.05) # Small difference on GLES
 
 ## Shadows
 # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13818
@@ -478,11 +476,23 @@ if(F3D_MODULE_WEBP)
 endif()
 
 ## Final shader
-f3d_test(NAME TestFinalShaderNegative DATA cow.vtp ARGS --final-shader "vec4 pixel(vec2 uv){return vec4(vec3(1.0) - texture(source, uv).rgb, 1.0)\\\\\\\;}")
-f3d_test(NAME TestFinalShaderNegativeFileName DATA cow.vtp ARGS --filename --final-shader "vec4 pixel(vec2 uv){return vec4(vec3(1.0) - texture(source, uv).rgb, 1.0)\\\\\\\;}" UI)
+f3d_test(NAME TestFinalShaderNegative DATA cow.vtp ARGS --final-shader "vec4 pixel(vec2 uv){return vec4(vec3(1.0) - sampleColor(uv).rgb, 1.0)\\\\\\\;}")
+f3d_test(NAME TestFinalShaderNegativeFileName DATA cow.vtp ARGS --filename --final-shader "vec4 pixel(vec2 uv){return vec4(vec3(1.0) - sampleColor(uv).rgb, 1.0)\\\\\\\;}" UI)
+f3d_test(NAME TestFinalShaderFileFullPath DATA cow.vtp ARGS --final-shader-file=${F3D_SOURCE_DIR}/resources/shaders/negative.glsl)
+
+file(COPY "${F3D_SOURCE_DIR}/resources/shaders/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/shaders")
+f3d_test(NAME TestFinalShaderFileStem DATA cow.vtp ARGS --final-shader-file=negative)
+f3d_test(NAME TestFinalShaderFileName DATA cow.vtp ARGS --final-shader-file=negative.glsl)
+f3d_test(NAME TestFinalShaderFileNonExistent DATA cow.vtp ARGS --final-shader-file=${F3D_SOURCE_DIR}/resources/shaders/non_existent.glsl REGEXP "Cannot find the final shader" NO_BASELINE)
+f3d_test(NAME TestFinalShaderInvalidUniformValue DATA cow.vtp ARGS --final-shader-file=outline -Dshader.thickness=foo REGEXP "Could not parse" NO_BASELINE)
+f3d_test(NAME TestFinalShaderGreenOutlineUniform DATA cow.vtp ARGS --final-shader-file=outline -Dshader.thickness=1 -Dshader.depthThreshold=0.01 -Dshader.grazingDepthThresholdScale=10 -Dshader.normalThreshold=5 -Dshader.outlineColor=0,1,0,1 )
+f3d_test(NAME TestFinalShaderGreenOutlineUniformSSAA DATA cow.vtp ARGS --final-shader-file=outline -Dshader.thickness=1 -Dshader.depthThreshold=0.01 -Dshader.grazingDepthThresholdScale=10 -Dshader.normalThreshold=5 -Dshader.outlineColor=0,1,0,1  --anti-aliasing=ssaa)
 f3d_test(NAME TestFinalShaderUndefined DATA cow.vtp ARGS --final-shader "undefined" REGEXP "Final shader must define a function" NO_BASELINE)
-f3d_test(NAME TestFinalShaderCompilationFailure DATA cow.vtp ARGS --final-shader "vec4 pixel(vec2 uv){}" --verbose REGEXP " build the shader program" NO_BASELINE)
+f3d_test(NAME TestFinalShaderCompilationFailure DATA cow.vtp ARGS --final-shader "vec4 pixel(vec2 uv){}" --verbose REGEXP "Couldn't build the full screen shader program" NO_BASELINE)
 f3d_test(NAME TestFinalShaderTimeUniform DATA cow.vtp ARGS --final-shader "vec4 pixel(vec2 uv){return vec4(texture(source, uv).rgb * (0.5 + 0.5*cos(time+uv.xyx+vec3(0,2,4))), 1.0)\\\\\\\;}")
+f3d_test(NAME TestFinalShaderNoWindow DATA cow.vtp ARGS -Dshader.foo=1 REGEXP "Failed to apply shader uniforms" NO_RENDER NO_BASELINE)
+f3d_test(NAME TestFinalShaderDepth DATA suzanne.ply ARGS -s --final-shader-file=depth -Dshader.depthRange=1,10 -Dshader.outOfRangeColor=0.5,0,0,0.5)
+f3d_test(NAME TestFinalShaderVec3 DATA cow.vtp ARGS --final-shader "uniform vec3 foo\\\\\\\; vec4 pixel(vec2 uv){return sampleColor(uv) * vec4(foo, 1.0)\\\\\\\;}" -Dshader.foo=1,.5,.7)
 
 ## Statefile
 # Round trip: one test saves a statefile, a dependent test loads it back and renders it,

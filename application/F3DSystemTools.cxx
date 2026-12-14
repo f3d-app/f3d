@@ -221,8 +221,7 @@ fs::path F3DSystemTools::GetBinarySysConfDirectory()
     // so provide a way to recover this directory easily
     dirPath /= "etc/f3d";
   }
-  // LCOV_EXCL_START
-  // Unreachable in testing
+  // LCOV_EXCL_START Unreachable in testing
   // but could be reached in a faulty system
   catch (const fs::filesystem_error&)
   {

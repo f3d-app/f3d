@@ -491,8 +491,7 @@ public:
       }
     }
 
-    vtkRenderWindow* renWin = this->Window.GetRenderWindow();
-    vtkF3DRenderer* ren = vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+    vtkF3DRenderer* ren = this->Window.GetRenderer();
 
     ren->AddNotification(desc, value, bind, duration);
   }
@@ -574,9 +573,6 @@ public:
       }
     }
 
-    // Update the dynamic options of the animation so check if the cheatsheet needs an
-    // update.
-    this->Anim.UpdateDynamicOptions();
     // Always render after interaction
     this->Window.render();
   }
@@ -663,12 +659,10 @@ public:
       this->CommandBuffer.reset();
     }
 
-    this->Anim.UpdateDynamicOptions();
     this->Anim.SetDeltaTime(deltaTime);
     this->Anim.Tick();
 
-    vtkRenderWindow* renWin = this->Window.GetRenderWindow();
-    vtkF3DRenderer* ren = vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+    vtkF3DRenderer* ren = this->Window.GetRenderer();
     ren->SetUIDeltaTime(deltaTime);
     ren->SetTotalTime(ren->GetTotalTime() + deltaTime);
 
@@ -1056,9 +1050,7 @@ interactor& interactor_impl::initCommands()
     {
       check_args(args, 1, "cycle_coloring");
       const std::string_view type = args[0];
-      vtkRenderWindow* renWin = this->Internals->Window.GetRenderWindow();
-      vtkF3DRenderer* ren =
-        vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+      vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
       if (type == "mode")
       {
         ren->CycleModeForColoring();
@@ -1398,10 +1390,7 @@ interactor& interactor_impl::initCommands()
 
       log::setVerboseLevel(newLevel);
 
-      vtkRenderWindow* renWin = this->Internals->Window.GetRenderWindow();
-      vtkF3DRenderer* ren =
-        vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
-      assert(ren);
+      vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
       ren->SetCheatSheetConfigured(false);
 
       log::info("Verbose level changed to: ", this->Internals->VerboseLevelToString(newLevel));
@@ -1462,8 +1451,7 @@ interactor& interactor_impl::initCommands()
         f3d::engine::state::fromString(content).toClipboard();
         log::info("Statefile copied to the clipboard");
       }
-      // Cannot test clipboard failure in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Cannot test clipboard failure in the CI
       catch (const f3d::engine::statefile_exception& ex)
       {
         log::error(ex.what());
@@ -1485,8 +1473,7 @@ interactor& interactor_impl::initCommands()
           this->Internals->Scene, this->Internals->Window, this->Internals->Options, st.toString());
         log::info("Statefile loaded from the clipboard");
       }
-      // Cannot test clipboard failure in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Cannot test clipboard failure in the CI
       catch (const f3d::engine::statefile_exception& ex)
       {
         log::error(ex.what());
@@ -1604,6 +1591,10 @@ bool interactor_impl::triggerCommand(std::string_view command, bool keepComments
     if (callbackIt != this->Internals->Commands.end())
     {
       callbackIt->second.Callback({ tokens.begin() + 1, tokens.end() });
+
+      vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
+      ren->SetCheatSheetConfigured(false);
+
       return true;
     }
     else
@@ -1675,16 +1666,14 @@ interactor& interactor_impl::initBindings()
   // "Cycle array to color with" , "arrayName"
   auto docArray = [&]()
   {
-    vtkRenderWindow* renWin = this->Internals->Window.GetRenderWindow();
-    vtkF3DRenderer* ren = vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+    vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
     return std::pair("Color array", shortName(ren->ArrayToString(), 15));
   };
 
   // "Cycle component to color with" , "component"
   auto docComp = [&]()
   {
-    vtkRenderWindow* renWin = this->Internals->Window.GetRenderWindow();
-    vtkF3DRenderer* ren = vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+    vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
     return std::pair("Color component", ren->ComponentToString());
   };
 
@@ -2200,8 +2189,7 @@ double interactor_impl::getDeltaTime() const
 }
 
 //----------------------------------------------------------------------------
-// OpenXR not tested yet
-// LCOV_EXCL_START
+// LCOV_EXCL_START OpenXR not tested yet
 void interactor_impl::SetXRResourcesDirectory(const std::string& actionsManifestDirectory)
 {
 #if F3D_MODULE_OPENXR

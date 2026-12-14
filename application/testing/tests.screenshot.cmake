@@ -49,3 +49,12 @@ else()
   f3d_ss_test(NAME UserModelN TEMPLATE {model}_{n}.png EXPECTED ${_screenshot_user_dir}/suzanne_1.png)
 endif()
 set_tests_properties(f3d::TestScreenshotUserModelN PROPERTIES ENVIRONMENT "XDG_PICTURES_DIR=${_screenshot_user_dir};HOME=${_screenshot_user_dir};USERPROFILE=${_screenshot_user_dir}")
+
+# Image clipboard SIGBUS in clip on the macOS CI, see #3791
+if(F3D_MODULE_CLIP AND NOT APPLE AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
+  f3d_test(NAME TestScreenshotClipboard DATA cow.vtp ARGS --verbose INTERACTION
+    REGEXP "Screenshot copied to the clipboard" NO_BASELINE) # Shift + F12
+  f3d_test(NAME TestScreenshotMinimalClipboard DATA cow.vtp ARGS --verbose INTERACTION
+    REGEXP "Screenshot copied to the clipboard" NO_BASELINE) # Ctrl + Shift + F12
+  set_tests_properties(f3d::TestScreenshotClipboard f3d::TestScreenshotMinimalClipboard PROPERTIES RESOURCE_LOCK clipboard)
+endif()

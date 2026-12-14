@@ -171,10 +171,9 @@ void vtkF3DUIActor::UpdateFpsValue(const double elapsedFrameTime)
   this->TotalFrameTimes += elapsedFrameTime;
   this->FrameTimes.push_back(elapsedFrameTime);
 
-  while (this->TotalFrameTimes > 1.0)
+  while (this->FrameTimes.size() > 1 && this->TotalFrameTimes > 1.0)
   {
     const double oldestFrameTime = this->FrameTimes.front();
-
     this->FrameTimes.pop_front();
     this->TotalFrameTimes -= oldestFrameTime;
   }

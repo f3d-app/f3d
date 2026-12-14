@@ -57,6 +57,10 @@
 
 #include <vtkOSOpenGLRenderWindow.h>
 
+#ifdef __APPLE__
+#include <vtkCocoaRenderWindow.h>
+#endif
+
 #include <sstream>
 
 namespace fs = std::filesystem;
@@ -178,6 +182,14 @@ window_impl::window_impl(const options& options, const std::optional<Type>& type
     assert(false); // Unreachable
 #endif
   }
+  else if (type == Type::COCOA)
+  {
+#ifdef __APPLE__
+    this->Internals->RenWin = vtkSmartPointer<vtkCocoaRenderWindow>::New();
+#else
+    assert(false); // Unreachable
+#endif
+  }
   else if (type == Type::WASM)
   {
 #ifdef __EMSCRIPTEN__
@@ -188,8 +200,7 @@ window_impl::window_impl(const options& options, const std::optional<Type>& type
   }
   else if (type == Type::XR)
   {
-    // OpenXR not tested yet
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START OpenXR not tested yet
 #ifdef F3D_MODULE_OPENXR
     this->Internals->RenWin = vtkSmartPointer<vtkOpenXRRenderWindow>::New();
 #else
@@ -203,8 +214,8 @@ window_impl::window_impl(const options& options, const std::optional<Type>& type
     this->Internals->RenWin = internals::AutoBackendWindow();
   }
 
-  // COCOA and WASM are not handled explicitly
-  // as there is no helper method to create them in engine
+  // WASM is not handled explicitly
+  // as there is no helper method to create it in engine
   if (this->Internals->RenWin == nullptr)
   {
     throw engine::no_window_exception("Cannot create a window");
@@ -227,8 +238,7 @@ window_impl::window_impl(const options& options, const std::optional<Type>& type
   if (type == Type::XR)
   {
 #ifdef F3D_MODULE_OPENXR
-    // OpenXR not tested yet
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START OpenXR not tested yet
     vtkOpenXRRenderWindow* xrRenWin = vtkOpenXRRenderWindow::SafeDownCast(this->Internals->RenWin);
     xrRenWin->vtkOpenGLRenderWindow::AddRenderer(this->Internals->Renderer);
     vtkNew<vtkOpenXRCamera> xrCamera;
@@ -957,11 +967,8 @@ std::shared_ptr<video_frame> window_impl::getVideoFrame()
   const std::shared_ptr<video_frame_ffmpeg> frame =
     std::make_shared<video_frame_ffmpeg>(this->getWidth(), this->getHeight());
 
-  if (!this->Internals->Renderer->CaptureVideoFrame(
-        frame->GetYPlane(), frame->GetUPlane(), frame->GetVPlane()))
-  {
-    throw video_frame::invalid_frame_exception("Failed to capture video frame");
-  }
+  this->Internals->Renderer->CaptureVideoFrame(
+    frame->GetYPlane(), frame->GetUPlane(), frame->GetVPlane());
 
   return std::static_pointer_cast<video_frame>(frame);
 #else
@@ -974,6 +981,13 @@ std::shared_ptr<video_frame> window_impl::getVideoFrame()
 window& window_impl::setUseHDRICache(bool use)
 {
   this->Internals->Renderer->SetUseCache(use);
+  return *this;
+}
+
+//----------------------------------------------------------------------------
+window& window_impl::setShaderUniforms(const std::map<std::string, std::vector<float>>& uniforms)
+{
+  this->Internals->Renderer->SetFinalShaderUniforms(uniforms);
   return *this;
 }
 
@@ -1039,8 +1053,7 @@ void window_impl::SetResourcesPath(const fs::path& resourcesPath)
 #endif
     }
   }
-  // OpenXR not tested yet
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START OpenXR not tested yet
   catch (const fs::filesystem_error& ex)
   {
     throw engine::resource_exception(std::string("Could not use resources: ") + ex.what());

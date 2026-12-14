@@ -344,7 +344,7 @@
           "longName": "interaction-style",
           "shortName": "k",
           "helpText": "Interaction style",
-          "valueHelper": "default|trackball|2d",
+          "valueHelper": "default|trackball|2d|rotate_only",
           "implicitValue": "2d"
         },
         {
@@ -829,6 +829,11 @@
           "longName": "final-shader",
           "helpText": "Execute the final shader at the end of the rendering pipeline",
           "valueHelper": "<GLSL code>"
+        },
+        {
+          "longName": "final-shader-file",
+          "helpText": "Specify a final shader file, overrides \"final-shader\"",
+          "valueHelper": "<filePath/filename/fileStem>"
         },
         {
           "longName": "display-depth",

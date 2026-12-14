@@ -11,7 +11,7 @@
 #ifndef vtkF3DHexagonalBokehBlurPass_h
 #define vtkF3DHexagonalBokehBlurPass_h
 
-#include "vtkImageProcessingPass.h"
+#include "vtkRenderPass.h"
 
 #include "vtkSmartPointer.h"
 
@@ -20,11 +20,11 @@ class vtkOpenGLQuadHelper;
 class vtkOpenGLRenderWindow;
 class vtkTextureObject;
 
-class vtkF3DHexagonalBokehBlurPass : public vtkImageProcessingPass
+class vtkF3DHexagonalBokehBlurPass : public vtkRenderPass
 {
 public:
   static vtkF3DHexagonalBokehBlurPass* New();
-  vtkTypeMacro(vtkF3DHexagonalBokehBlurPass, vtkImageProcessingPass);
+  vtkTypeMacro(vtkF3DHexagonalBokehBlurPass, vtkRenderPass);
   void PrintSelf(ostream& os, vtkIndent indent) override;
 
   /**
@@ -61,11 +61,6 @@ protected:
    * Initialize graphics resources.
    */
   void InitializeGraphicsResources(vtkOpenGLRenderWindow* renWin, int width, int height);
-
-  /**
-   * Render delegate pass.
-   */
-  void RenderDelegate(const vtkRenderState* s, int width, int height);
 
   /**
    * First pass: blur vertically and diagonally the input to produce two outputs.

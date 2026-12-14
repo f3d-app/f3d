@@ -22,7 +22,8 @@ public:
   {
     DEFAULT = 0,
     TRACKBALL = 1,
-    TWO_D = 2
+    TWO_D = 2,
+    ROTATE_ONLY = 3
   };
 
   /**

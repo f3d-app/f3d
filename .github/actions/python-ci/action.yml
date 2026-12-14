@@ -85,7 +85,6 @@ runs:
       shell: bash
       run: >
         echo "SKBUILD_CMAKE_ARGS=
-        -DCMAKE_MODULE_PATH=${{ env.WORKSPACE }}/dependencies/install/lib/cmake/OpenVDB/;
         -DF3D_DEPENDENCIES_DIR=${{ env.WORKSPACE }}/dependencies/install/bin;
         -DF3D_PLUGIN_BUILD_ALEMBIC=ON;
         -DF3D_PLUGIN_BUILD_ASSIMP=ON;
@@ -137,7 +136,7 @@ runs:
 
     - name: Install Mesa Windows
       if: runner.os == 'Windows'
-      uses: f3d-app/install-mesa-windows-action@v3
+      uses: f3d-app/install-mesa-windows-action@v4
       with:
         path: ${{ env.Python_ROOT_DIR }}
 

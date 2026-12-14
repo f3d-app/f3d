@@ -101,6 +101,31 @@ extern "C"
     return 0;
   }
 
+  JNIEXPORT jlong JAVA_BIND(Engine, nativeCreateCOCOA)(JNIEnv* env, jclass, jboolean offscreen)
+  {
+    try
+    {
+      return reinterpret_cast<jlong>(new f3d::engine(f3d::engine::createCOCOA(offscreen)));
+    }
+    catch (const f3d::context::loading_exception& e)
+    {
+      F3DThrowJavaException(env, "app/f3d/F3D/Context$LoadingException", e.what());
+    }
+    catch (const f3d::context::symbol_exception& e)
+    {
+      F3DThrowJavaException(env, "app/f3d/F3D/Context$SymbolException", e.what());
+    }
+    catch (const f3d::engine::no_window_exception& e)
+    {
+      F3DThrowJavaException(env, "app/f3d/F3D/Engine$NoWindowException", e.what());
+    }
+    catch (const f3d::engine::cache_exception& e)
+    {
+      F3DThrowJavaException(env, "app/f3d/F3D/Engine$CacheException", e.what());
+    }
+    return 0;
+  }
+
   JNIEXPORT jlong JAVA_BIND(Engine, nativeCreateEGL)(JNIEnv* env, jclass)
   {
     try

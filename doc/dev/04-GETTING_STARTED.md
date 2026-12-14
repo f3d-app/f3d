@@ -125,7 +125,7 @@ mkdir dev
 cd dev
 mkdir vtk
 cd vtk
-git clone --depth 1 --branch v9.7.0 https://gitlab.kitware.com/vtk/vtk.git src
+git clone --depth 1 --branch v9.7.2 https://gitlab.kitware.com/vtk/vtk.git src
 mkdir build
 mkdir install
 cd ..
@@ -235,7 +235,7 @@ make
 You can then simply run F3D from the command line:
 
 ```
-./bin/f3d.app/Contents/MacOS/f3d
+./f3d.app/Contents/MacOS/f3d
 ```
 
 ### Running the test suite (optional)

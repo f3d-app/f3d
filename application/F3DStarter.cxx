@@ -1,6 +1,5 @@
 #include "F3DStarter.h"
 
-#include "F3DColorMapTools.h"
 #include "F3DConfig.h"
 #include "F3DConfigFileTools.h"
 #include "F3DException.h"
@@ -8,6 +7,7 @@
 #include "F3DNSDelegate.h"
 #include "F3DOptionsTools.h"
 #include "F3DPluginsTools.h"
+#include "F3DResourcesTools.h"
 #include "F3DSystemTools.h"
 
 #if F3D_MODULE_DMON
@@ -131,6 +131,7 @@ public:
     std::vector<int> Resolution;
     std::vector<int> Position;
     std::string ColorMapFile;
+    std::string FinalShaderFile;
     std::string OpacityMapFile;
     CameraConfiguration CamConf;
     std::string Reference;
@@ -352,8 +353,7 @@ public:
       return F3DInternals::ParseStatefileContent(
         stream, {}, outOptions, outFiles, outFileGroups, outWindowSize, outWindowPosition);
     }
-    // Cannot test clipboard failure in the CI
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Cannot test clipboard failure in the CI
     catch (const f3d::engine::statefile_exception& ex)
     {
       f3d::log::error(ex.what());
@@ -817,6 +817,7 @@ public:
 
     // Initialize libf3dOptions
     f3d::options libOptions;
+    this->ShaderUniforms.clear();
 #if F3D_MODULE_UI
 #if F3D_MODULE_TINYFILEDIALOGS
     libOptions.ui.drop_zone.custom_binds = "None+Drop Ctrl+O None+F1";
@@ -857,6 +858,27 @@ public:
                 if (logOptions)
                 {
                   loggingMap[key] = std::tuple(key, source, matchType, match, value);
+                }
+                continue;
+              }
+
+              // Custom uniforms of the final shader
+              constexpr std::string_view shaderPrefix = "shader.";
+              if (key.starts_with(shaderPrefix))
+              {
+                const std::string uniformName = key.substr(shaderPrefix.size());
+                std::vector<double> components;
+                if (F3DOptionsTools::Parse(value, components) && !components.empty() &&
+                  components.size() <= 4)
+                {
+                  std::vector<float> fComponents(components.size());
+                  std::ranges::transform(components, fComponents.begin(),
+                    [](const double component) { return static_cast<float>(component); });
+                  this->ShaderUniforms[uniformName] = std::move(fComponents);
+                }
+                else if (!quiet)
+                {
+                  f3d::log::warn("Could not parse '", value, "' as 1 to 4 floats for '", key, "'");
                 }
                 continue;
               }
@@ -1041,6 +1063,7 @@ public:
     this->ParseOption(appOptions, "resolution", this->AppOptions.Resolution);
     this->ParseOption(appOptions, "position", this->AppOptions.Position);
     this->ParseOption(appOptions, "colormap-file", this->AppOptions.ColorMapFile);
+    this->ParseOption(appOptions, "final-shader-file", this->AppOptions.FinalShaderFile);
     this->ParseOption(appOptions, "volume-opacity-file", this->AppOptions.OpacityMapFile);
 
     this->ParseOption(appOptions, "camera-position", this->AppOptions.CamConf.CameraPosition);
@@ -1069,16 +1092,33 @@ public:
     const std::string& colorMapFile = this->AppOptions.ColorMapFile;
     if (!colorMapFile.empty())
     {
-      const fs::path fullPath = F3DColorMapTools::Find(colorMapFile);
+      const fs::path fullPath = F3DResourcesTools::FindImage(colorMapFile);
 
       if (!fullPath.empty())
       {
-        this->LibOptions.model.scivis.colormap = F3DColorMapTools::Read(fullPath);
+        this->LibOptions.model.scivis.colormap = F3DResourcesTools::ReadColorMap(fullPath);
       }
       else
       {
         f3d::log::error("Cannot find the colormap ", colorMapFile);
         this->LibOptions.model.scivis.colormap = f3d::colormap_t();
+      }
+    }
+
+    // final-shader-file and final-shader are interdependent
+    const std::string& finalShaderFile = this->AppOptions.FinalShaderFile;
+    if (!finalShaderFile.empty())
+    {
+      const fs::path fullPath = F3DResourcesTools::FindShader(finalShaderFile);
+
+      if (!fullPath.empty())
+      {
+        this->LibOptions.render.effect.final_shader = F3DResourcesTools::ReadShader(fullPath);
+      }
+      else
+      {
+        f3d::log::error("Cannot find the final shader ", finalShaderFile);
+        this->LibOptions.render.effect.final_shader = "";
       }
     }
 
@@ -1088,7 +1128,7 @@ public:
       std::filesystem::is_regular_file(opacityMapFile))
     {
       const fs::path fullPath(f3d::utils::collapsePath(opacityMapFile));
-      this->LibOptions.model.scivis.opacity_map = F3DColorMapTools::ReadOpacity(fullPath);
+      this->LibOptions.model.scivis.opacity_map = F3DResourcesTools::ReadOpacity(fullPath);
 
       const std::vector<double>& opacityMap = this->LibOptions.model.scivis.opacity_map;
       if (opacityMap.empty())
@@ -1178,6 +1218,9 @@ public:
       interactor.addBinding({.Bind = { mod_t::NONE, "F5" }, .Commands = {"reload_current_file_group"}, .Group = "Others", .DocCallback = std::bind(docString, "Reload current file group")});
       interactor.addBinding({.Bind = { mod_t::CTRL_SHIFT, "R" }, .Commands = {"add_current_directories"}, .Group = "Others", .DocCallback = std::bind(docString, "Add files from dir of current file")});
       interactor.addBinding({.Bind = { mod_t::NONE, "F12" }, .Commands = {"take_screenshot"}, .Group = "Others", .DocCallback = std::bind(docString, "Take a screenshot")});
+#if F3D_MODULE_CLIP
+      interactor.addBinding({.Bind = { mod_t::SHIFT, "F12" }, .Commands = {"take_screenshot_to_clipboard"}, .Group = "Others", .DocCallback = std::bind(docString, "Copy a screenshot to the clipboard")});
+#endif
 #if F3D_MODULE_TINYFILEDIALOGS
       interactor.addBinding({.Bind = { mod_t::CTRL, "S" }, .Commands = {"save_statefile_dialog"}, .Group = "Others", .DocCallback = std::bind(docString, "Save a statefile (file dialog)")});
       interactor.addBinding({.Bind = { mod_t::CTRL, "L" }, .Commands = {"load_statefile_dialog"}, .Group = "Others", .DocCallback = std::bind(docString, "Load a statefile (file dialog)")});
@@ -1192,6 +1235,9 @@ public:
       interactor.addBinding({.Bind = { mod_t::CTRL, "O" }, .Commands = {"open_file_dialog"}, .Group = "Others", .DocCallback = std::bind(docString, "Open File Dialog"), .Type = f3d::interactor::BindingType::OTHER, .Notify = true});
 #endif
       interactor.addBinding({.Bind = { mod_t::CTRL, "F12" }, .Commands = {"take_minimal_screenshot"}, .Group = "Others", .DocCallback = std::bind(docString, "Take a minimal screenshot")});
+#if F3D_MODULE_CLIP
+      interactor.addBinding({.Bind = { mod_t::CTRL_SHIFT, "F12" }, .Commands = {"take_minimal_screenshot_to_clipboard"}, .Group = "Others", .DocCallback = std::bind(docString, "Copy a minimal screenshot to the clipboard")});
+#endif
 
       // This replace an existing default binding command in the libf3d
       interactor.removeBinding({ mod_t::NONE, "Drop" });
@@ -1264,7 +1310,24 @@ public:
 
   F3DAppOptions AppOptions;
   f3d::options LibOptions;
+  std::map<std::string, std::vector<float>> ShaderUniforms;
 
+  void ApplyOptionsToEngine()
+  {
+    this->Engine->setOptions(this->LibOptions);
+
+    try
+    {
+      if (!this->ShaderUniforms.empty())
+      {
+        this->Engine->getWindow().setShaderUniforms(this->ShaderUniforms);
+      }
+    }
+    catch (const f3d::engine::no_window_exception& ex)
+    {
+      f3d::log::warn("Failed to apply shader uniforms: ", ex.what());
+    }
+  }
   fs::path CacheFilePath() const
   {
     const fs::path cacheDir = this->Engine->getCachePath();
@@ -1345,9 +1408,9 @@ public:
       std::ofstream stream(cachePath);
       if (!stream.is_open())
       {
-        // Only reached when there is no cache path or when it is not writable, and only once an
-        // interactive window has been closed, which the coverage CI never does with such a path
-        // LCOV_EXCL_START
+        // LCOV_EXCL_START Only reached when there is no cache path or when it is not writable and
+        // only once an interactive window has been closed, which the coverage CI never does
+        // with such a path
         f3d::log::debug("Could not open ", cachePath.string(), " to cache the window geometry");
         return;
         // LCOV_EXCL_STOP
@@ -1617,10 +1680,14 @@ int F3DStarter::Start(int argc, char** argv)
       }
       else if (this->Internals->AppOptions.RenderingBackend == "xr")
       {
-        // OpenXR not tested yet
-        // LCOV_EXCL_START
+        // LCOV_EXCL_START OpenXR not tested yet
         this->Internals->Engine = std::make_unique<f3d::engine>(f3d::engine::createXR());
         // LCOV_EXCL_STOP
+      }
+      else if (this->Internals->AppOptions.RenderingBackend == "cocoa")
+      {
+        this->Internals->Engine =
+          std::make_unique<f3d::engine>(f3d::engine::createCOCOA(offscreen));
       }
       else
       {
@@ -1681,7 +1748,7 @@ int F3DStarter::Start(int argc, char** argv)
     this->Internals->UpdateBindings({ "" });
   }
 
-  this->Internals->Engine->setOptions(this->Internals->LibOptions);
+  this->Internals->ApplyOptionsToEngine();
   f3d::log::debug("Engine configured");
 
   // Restore explicit statefile file groups first, so command-line input files append after them
@@ -2070,10 +2137,9 @@ int F3DStarter::Start(int argc, char** argv)
 
         while (!encoder->submit(videoFrame))
         {
-          // If submit returns false, it's not an error, it means the encoder is not ready
-          // to accept a new frame yet, so we wait a bit
-          // It's not deterministic so we cannot cover it in the CI
-          // LCOV_EXCL_START
+          // If submit returns false, it's not an error, it means the encoder is not
+          // ready to accept a new frame yet, so we wait a bit.
+          // LCOV_EXCL_START Not deterministic so we cannot cover it in the CI
           std::this_thread::sleep_for(std::chrono::milliseconds(10));
           // LCOV_EXCL_STOP
         }
@@ -2258,7 +2324,7 @@ void F3DStarter::LoadFileGroupInternal(
         this->Internals->RuntimeStatefileOptionsEntries, this->Internals->DynamicOptionsEntries,
         this->Internals->ImperativeConfigOptionsEntries },
       { "" }, false);
-    this->Internals->Engine->setOptions(this->Internals->LibOptions);
+    this->Internals->ApplyOptionsToEngine();
     f3d::log::debug("No files to load provided");
   }
   else
@@ -2279,7 +2345,7 @@ void F3DStarter::LoadFileGroupInternal(
       configPaths, false);
     this->Internals->UpdateBindings(configPaths);
 
-    this->Internals->Engine->setOptions(this->Internals->LibOptions);
+    this->Internals->ApplyOptionsToEngine();
 
     f3d::log::debug("Checking files:");
     for (const fs::path& tmpPath : paths)
@@ -2542,25 +2608,10 @@ void F3DStarter::Render()
 }
 
 //----------------------------------------------------------------------------
-void F3DStarter::SaveScreenshot(const std::string& filenameTemplate, bool minimal)
+f3d::image F3DStarter::TakeScreenshot(bool minimal)
 {
-  fs::path path;
-  try
-  {
-    const fs::path dir = F3DSystemTools::GetUserScreenshotDirectory();
-    path = this->Internals->finalizeFilenameTemplate(
-      this->Internals->prepareFilenameTemplate(f3d::utils::collapsePath(filenameTemplate, dir)));
-    fs::create_directories(path.parent_path());
-    f3d::log::info("saving screenshot to " + path.string());
-  }
-  catch (const fs::filesystem_error& ex)
-  {
-    f3d::log::error("Error recovering screenshot path: ", ex.what());
-    return;
-  }
-
   f3d::options& options = this->Internals->Engine->getOptions();
-  const f3d::options optionsCopy = this->Internals->Engine->getOptions();
+  const f3d::options optionsCopy = options;
 
   bool noBackground = this->Internals->AppOptions.NoBackground;
   if (minimal)
@@ -2578,14 +2629,35 @@ void F3DStarter::SaveScreenshot(const std::string& filenameTemplate, bool minima
   }
 
   f3d::image img = this->Internals->Engine->getWindow().renderToImage(noBackground);
-  this->Internals->addOutputImageMetadata(img);
-  img.save(path, f3d::image::SaveFormat::PNG);
-
+  this->Internals->Engine->setOptions(optionsCopy);
   options.render.light.intensity *= 5;
   this->Render();
-
   this->Internals->Engine->setOptions(optionsCopy);
   this->Render();
+  return img;
+}
+
+//----------------------------------------------------------------------------
+void F3DStarter::SaveScreenshot(const std::string& filenameTemplate, bool minimal)
+{
+  fs::path path;
+  try
+  {
+    const fs::path dir = F3DSystemTools::GetUserScreenshotDirectory();
+    path = this->Internals->finalizeFilenameTemplate(
+      this->Internals->prepareFilenameTemplate(f3d::utils::collapsePath(filenameTemplate, dir)));
+    fs::create_directories(path.parent_path());
+    f3d::log::info("saving screenshot to " + path.string());
+  }
+  catch (const fs::filesystem_error& ex)
+  {
+    f3d::log::error("Error recovering screenshot path: ", ex.what());
+    return;
+  }
+
+  f3d::image img = this->TakeScreenshot(minimal);
+  this->Internals->addOutputImageMetadata(img);
+  img.save(path, f3d::image::SaveFormat::PNG);
 }
 
 //----------------------------------------------------------------------------
@@ -2598,8 +2670,7 @@ void F3DStarter::SaveStatefile(const std::string& filenameTemplate)
     std::optional<std::string> file = f3d::utils::getEnv("CTEST_SAVE_STATEFILE_DIALOG_FILE");
     if (!file.has_value())
     {
-      // We cannot test dialogs in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START We cannot test dialogs in the CI
       const char* pattern = "*.json";
       const char* ptr =
         tinyfd_saveFileDialog("Save Statefile", "f3d_state.json", 1, &pattern, "Statefiles");
@@ -2680,8 +2751,7 @@ void F3DStarter::SaveStatefileToClipboard()
     state.toClipboard();
     f3d::log::info("Statefile copied to the clipboard");
   }
-  // Cannot test clipboard failure in the CI
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START Cannot test clipboard failure in the CI
   catch (const f3d::engine::statefile_exception& ex)
   {
     f3d::log::error(ex.what());
@@ -2699,8 +2769,7 @@ void F3DStarter::LoadStatefile(const std::string& source)
     std::optional<std::string> file = f3d::utils::getEnv("CTEST_LOAD_STATEFILE_DIALOG_FILE");
     if (!file.has_value())
     {
-      // We cannot test dialogs in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START We cannot test dialogs in the CI
 #ifdef __APPLE__
       // For some reason, tinyfiledialog requires public.json type identifier
       // The prepended `*.` is stripped by tinyfiledialog on macOS
@@ -2784,7 +2853,7 @@ void F3DStarter::ApplyStatefile(const std::map<std::string, std::string>& statef
   const std::optional<std::pair<int, int>>& statefileWindowSize,
   const std::optional<std::pair<int, int>>& statefileWindowPosition)
 {
-  this->Internals->Engine->setOptions(this->Internals->LibOptions);
+  this->Internals->ApplyOptionsToEngine();
   this->Internals->DynamicOptionsEntries.clear();
 
   if (statefileWindowSize.has_value() && !this->Internals->AppOptions.NoRender)
@@ -3262,6 +3331,18 @@ void F3DStarter::AddCommands()
       "take a screenshot into provided file or --screenshot-filename" },
     complFilesystem);
 
+#if F3D_MODULE_CLIP
+  interactor.addCommand(
+    "take_screenshot_to_clipboard",
+    [this](const std::vector<std::string>&)
+    {
+      this->TakeScreenshot(false).toClipboard();
+      f3d::log::info("Screenshot copied to the clipboard");
+    },
+    f3d::interactor::command_documentation_t{
+      "take_screenshot_to_clipboard", "copy a screenshot to the clipboard" });
+#endif
+
   interactor.addCommand(
     "take_minimal_screenshot",
     [this](const std::vector<std::string>& args)
@@ -3274,6 +3355,18 @@ void F3DStarter::AddCommands()
     f3d::interactor::command_documentation_t{ "take_minimal_screenshot [filename]",
       "take a minimal screenshot into provided file or --screenshot-filename" },
     complFilesystem);
+
+#if F3D_MODULE_CLIP
+  interactor.addCommand(
+    "take_minimal_screenshot_to_clipboard",
+    [this](const std::vector<std::string>&)
+    {
+      this->TakeScreenshot(true).toClipboard();
+      f3d::log::info("Screenshot copied to the clipboard");
+    },
+    f3d::interactor::command_documentation_t{
+      "take_minimal_screenshot_to_clipboard", "copy a minimal screenshot to the clipboard" });
+#endif
 
   const auto statefileFilenameOrDefault = [this]()
   {

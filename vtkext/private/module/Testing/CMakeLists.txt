@@ -32,6 +32,10 @@ if(TARGET VTK::IOHDF)
   list(APPEND test_sources TestF3DGenericImporterTimeSteps.cxx)
 endif()
 
+if(F3D_MODULE_UI)
+  list(APPEND test_sources TestF3DImguiCursor.cxx)
+endif()
+
 vtk_add_test_cxx(vtkextPrivateTests tests
   NO_DATA NO_VALID NO_OUTPUT
   ${test_sources}
@@ -69,4 +73,9 @@ endif()
 
 if (F3D_MODULE_UI)
   target_compile_definitions(vtkextPrivateTests PRIVATE F3D_MODULE_UI)
+  if(F3D_USE_EXTERNAL_IMGUI)
+    target_link_libraries(vtkextPrivateTests PRIVATE imgui::imgui)
+  else()
+    target_include_directories(vtkextPrivateTests PRIVATE "${F3D_SOURCE_DIR}/external/imgui")
+  endif()
 endif ()

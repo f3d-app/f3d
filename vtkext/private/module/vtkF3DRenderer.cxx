@@ -10,13 +10,11 @@
 #include "vtkF3DDisplayDepthRenderPass.h"
 #include "vtkF3DInteractorStyle.h"
 #include "vtkF3DOpenGLGridMapper.h"
-#include "vtkF3DOverlayRenderPass.h"
 #include "vtkF3DPointSplatMapper.h"
 #include "vtkF3DPointSplatUtilsSDF.h"
 #include "vtkF3DPolyDataMapper.h"
 #include "vtkF3DRenderPass.h"
-#include "vtkF3DSolidBackgroundPass.h"
-#include "vtkF3DUserRenderPass.h"
+#include "vtkF3DUserEvents.h"
 
 #include <vtkActor.h>
 #include <vtkActorCollection.h>
@@ -51,7 +49,6 @@
 #include <vtkMultiBlockDataSet.h>
 #include <vtkObjectFactory.h>
 #include <vtkOpaquePass.h>
-#include <vtkOpenGLFXAAPass.h>
 #include <vtkOpenGLFramebufferObject.h>
 #include <vtkOpenGLRenderWindow.h>
 #include <vtkOpenGLRenderer.h>
@@ -59,6 +56,7 @@
 #include <vtkOpenGLTexture.h>
 #include <vtkOrientationMarkerWidget.h>
 #include <vtkOutlineSource.h>
+#include <vtkOverlayPass.h>
 #include <vtkPBRLUTTexture.h>
 #include <vtkPNGReader.h>
 #include <vtkPiecewiseFunction.h>
@@ -67,10 +65,11 @@
 #include <vtkPolyData.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
+#include <vtkRenderPassCollection.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
-#include <vtkSSAAPass.h>
 #include <vtkScalarBarActor.h>
+#include <vtkSequencePass.h>
 #include <vtkShaderProperty.h>
 #include <vtkShadowMapBakerPass.h>
 #include <vtkShadowMapPass.h>
@@ -80,7 +79,6 @@
 #include <vtkTextActor.h>
 #include <vtkTextProperty.h>
 #include <vtkTextureObject.h>
-#include <vtkToneMappingPass.h>
 #include <vtkTransform.h>
 #include <vtkTransformFilter.h>
 #include <vtkUniforms.h>
@@ -242,7 +240,6 @@ vtkF3DRenderer::vtkF3DRenderer()
   this->EnvMapPrefiltered->HalfPrecisionOff();
 
   this->SkyboxActor->SetProjection(vtkSkybox::Sphere);
-  this->SkyboxActor->GammaCorrectOn();
   this->SkyboxActor->VisibilityOff();
 
 #if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 7, 20261016)
@@ -350,8 +347,7 @@ void vtkF3DRenderer::Initialize()
   dpiChangedCallback->SetCallback(
     [](vtkObject* const, unsigned long, void* clientData, void* callData)
     {
-      // Unreachable in CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Unreachable in CI
       vtkF3DRenderer* self = static_cast<vtkF3DRenderer*>(clientData);
       self->TextActorsConfigured = false;
       self->ConfigureTextActors();
@@ -364,8 +360,7 @@ void vtkF3DRenderer::Initialize()
 
   // camera only gets updated by openxr on the first render, so we have to create the bounding box
   // and align the scene on the first render as well.
-  // OpenXR not tested yet
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START OpenXR not tested yet
   vtkNew<vtkCallbackCommand> startEventCallback;
   startEventCallback->SetClientData(this);
   startEventCallback->SetCallback(
@@ -536,8 +531,28 @@ void vtkF3DRenderer::ConfigureRenderPasses()
   newPass->SetUseAnari(this->CurrentRenderingMode == RenderingMode::ANARI);
   newPass->SetAnariLibrary(this->AnariLibrary);
 #endif
-  newPass->SetUseSSAOPass(this->UseSSAOPass);
+  newPass->SetUseAOPass(this->UseSSAOPass);
   newPass->SetUseBlurBackground(this->UseBlurBackground);
+  newPass->SetUseToneMappingPass(this->UseToneMappingPass);
+
+  vtkSmartPointer<vtkRenderPass> renderingPass = newPass;
+
+  if (this->FinalShader.has_value())
+  {
+    // basic validation
+    if (this->FinalShader.value().find("pixel") != std::string::npos)
+    {
+      newPass->SetUserShader(this->FinalShader.value());
+      newPass->SetUserUniforms(this->FinalShaderUniforms);
+    }
+    else
+    {
+      F3DLog::Print(
+        F3DLog::Severity::Warning, "Final shader must define a function named \"pixel\"");
+    }
+  }
+
+  newPass->SetColorMap(this->ColorTransferFunction);
   newPass->SetCircleOfConfusionRadius(this->CircleOfConfusionRadius);
   newPass->SetForceOpaqueBackground(this->HDRISkyboxVisible);
   newPass->SetArmatureVisible(this->ArmatureVisible);
@@ -550,9 +565,6 @@ void vtkF3DRenderer::ConfigureRenderPasses()
   double bounds[6];
   this->ComputeVisiblePropBounds(bounds);
   newPass->SetBounds(bounds);
-
-  // Image post processing passes
-  vtkSmartPointer<vtkRenderPass> renderingPass = newPass;
 
   if (this->DisplayDepth)
   {
@@ -567,63 +579,15 @@ void vtkF3DRenderer::ConfigureRenderPasses()
       this->ConfigureColoringAndVisibilities();
       depthP->SetColorMap(this->ColorTransferFunction);
     }
-    renderingPass = depthP;
-  }
 
-  if (this->AntiAliasingModeEnabled == vtkF3DRenderer::AntiAliasingMode::SSAA)
-  {
-    vtkNew<vtkSSAAPass> ssaaP;
-    ssaaP->SetColorFormat(vtkTextureObject::Float16);
-    ssaaP->SetDelegatePass(renderingPass);
-    renderingPass = ssaaP;
-  }
+    vtkNew<vtkRenderPassCollection> passes;
+    passes->AddItem(depthP);
+    passes->AddItem(vtkSmartPointer<vtkOverlayPass>::New()); // for the color bar
 
-  if (this->UseToneMappingPass)
-  {
-    vtkNew<vtkToneMappingPass> toneP;
-    toneP->SetToneMappingType(vtkToneMappingPass::NeutralPBR);
-    toneP->SetDelegatePass(renderingPass);
-    renderingPass = toneP;
-  }
+    vtkNew<vtkSequencePass> seqP;
+    seqP->SetPasses(passes);
 
-  if (!this->HDRISkyboxVisible)
-  {
-    // if the background is transparent, we need to blend the result to the RGB background
-    // before it goes through the next passes
-    vtkNew<vtkF3DSolidBackgroundPass> bgPass;
-    bgPass->SetDelegatePass(renderingPass);
-    renderingPass = bgPass;
-  }
-
-  if (this->AntiAliasingModeEnabled == vtkF3DRenderer::AntiAliasingMode::FXAA)
-  {
-    vtkNew<vtkOpenGLFXAAPass> fxaaP;
-    fxaaP->SetDelegatePass(renderingPass);
-    renderingPass = fxaaP;
-  }
-
-  if (this->FinalShader.has_value())
-  {
-    // basic validation
-    if (this->FinalShader.value().find("pixel") != std::string::npos)
-    {
-      vtkNew<vtkF3DUserRenderPass> userP;
-      userP->SetUserShader(this->FinalShader.value().c_str());
-      userP->SetDelegatePass(renderingPass);
-      renderingPass = userP;
-    }
-    else
-    {
-      F3DLog::Print(
-        F3DLog::Severity::Warning, "Final shader must define a function named \"pixel\"");
-    }
-  }
-
-  if (!this->UseXR)
-  {
-    vtkNew<vtkF3DOverlayRenderPass> overlayP;
-    overlayP->SetDelegatePass(renderingPass);
-    renderingPass = overlayP;
+    renderingPass = seqP;
   }
 
   this->SetPass(renderingPass);
@@ -1280,8 +1244,7 @@ void vtkF3DRenderer::SetUseCache(bool useCache)
 }
 
 //----------------------------------------------------------------------------
-// OpenXR not tested yet
-// LCOV_EXCL_START
+// LCOV_EXCL_START OpenXR not tested yet
 vtkBoundingBox vtkF3DRenderer::CreateCameraFacingBoundingBox(
   vtkCamera* camera, double scale, double distance)
 {
@@ -1335,8 +1298,7 @@ vtkBoundingBox vtkF3DRenderer::CreateCameraFacingBoundingBox(
 // LCOV_EXCL_STOP
 
 //----------------------------------------------------------------------------
-// OpenXR not tested yet
-// LCOV_EXCL_START
+// LCOV_EXCL_START OpenXR not tested yet
 void vtkF3DRenderer::AlignSceneToBounds(const vtkBoundingBox& bounds)
 {
   if (!bounds.IsValid() || !this->Importer)
@@ -1905,6 +1867,7 @@ void vtkF3DRenderer::ConfigureHDRISkybox()
 {
   this->SkyboxActor->SetTexture(this->HDRITexture);
   this->SkyboxActor->SetVisibility(this->HDRISkyboxVisible);
+  this->SkyboxActor->SetGammaCorrect(!this->UseBlurBackground);
   this->HDRISkyboxConfigured = true;
 }
 
@@ -1932,9 +1895,10 @@ double vtkF3DRenderer::GetDPIScale()
 
   if (this->DPIAware && this->GetRenderWindow()->DetectDPI())
   {
-    // In the CI, DetectDPI() returns 0, even if .Xresources contains Xft.dpi
+    // LCOV_EXCL_START In the CI, DetectDPI() returns 0, even if .Xresources contains Xft.dpi
     // xvfb seems to ignore it, so we cannot cover this line
-    return static_cast<double>(this->GetRenderWindow()->GetDPI()) / baseDPI; // LCOV_EXCL_LINE
+    return static_cast<double>(this->GetRenderWindow()->GetDPI()) / baseDPI;
+    // LCOV_EXCL_STOP
   }
   return 1.0;
 }
@@ -2057,6 +2021,7 @@ void vtkF3DRenderer::SetLightIntensity(const double intensityFactor)
     this->LightIntensity = intensityFactor;
     this->LightIntensitiesConfigured = false;
     this->CheatSheetConfigured = false;
+    this->InvokeEvent(vtkF3DUserEvents::InvalidateHistoryEvent);
   }
 }
 
@@ -2102,6 +2067,7 @@ void vtkF3DRenderer::SetUseBlurBackground(bool use)
   if (this->UseBlurBackground != use)
   {
     this->UseBlurBackground = use;
+    this->HDRISkyboxConfigured = false;
     this->RenderPassesConfigured = false;
     this->CheatSheetConfigured = false;
   }
@@ -2169,6 +2135,17 @@ void vtkF3DRenderer::SetFinalShader(const std::optional<std::string>& finalShade
   if (this->FinalShader != finalShader)
   {
     this->FinalShader = finalShader;
+    this->RenderPassesConfigured = false;
+  }
+}
+
+//----------------------------------------------------------------------------
+void vtkF3DRenderer::SetFinalShaderUniforms(
+  const std::map<std::string, std::vector<float>>& uniforms)
+{
+  if (this->FinalShaderUniforms != uniforms)
+  {
+    this->FinalShaderUniforms = uniforms;
     this->RenderPassesConfigured = false;
   }
 }
@@ -2438,6 +2415,7 @@ void vtkF3DRenderer::ShowEdge(const std::optional<bool>& show)
     this->EdgeVisible = show;
     this->ActorsPropertiesConfigured = false;
     this->CheatSheetConfigured = false;
+    this->InvokeEvent(vtkF3DUserEvents::InvalidateHistoryEvent);
   }
 }
 
@@ -2505,6 +2483,10 @@ void vtkF3DRenderer::SetInteractionStyle(const std::string& style)
   else if (style == "default")
   {
     interactorStyle->SetInteractionMode(vtkF3DInteractorStyle::DEFAULT);
+  }
+  else if (style == "rotate_only")
+  {
+    interactorStyle->SetInteractionMode(vtkF3DInteractorStyle::ROTATE_ONLY);
   }
   else
   {
@@ -2638,21 +2620,12 @@ void vtkF3DRenderer::UpdateActors()
 }
 
 //----------------------------------------------------------------------------
-bool vtkF3DRenderer::CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane)
+void vtkF3DRenderer::CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane)
 {
-  // Use the final rendered texture as input for the frame capture
-  vtkF3DOverlayRenderPass* overlayPass = vtkF3DOverlayRenderPass::SafeDownCast(this->GetPass());
-
-  if (overlayPass == nullptr)
-  {
-    F3DLog::Print(
-      F3DLog::Severity::Error, "Cannot capture video frame: renderer is not initialized");
-    return false;
-  }
-
-  this->FrameCapture->SetInputTexture(overlayPass->GetColorTexture());
+  vtkOpenGLRenderWindow* renWin = vtkOpenGLRenderWindow::SafeDownCast(this->RenderWindow);
+  this->FrameCapture->SetInputTexture(
+    renWin->GetDisplayFramebuffer()->GetColorAttachmentAsTextureObject(0));
   this->FrameCapture->Capture(this, yPlane, uPlane, vPlane);
-  return true;
 }
 
 //----------------------------------------------------------------------------
@@ -2700,8 +2673,8 @@ void vtkF3DRenderer::Render()
     GLint elapsed;
     glGetQueryObjectiv(this->Timer, GL_QUERY_RESULT, &elapsed);
 
-    // Get min between CPU frame time and GPU frame time
-    elapsedTime = std::min(elapsedTime, elapsed * 1e-9);
+    // Frame time is the slower of the CPU and GPU times
+    elapsedTime = std::max(elapsedTime, elapsed * 1e-9);
 #endif
 
     this->UIActor->UpdateFpsValue(elapsedTime);
@@ -3058,6 +3031,7 @@ void vtkF3DRenderer::SetPointSpritesType(vtkF3DRenderer::SplatType type)
     this->PointSpritesType = type;
     this->PointSpritesConfigured = false;
     this->CheatSheetConfigured = false;
+    this->InvokeEvent(vtkF3DUserEvents::InvalidateHistoryEvent);
   }
 }
 
@@ -3909,8 +3883,7 @@ void vtkF3DRenderer::SetComponentForColoring(const std::optional<int>& component
 //----------------------------------------------------------------------------
 void vtkF3DRenderer::SetXRMode(bool enable, bool showBbox)
 {
-  // OpenXR not tested yet
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START OpenXR not tested yet
   if (enable != this->UseXR)
   {
     this->UseXR = enable;
@@ -4611,8 +4584,7 @@ vtkMatrix4x4* vtkF3DRenderer::GetGridMatrix() const
 //----------------------------------------------------------------------------
 double vtkF3DRenderer::GetScreenSpaceScaling() const
 {
-  return this->AntiAliasingModeEnabled == vtkF3DRenderer::AntiAliasingMode::SSAA ? std::sqrt(5.0)
-                                                                                 : 1.0;
+  return this->AntiAliasingModeEnabled == vtkF3DRenderer::AntiAliasingMode::SSAA ? 2.0 : 1.0;
 }
 
 //----------------------------------------------------------------------------

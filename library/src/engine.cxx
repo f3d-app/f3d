@@ -208,6 +208,12 @@ engine engine::createWGL(bool offscreen)
 }
 
 //----------------------------------------------------------------------------
+engine engine::createCOCOA(bool offscreen)
+{
+  return { window::Type::COCOA, offscreen, context::cocoa() };
+}
+
+//----------------------------------------------------------------------------
 engine engine::createEGL()
 {
   return { window::Type::EGL, true, context::egl() };
@@ -407,8 +413,7 @@ engine::state engine::state::fromClipboard()
   std::string content;
   if (!F3DUtils::GetFromClipboard(content))
   {
-    // Cannot test clipboard failure in the CI
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Cannot test clipboard failure in the CI
     throw engine::statefile_exception("Could not read a state from the clipboard");
     // LCOV_EXCL_STOP
   }
@@ -453,8 +458,7 @@ void engine::state::toClipboard() const
 #if F3D_MODULE_CLIP
   if (!F3DUtils::CopyToClipboard(this->Content))
   {
-    // Cannot test clipboard failure in the CI
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Cannot test clipboard failure in the CI
     throw engine::statefile_exception("Could not copy the state to the clipboard");
     // LCOV_EXCL_STOP
   }
@@ -718,6 +722,12 @@ engine::libInformation engine::getLibInfo()
   libInfo.Modules["MeshOptimizer"] = true;
 #else
   libInfo.Modules["MeshOptimizer"] = false;
+#endif
+
+#if F3D_MODULE_CLIP
+  libInfo.Modules["Clip"] = true;
+#else
+  libInfo.Modules["Clip"] = false;
 #endif
 
   const std::string vtkVersion = std::string(vtkVersion::GetVTKVersionFull());

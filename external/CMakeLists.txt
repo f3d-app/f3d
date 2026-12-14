@@ -10,5 +10,6 @@ if (F3D_MODULE_CLIP AND NOT F3D_USE_EXTERNAL_CLIP)
   set(CLIP_SUPPORT_WINXP OFF)
   add_subdirectory(clip)
   set_target_properties(clip PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  add_library(clip::clip ALIAS clip)
 
 endif()  

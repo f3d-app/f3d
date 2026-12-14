@@ -220,6 +220,21 @@ extern "C"
    */
   F3D_EXPORT void f3d_window_set_use_hdri_cache(f3d_window_t* window, int use_hdri_cache);
 
+  /**
+   * @brief Set the values of the custom uniforms declared by the final shader.
+   *
+   * Each value is an array of 1 to 4 floats, setting a float, vec2, vec3 or vec4 uniform
+   * respectively. Replaces any previously set uniforms.
+   *
+   * @param window Window handle.
+   * @param names Array of uniform names.
+   * @param values Array of uniform values, each being an array of floats.
+   * @param sizes Array of the number of floats of each value.
+   * @param count Number of uniforms.
+   */
+  F3D_EXPORT void f3d_window_set_shader_uniforms(f3d_window_t* window, const char** names,
+    const float** values, const size_t* sizes, size_t count);
+
 #ifdef __cplusplus
 }
 #endif

@@ -8,6 +8,7 @@ f3d_test(NAME TestSTEPDefines DATA cheese.stp PLUGIN occt ARGS -DSTEP.linear_def
 f3d_test(NAME TestIGESDefines DATA cheese.igs PLUGIN occt ARGS -DIGES.read_wire=0 --line-width=5 --up=+Z)
 f3d_test(NAME TestBREPDefines DATA cheese.brep PLUGIN occt ARGS -DBREP.linear_deflection=100 --up=+Z)
 f3d_test(NAME TestSTEPAssembly DATA two-parts-transform.stp PLUGIN occt ARGS --up=+Z)
+f3d_test(NAME TestIGESSubfigure DATA subfigure-instances.igs PLUGIN occt ARGS --up=+Z --camera-direction=-1,1,-1)
 f3d_test(NAME TestInvalidSTEP DATA invalid_truncated.stp PLUGIN occt ARGS --verbose REGEXP "failed to load scene" NO_BASELINE)
 f3d_test(NAME TestInvalidBREP DATA invalid_truncated.brep PLUGIN occt ARGS --verbose REGEXP "failed to load scene" NO_BASELINE)
 f3d_test(NAME TestFCStd DATA colored_visibility.FCStd PLUGIN occt ARGS --coloring-mode=direct --coloring-field=cells --up=+Z)
@@ -48,13 +49,13 @@ if(F3D_PLUGIN_OCCT_COLORING_SUPPORT)
 
   # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13818
   if(VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261016 AND NOT F3D_MACOS_BUNDLE)
-    file(COPY "${F3D_SOURCE_DIR}/plugins/occt/configs/config.d/" DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/configs/config_build.d")
+    file(COPY "${F3D_SOURCE_DIR}/plugins/occt/configs/config.d/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/config_build.d")
     # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/12489
     if(VTK_VERSION VERSION_GREATER_EQUAL 9.5.20251001)
       f3d_test(NAME TestDefaultConfigFileOCCT DATA f3d.stp CONFIG config_build LONG_TIMEOUT UI SKIP_GLES LABELS "plugin;occt")
     endif()
 
-    file(COPY "${F3D_SOURCE_DIR}/plugins/occt/configs/thumbnail.d/" DESTINATION "${CMAKE_BINARY_DIR}/share/f3d/configs/thumbnail_build.d")
+    file(COPY "${F3D_SOURCE_DIR}/plugins/occt/configs/thumbnail.d/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/thumbnail_build.d")
     f3d_test(NAME TestThumbnailConfigFileOCCT DATA f3d.stp CONFIG thumbnail_build LONG_TIMEOUT SKIP_GLES LABELS "plugin;occt")
   endif()
 endif()

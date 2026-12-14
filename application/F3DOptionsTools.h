@@ -58,6 +58,7 @@ static inline const OptionsDict DefaultAppOptions = {
   { "resolution", "1000, 600" },
   { "position", "" },
   { "colormap-file", "" },
+  { "final-shader-file", "" },
   { "volume-opacity-file", "" },
   { "camera-position", "" },
   { "camera-focal-point", "" },

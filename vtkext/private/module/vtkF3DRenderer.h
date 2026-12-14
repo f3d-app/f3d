@@ -216,6 +216,7 @@ public:
   void SetRaytracingSamples(int samples);
   void SetBackfaceType(const std::optional<std::string>& backfaceType);
   void SetFinalShader(const std::optional<std::string>& finalShader);
+  void SetFinalShaderUniforms(const std::map<std::string, std::vector<float>>& uniforms);
   ///@}
 
   /**
@@ -233,7 +234,7 @@ public:
 
   /**
    * Set the interaction style from a string.
-   * Accepted values: "default", "trackball", "2d".
+   * Accepted values: "default", "trackball", "2d", "rotate_only".
    */
   void SetInteractionStyle(const std::string& style);
 
@@ -700,10 +701,8 @@ public:
    * - Y plane: width * height bytes
    * - U plane: (width / 2) * (height / 2) bytes
    * - V plane: (width / 2) * (height / 2) bytes
-   *
-   * Returns true if the frame was captured successfully, false otherwise.
    */
-  bool CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane);
+  void CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane);
 
   /**
    * Set XR mode
@@ -999,6 +998,7 @@ private:
 
   std::optional<std::string> BackfaceType;
   std::optional<std::string> FinalShader;
+  std::map<std::string, std::vector<float>> FinalShaderUniforms;
 
   vtkF3DMetaImporter* Importer = nullptr;
   vtkMTimeType ImporterTimeStamp = 0;

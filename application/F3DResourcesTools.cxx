@@ -1,4 +1,4 @@
-#include "F3DColorMapTools.h"
+#include "F3DResourcesTools.h"
 
 #include "F3DSystemTools.h"
 
@@ -6,12 +6,14 @@
 #include "log.h"
 #include "utils.h"
 
+#include <cassert>
 #include <cstdint>
-#include <filesystem>
+#include <fstream>
+#include <sstream>
 
 namespace fs = std::filesystem;
 
-namespace F3DColorMapTools
+namespace F3DResourcesTools
 {
 enum class MapType : std::uint8_t
 {
@@ -19,7 +21,15 @@ enum class MapType : std::uint8_t
   Opacity
 };
 
-fs::path Find(const std::string& str)
+namespace
+{
+/**
+ * Find a file from a path, a file name or a file stem, looking into the
+ * dirName subdirectory of the user, system and binary resource directories.
+ * If the string is a stem, each of the provided extensions is tried.
+ */
+fs::path FindInResources(
+  const std::string& str, const std::string& dirName, const std::vector<std::string>& extensions)
 {
   try
   {
@@ -33,22 +43,21 @@ fs::path Find(const std::string& str)
       }
     }
 
-    const std::vector<fs::path> dirsToCheck{ F3DSystemTools::GetUserConfigFileDirectory() /
-        "colormaps",
+    const std::vector<fs::path> dirsToCheck{ F3DSystemTools::GetUserConfigFileDirectory() / dirName,
 #ifdef __APPLE__
-      "/usr/local/etc/f3d/colormaps",
+      fs::path("/usr/local/etc/f3d") / dirName,
 #endif
 #if defined(__linux__) || defined(__FreeBSD__)
-      "/etc/f3d/colormaps", "/usr/share/f3d/colormaps",
+      fs::path("/etc/f3d") / dirName, fs::path("/usr/share/f3d") / dirName,
 #endif
-      F3DSystemTools::GetBinaryResourceDirectory() / "colormaps" };
+      F3DSystemTools::GetBinaryResourceDirectory() / dirName };
 
     for (const fs::path& dir : dirsToCheck)
     {
       // If the string is a stem, try adding supported extensions
       if (fs::path(str).stem() == str)
       {
-        for (const std::string& ext : f3d::image::getSupportedFormats())
+        for (const std::string& ext : extensions)
         {
           fs::path cmPath = dir / (str + ext);
           if (fs::exists(cmPath))
@@ -70,10 +79,31 @@ fs::path Find(const std::string& str)
   }
   catch (const fs::filesystem_error& ex)
   {
-    f3d::log::error("Unable to look for color map ", str, ": ", ex.what());
+    f3d::log::error("Unable to look for ", dirName, " file ", str, ": ", ex.what());
   }
 
   return {};
+}
+}
+
+fs::path FindImage(const std::string& str)
+{
+  return FindInResources(str, "colormaps", f3d::image::getSupportedFormats());
+}
+
+fs::path FindShader(const std::string& str)
+{
+  return FindInResources(str, "shaders", { ".glsl" });
+}
+
+std::string ReadShader(const fs::path& path)
+{
+  const std::ifstream file(path, std::ios::in | std::ios::binary);
+  assert(file.is_open());
+
+  std::stringstream buffer;
+  buffer << file.rdbuf();
+  return buffer.str();
 }
 
 std::vector<double> Read1DMap(const fs::path& path, MapType type)
@@ -125,13 +155,13 @@ std::vector<double> Read1DMap(const fs::path& path, MapType type)
   }
 }
 
-f3d::colormap_t Read(const fs::path& path)
+f3d::colormap_t ReadColorMap(const fs::path& path)
 {
-  return f3d::colormap_t(F3DColorMapTools::Read1DMap(path, MapType::Color));
+  return f3d::colormap_t(F3DResourcesTools::Read1DMap(path, MapType::Color));
 }
 
 std::vector<double> ReadOpacity(const fs::path& path)
 {
-  return F3DColorMapTools::Read1DMap(path, MapType::Opacity);
+  return F3DResourcesTools::Read1DMap(path, MapType::Opacity);
 }
 }
