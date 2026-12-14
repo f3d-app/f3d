@@ -1,4 +1,5 @@
 # From jkuhlmann/cgltf fuzz/gltf.dict
+# Copyright (c) 2018-2021 Johannes Kuhlmann
 #
 # AFL dictionary for JSON
 # -----------------------

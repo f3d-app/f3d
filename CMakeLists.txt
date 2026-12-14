@@ -181,7 +181,8 @@ if(F3D_COVERAGE)
   set(f3d_coverage_link_options --coverage)
 endif()
 
-# Fuzzing. Clang and libFuzzer only. Kept separate from F3D_SANITIZER.
+# Fuzzing. Clang and libFuzzer only. Its own option: it already adds ASan,
+# so it cannot be combined with F3D_SANITIZER.
 option(F3D_ENABLE_FUZZING "Build libFuzzer harnesses (Clang, -fsanitize=fuzzer,address)" OFF)
 mark_as_advanced(F3D_ENABLE_FUZZING)
 
