@@ -12,6 +12,7 @@ uniform mat4 matProjection;
 uniform mat4 matInvProjection;
 uniform float kernelRadius;
 uniform float kernelBias;
+uniform float noiseOffset;
 
 //VTK::KernelSize::Decl
 uniform vec3 samples[KERNEL_SIZE];
@@ -46,7 +47,7 @@ void main()
 
     // blue noise texture tiled over the screen
     vec2 tilingShift = vec2(textureSize(texDepth, 0)) / vec2(textureSize(texNoise, 0));
-    float randomAngle = 6.283185 * texture(texNoise, texCoord * tilingShift).r;
+    float randomAngle = 6.283185 * (texture(texNoise, texCoord * tilingShift).r + noiseOffset);
     vec3 randomVec = vec3(cos(randomAngle), sin(randomAngle), 0.0);
     vec3 tangent = normalize(randomVec - normal * dot(randomVec, normal));
     vec3 bitangent = cross(normal, tangent);

@@ -569,18 +569,25 @@ void vtkF3DRenderPass::FilterProps(const vtkRenderState* s)
 // ----------------------------------------------------------------------------
 void vtkF3DRenderPass::UpdateJitter(int width, int height)
 {
-  const float jitter[2] = { ((this->NextHaltonValue(0) - 0.5f) / width) * 2.0f,
-    ((this->NextHaltonValue(1) - 0.5f) / height) * 2.0f };
+  const float haltonX = this->NextHaltonValue<0>();
+  const float haltonY = this->NextHaltonValue<1>();
+  const float jitter[2] = { ((haltonX - 0.5f) / width) * 2.0f, ((haltonY - 0.5f) / height) * 2.0f };
   this->TAAPass->SetJitter(jitter);
   this->TAADepthPass->SetJitter(jitter);
+
+  if (this->BakeAOPass)
+  {
+    this->BakeAOPass->SetNoiseOffset(haltonX);
+  }
 }
 
 // ----------------------------------------------------------------------------
-float vtkF3DRenderPass::NextHaltonValue(int direction)
+template<int direction>
+float vtkF3DRenderPass::NextHaltonValue()
 {
-  assert(direction == 0 || direction == 1);
+  static_assert(direction == 0 || direction == 1);
 
-  const int base = 2 + direction;
+  constexpr int base = 2 + direction;
   int& numerator = this->HaltonNumerator[direction];
   int& denominator = this->HaltonDenominator[direction];
 

@@ -118,13 +118,15 @@ protected:
   /**
    * Advance to the next TAA sub-pixel jitter of the Halton sequence, for a render size of
    * width x height, and set it on the TAA passes.
+   * This is also used to rotate the noise of the AO bake.
    */
   void UpdateJitter(int width, int height);
 
   /**
    * Advance the Halton sequence in the given direction, 0 or 1, and return the new value.
    */
-  float NextHaltonValue(int direction);
+  template<int direction>
+  float NextHaltonValue();
 
   /**
    * Create the sequence of passes rendering the lit props (opaque, translucent and volumetric).

@@ -154,6 +154,7 @@ void vtkF3DBakeAOPass::Render(const vtkRenderState* s)
   this->AOQuadHelper->Program->SetUniform3fv("samples", this->KernelSize, this->Kernel.data());
   this->AOQuadHelper->Program->SetUniformf("kernelRadius", static_cast<float>(this->Radius));
   this->AOQuadHelper->Program->SetUniformf("kernelBias", static_cast<float>(this->Bias));
+  this->AOQuadHelper->Program->SetUniformf("noiseOffset", this->NoiseOffset);
   this->AOQuadHelper->Program->SetUniformMatrix("matProjection", projection);
   this->AOQuadHelper->Program->SetUniformMatrix("matInvProjection", invProjection);
 

@@ -78,6 +78,12 @@ public:
    */
   vtkSetClampMacro(KernelSize, unsigned int, 1, 128);
 
+  /**
+   * Set the offset added to the noise rotation, used for temporal denoising
+   * when TAA is used.
+   */
+  vtkSetMacro(NoiseOffset, float);
+
   vtkF3DBakeAOPass(const vtkF3DBakeAOPass&) = delete;
   void operator=(const vtkF3DBakeAOPass&) = delete;
 
@@ -101,6 +107,7 @@ private:
   unsigned int KernelSize = 64;
   double Radius = 0.5;
   double Bias = 0.01;
+  float NoiseOffset = 0.f;
 };
 
 #endif
