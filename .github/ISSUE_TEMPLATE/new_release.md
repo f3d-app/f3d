@@ -96,6 +96,7 @@ Linux testing protocol:
 - Check that CTRL+C then CTRL+V (statefile save/load to clipboard) are working: copy the state, `set render.background.color 0,1,0`, paste it back and check the color is restored
 - Check that `--dpi-aware` has an effect and match the system value, eg. on Xfce, Applications -> Settings -> Appearance -> Fonts -> Custom DPI, then `f3d --verbose` and check log for DPI info and font size in drop zone.
 - Press "Esc" and check the following commands `reload_current_file_group`, `set_camera top`, `toggle_volume_rendering`, `exit`
+- Check that `f3d testing/data/cow.vtp --output=/tmp/out.png` doesn't show a window on screen
 
 macOS testing protocol:
 
@@ -112,6 +113,7 @@ macOS testing protocol:
 - Check that CMD+C then CMD+V (statefile save/load to clipboard) are working: copy the state, `set render.background.color 0,1,0`, paste it back and check the color is restored
 - Check that `--dpi-aware` has an effect and match the system value. `f3d --dpi-aware=0 --verbose` should stop respecting the HiDPI default on MacOS, check log for DPI info and font size in drop zone.
 - Press "Esc" and check the following commands `reload_current_file_group`, `set_camera top`, `toggle_volume_rendering`, `exit`
+- Check that `f3d testing/data/cow.vtp --output=/tmp/out.png` doesn't show a window on screen
 
 Windows testing protocol:
 
@@ -132,6 +134,7 @@ Windows testing protocol:
 - run `f3d-console --version` in a Windows command line and check it output the version
 - Check that `--dpi-aware` has an effect and match the system value, Settings -> System -> Display -> Scale -> 175% then `f3d --verbose` and check log for DPI info and font size in drop zone.
 - Press "Esc" and check the following commands `reload_current_file_group`, `set_camera top`, `toggle_volume_rendering`, `exit`
+- Check that `f3d testing\data\cow.vtp --output=%TEMP%\out.png` doesn't show a window on screen
 
 Python testing protocol:
 
