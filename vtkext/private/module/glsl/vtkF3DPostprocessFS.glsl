@@ -2,9 +2,7 @@
 
 //VTK::Output::Dec
 
-//#define INPUT_IS_LINEAR
-//#define ENABLE_TONEMAPPING
-//#define ENABLE_SSAA_DOWNSAMPLING
+//VTK::Defines::Dec
 
 in vec2 texCoord;
 

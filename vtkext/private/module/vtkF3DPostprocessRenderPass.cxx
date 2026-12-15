@@ -157,7 +157,7 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
     if (this->UseToneMapping)
     {
       vtkShaderProgram::Substitute(
-        fsShader, "//#define ENABLE_TONEMAPPING", "#define ENABLE_TONEMAPPING");
+        fsShader, "//VTK::Defines::Dec", "//VTK::Defines::Dec\n#define ENABLE_TONEMAPPING");
     }
 
     if (!this->UserShader.empty())
@@ -174,13 +174,13 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
     if (this->ResolutionScale > 1.0)
     {
       vtkShaderProgram::Substitute(
-        fsShader, "//#define ENABLE_SSAA_DOWNSAMPLING", "#define ENABLE_SSAA_DOWNSAMPLING");
+        fsShader, "//VTK::Defines::Dec", "//VTK::Defines::Dec\n#define ENABLE_SSAA_DOWNSAMPLING");
     }
 
     if (this->ColorInputIsLinear)
     {
       vtkShaderProgram::Substitute(
-        fsShader, "//#define INPUT_IS_LINEAR", "#define INPUT_IS_LINEAR");
+        fsShader, "//VTK::Defines::Dec", "//VTK::Defines::Dec\n#define INPUT_IS_LINEAR");
     }
 
     this->QuadHelper = std::make_shared<vtkOpenGLQuadHelper>(renWin,

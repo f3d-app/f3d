@@ -6,6 +6,7 @@
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
 #include <vtkShaderProgram.h>
+#include <vtkVersion.h>
 
 vtkStandardNewMacro(vtkF3DFixColorSpacePass);
 
@@ -61,6 +62,8 @@ bool vtkF3DFixColorSpacePass::PostReplaceShaderValues(
         "  gl_FragData[0].rgb = pow(gl_FragData[0].rgb, vec3(2.2));");
     }
 
+    // https://gitlab.kitware.com/vtk/vtk/-/merge_requests/13116
+#if VTK_VERSION_NUMBER < VTK_VERSION_CHECK(9, 5, 20260410)
     // Required for VTK 9.5, remove gamma correction from color variable
     vtkShaderProgram::Substitute(fragmentShader, "color = pow(color, vec3(1.0/2.2));", "");
 
@@ -69,6 +72,7 @@ bool vtkF3DFixColorSpacePass::PostReplaceShaderValues(
       "gl_FragData[0] = vec4(ambientColor + diffuse + specular, opacity);",
       "gl_FragData[0] = vec4(ambientColor + diffuse + specular, opacity);\n"
       "  gl_FragData[0].rgb = pow(gl_FragData[0].rgb, vec3(2.2));");
+#endif
   }
   return true;
 }
