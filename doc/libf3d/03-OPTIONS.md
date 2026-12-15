@@ -324,6 +324,12 @@ Enable neutral _Tone Mapping_. This technique is used to map colors properly to 
 
 CLI: `--tone-mapping`.
 
+### `render.effect.srgb_blending` (_bool_, default: `false`)
+
+Blend colors in _sRGB_ color space instead of linear color space. Blending in linear color space is physically correct, while sRGB blending might be desirable for specific assets like gaussian splatting.
+
+CLI: `--srgb-blending`.
+
 ### `render.effect.final_shader` (_string_, optional)
 
 Add a final shader to the output image. See [user documentation](../user/11-FINAL_SHADER.md).

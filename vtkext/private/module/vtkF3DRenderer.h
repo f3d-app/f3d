@@ -232,6 +232,14 @@ public:
   vtkGetMacro(InvertZoom, bool);
   ///@}
 
+  ///@{
+  /**
+   * Set/Get SRGBBlending
+   */
+  void SetSRGBBlending(bool use);
+  vtkGetMacro(SRGBBlending, bool);
+  ///@}
+
   /**
    * Set the interaction style from a string.
    * Accepted values: "default", "trackball", "2d", "rotate_only".
@@ -1064,6 +1072,8 @@ private:
   double PointSpritesSize = 10;
   bool PointSpritesAbsoluteScale = false;
   bool PointSpritesUseInstancing = false;
+
+  bool SRGBBlending = false;
 
   std::optional<bool> Unlit;
 
