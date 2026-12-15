@@ -57,7 +57,6 @@ void vtkF3DGLXRenderWindow::CreateAWindow()
   this->vtkXOpenGLRenderWindow::CreateAWindow();
 
 #if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 5, 20251009)
-  vtkXUnmapWindow(this->DisplayId, this->WindowId);
 
   char classStr[4] = "F3D";
   char nameStr[4] = "f3d";
@@ -66,7 +65,12 @@ void vtkF3DGLXRenderWindow::CreateAWindow()
   xch.res_name = nameStr;
   vtkXSetClassHint(this->DisplayId, this->WindowId, &xch);
 
-  vtkXMapWindow(this->DisplayId, this->WindowId);
+  if (this->Mapped)
+  {
+    vtkXUnmapWindow(this->DisplayId, this->WindowId);
+    vtkXMapWindow(this->DisplayId, this->WindowId);
+  }
+
   vtkXFlush(this->DisplayId);
 #endif
 }
