@@ -183,8 +183,11 @@ f3d_test(NAME TestInteractionAnimationSlow DATA f3d.glb ARGS --animation-progres
 f3d_test(NAME TestInteractionAnimationFrameRate DATA f3d.glb ARGS --animation-progress --frame-rate=1 INTERACTION UI) #Space;Wait;Space;
 f3d_test(NAME TestInteractionAnimationCameraMovement DATA CameraAnimated.glb ARGS --camera-index=0 --animation-progress INTERACTION UI) #Space;MouseMovement;Space;
 f3d_test(NAME TestInteractionAnimationInvert DATA f3d.glb ARGS --animation-speed-factor=-1 --animation-progress INTERACTION UI) #Space;Wait;Space;
-f3d_test(NAME TestInteractionAnimationBackward DATA f3d.glb ARGS --animation-progress INTERACTION UI) #Ctrl+Shift+Space;Wait;Space;
-f3d_test(NAME TestInteractionAnimationPingPong DATA f3d.glb ARGS --animation-progress --animation-speed-factor=4 INTERACTION UI) #Ctrl+Space;Wait;Space;
+f3d_test(NAME TestInteractionAnimationBackward DATA f3d.glb ARGS --animation-progress INTERACTION UI) #Ctrl+Shift+Space;Wait
+f3d_test(NAME TestInteractionCLIAnimationBackward DATA f3d.glb ARGS --animation-mode=backward --animation-autoplay --animation-progress INTERACTION UI) #Wait
+f3d_test(NAME TestInteractionAnimationPingPong DATA f3d.glb ARGS --animation-progress --animation-speed-factor=4 INTERACTION UI) #Ctrl+Space;Wait
+f3d_test(NAME TestInteractionCLIAnimationPingPong DATA f3d.glb ARGS --animation-mode=ping_pong --animation-autoplay --animation-progress --animation-speed-factor=4 INTERACTION UI) #Wait
+f3d_test(NAME TestInteractionAnimationNumberOfLoops DATA f3d.glb ARGS --animation-number-of-loops=1 --animation-autoplay --animation-progress --animation-speed-factor=2 INTERACTION UI) #Wait
 
 f3d_test(NAME TestInteractionAnimationProgressBarJumpToKeyFrame DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced INTERACTION UI) #Left click on a key frame marker
 f3d_test(NAME TestInteractionAnimationProgressBarJumpToTime DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced INTERACTION UI) #Left click between key frame markers
