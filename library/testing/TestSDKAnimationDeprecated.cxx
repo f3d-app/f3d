@@ -5,6 +5,18 @@
 #include <interactor.h>
 #include <scene.h>
 
+// Hide deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#pragma(warning(push))
+#pragma(warning(disable:4996))
+#endif
+
 using namespace std::string_literals;
 
 int TestSDKAnimationDeprecated([[maybe_unused]] int argc, char* argv[])
@@ -83,3 +95,12 @@ int TestSDKAnimationDeprecated([[maybe_unused]] int argc, char* argv[])
 
   return test.result();
 }
+
+// Pop back deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#pragma warning(pop, 0)
+#endif
