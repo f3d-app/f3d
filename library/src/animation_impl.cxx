@@ -361,6 +361,7 @@ void animation_impl::Tick()
     {
       log::warn(this->Internals->Options.scene.animation.mode,
         R"( is an invalid animation mode. Valid modes are: "forward", "backward", "ping_pong". Using forward mode.)");
+      this->Internals->CurrentAnimDir = 1;
     }
 
     // Compute the deltaTime and apply it to current time
