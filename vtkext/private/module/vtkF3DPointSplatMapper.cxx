@@ -91,6 +91,8 @@ private:
   void SortSplats(vtkRenderer* ren);
   void SortSplatsCPU(vtkRenderer* ren);
 
+  void CheckBlendingModeAndSort(vtkRenderer* ren, vtkActor* actor);
+
   bool OwnerUseInstancing();
 
   int MaxTextureSize = 0;
@@ -117,16 +119,14 @@ vtkF3DSplatMapperHelper::vtkF3DSplatMapperHelper()
 void vtkF3DSplatMapperHelper::GetShaderTemplate(
   std::map<vtkShader::Type, vtkShader*> shaders, vtkRenderer* ren, vtkActor* actor)
 {
+  this->Superclass::GetShaderTemplate(shaders, ren, actor);
+
   if (this->OwnerUseInstancing())
   {
     this->vtkOpenGLPolyDataMapper::GetShaderTemplate(shaders, ren, actor);
 
     this->UsingPoints = false;
     shaders[vtkShader::Vertex]->SetSource(vtkF3DPointSplatVS);
-  }
-  else
-  {
-    this->Superclass::GetShaderTemplate(shaders, ren, actor);
   }
 }
 
@@ -411,12 +411,11 @@ void vtkF3DSplatMapperHelper::SortSplatsCPU(vtkRenderer* ren)
 }
 
 //----------------------------------------------------------------------------
-void vtkF3DSplatMapperHelper::RenderPieceDraw(vtkRenderer* ren, vtkActor* actor)
+void vtkF3DSplatMapperHelper::CheckBlendingModeAndSort(vtkRenderer* ren, vtkActor* actor)
 {
-  const vtkF3DRenderer* renderer = vtkF3DRenderer::SafeDownCast(ren);
-
   if (actor->HasTranslucentPolygonalGeometry())
   {
+    const vtkF3DRenderer* renderer = vtkF3DRenderer::SafeDownCast(ren);
     if (renderer->GetBlendingMode() == vtkF3DRenderer::BlendingMode::SORT)
     {
       if (vtkShader::IsComputeShaderSupported())
@@ -434,7 +433,14 @@ void vtkF3DSplatMapperHelper::RenderPieceDraw(vtkRenderer* ren, vtkActor* actor)
       this->SortSplatsCPU(ren);
     }
   }
+}
 
+//----------------------------------------------------------------------------
+void vtkF3DSplatMapperHelper::RenderPieceDraw(vtkRenderer* ren, vtkActor* actor)
+{
+  this->CheckBlendingModeAndSort(ren, actor);
+
+#if VTK_VERSION_NUMBER < VTK_VERSION_CHECK(9, 7, 20261216)
   if (this->OwnerUseInstancing())
   {
     const int numVerts = this->VBOs->GetNumberOfTuples("vertexMC");
@@ -446,18 +452,18 @@ void vtkF3DSplatMapperHelper::RenderPieceDraw(vtkRenderer* ren, vtkActor* actor)
       glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, numVerts);
       this->Primitives[PrimitivePoints].VAO->Release();
     }
+    return;
   }
-  else
-  {
-    // Use VTK geometry shader based rendering
-    vtkOpenGLPointGaussianMapperHelper::RenderPieceDraw(ren, actor);
-  }
+#endif
+
+  vtkOpenGLPointGaussianMapperHelper::RenderPieceDraw(ren, actor);
 }
 
 //----------------------------------------------------------------------------
 void vtkF3DSplatMapperHelper::ReplaceShaderPositionVC(
   std::map<vtkShader::Type, vtkShader*> shaders, vtkRenderer* ren, vtkActor* actor)
 {
+#if VTK_VERSION_NUMBER < VTK_VERSION_CHECK(9, 7, 20261216)
   std::string VSSource = shaders[vtkShader::Vertex]->GetSource();
   std::string FSSource = shaders[vtkShader::Fragment]->GetSource();
 
@@ -465,12 +471,12 @@ void vtkF3DSplatMapperHelper::ReplaceShaderPositionVC(
   {
     vtkShaderProgram::Substitute(FSSource, "//VTK::PositionVC::Dec\n",
       "//VTK::PositionVC::Dec\n"
-      "flat in int instanceId;\n");
+      "flat in int primitiveId;\n");
 
     vtkShaderProgram::Substitute(VSSource, "//VTK::PositionVC::Dec\n",
       "uniform float boundScale;\n"
       "out vec2 offsetVCVSOutput;\n"
-      "flat out int instanceId;\n");
+      "flat out int primitiveId;\n");
 
     vtkShaderProgram::Substitute(VSSource, "//VTK::PositionVC::Impl\n",
       R"(
@@ -486,7 +492,7 @@ void vtkF3DSplatMapperHelper::ReplaceShaderPositionVC(
 
   gl_Position = vec4(posNDC.xy + transform * offsetVCVSOutput, posNDC.zw);
 
-  instanceId = gl_InstanceID;
+  primitiveId = gl_InstanceID;
 )");
   }
   else
@@ -503,6 +509,7 @@ void vtkF3DSplatMapperHelper::ReplaceShaderPositionVC(
 
   shaders[vtkShader::Vertex]->SetSource(VSSource);
   shaders[vtkShader::Fragment]->SetSource(FSSource);
+#endif
 
   this->Superclass::ReplaceShaderPositionVC(shaders, ren, actor);
 }
