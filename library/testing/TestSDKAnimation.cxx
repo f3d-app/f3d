@@ -15,7 +15,6 @@ int TestSDKAnimation([[maybe_unused]] int argc, char* argv[])
   f3d::scene& sce = eng.getScene();
   f3d::animation& anim = sce.getAnimation();
   f3d::interactor& inter = eng.getInteractor();
-  f3d::options& opt = eng.getOptions();
 
   test("animations count for empty scene", anim.count() == 0);
 
