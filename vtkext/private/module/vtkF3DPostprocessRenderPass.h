@@ -1,9 +1,9 @@
 /**
  * @class   vtkF3DPostprocessRenderPass
- * @brief   Render pass drawing the rendered textures onto the output framebuffer.
+ * @brief   Render pass drawing resolving AA and applying final shader effects
  *
- * vtkF3DPostprocessRenderPass draws a full screen quad sampling the color texture on the
- * framebuffer of the render state and perform sRGB conversion and optionally tone mapping.
+ * vtkF3DPostprocessRenderPass draws a full screen quad sampling the color texture into its own
+ * output texture, resolving AA and applying final shader effects.
  * The depth, normal and colormap textures are made available to the shader.
  * The final shader can be customized using the UserShader property.
  *
@@ -24,6 +24,7 @@
 #include <vector>
 
 class vtkDiscretizableColorTransferFunction;
+class vtkOpenGLFramebufferObject;
 class vtkOpenGLQuadHelper;
 class vtkOpenGLRenderWindow;
 class vtkOpenGLUniforms;
@@ -61,12 +62,25 @@ public:
   void SetUserUniforms(const std::map<std::string, std::vector<float>>& uniforms);
 
   /**
-   * Set whether to use tone mapping in the postprocess pass.
+   * Set whether to accumulate the color texture with the previous frames (TAA)
    */
-  vtkSetMacro(UseToneMapping, bool);
+  vtkSetMacro(UseTAA, bool);
 
   /**
-   * Set the color texture to draw. Nothing is rendered without it.
+   * Reset the iterations count of the accumulation.
+   */
+  void ResetIterations()
+  {
+    this->HistoryIteration = 0;
+  }
+
+  /**
+   * Get the output texture, owned by this pass.
+   */
+  vtkTextureObject* GetOutputTexture() const;
+
+  /**
+   * Set the color texture to sample.
    */
   vtkSetMacro(ColorTexture, vtkTextureObject*);
 
@@ -106,15 +120,22 @@ private:
 
   void UpdateColorMapTexture(vtkOpenGLRenderWindow* renWin);
 
+  void InitializeResources(vtkOpenGLRenderWindow* renWin, int width, int height);
+
   vtkSmartPointer<vtkDiscretizableColorTransferFunction> ColorMap;
   vtkSmartPointer<vtkTextureObject> ColorMapTexture;
   vtkTimeStamp ColorMapBuildTime;
 
   bool ColorInputIsLinear = true;
-  bool UseToneMapping = false;
+  bool UseTAA = false;
   std::string UserShader;
   vtkSmartPointer<vtkOpenGLUniforms> ParsedUserUniforms;
   double ResolutionScale = 1.0;
+
+  vtkSmartPointer<vtkTextureObject> HistoryTexture;
+  vtkSmartPointer<vtkTextureObject> ResultTexture;
+  vtkSmartPointer<vtkOpenGLFramebufferObject> FrameBufferObject;
+  int HistoryIteration = 0;
 
   std::shared_ptr<vtkOpenGLQuadHelper> QuadHelper;
 };

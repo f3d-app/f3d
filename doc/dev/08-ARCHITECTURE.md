@@ -111,17 +111,20 @@ flowchart TB
         Background --- Main --- DepthPeeling -.- Top
     end
 
-    Top --> TAA -.-> Postprocess --- FXAA -.- TwoD --- UI
+    Top --> Postprocess --> ColorGrading --- FXAA -.- TwoD --- UI
 
-    TAA["TAA"]
     FXAA["FXAA"]
     TwoD["2D"]
     UI["UI"]
 
     subgraph Postprocess["Post process"]
-        ToneMapping["Tone mapping"]
         SSAA["SSAA downsampling"]
+        TAA["TAA"]
         FinalShader["Final shader"]
+    end
+
+    subgraph ColorGrading["Color grading"]
+        ToneMapping["Tone mapping"]
     end
 
     Prepass depth1@--o Framebuffer

@@ -3,6 +3,7 @@
 #include <vtkRenderer.h>
 #include <vtkTestUtilities.h>
 
+#include "vtkF3DColorGradingPass.h"
 #include "vtkF3DHexagonalBokehBlurPass.h"
 #include "vtkF3DHookShaderRenderPass.h"
 #include "vtkF3DPostprocessRenderPass.h"
@@ -18,6 +19,9 @@ int TestF3DRenderPass(int argc, char* argv[])
 
   vtkNew<vtkF3DTAAPass> taaP;
   taaP->Print(std::cout);
+
+  vtkNew<vtkF3DColorGradingPass> colorGradingP;
+  colorGradingP->Print(std::cout);
 
   vtkNew<vtkF3DHookShaderRenderPass> hookShader;
   hookShader->Print(std::cout);

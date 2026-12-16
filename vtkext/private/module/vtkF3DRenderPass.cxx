@@ -2,6 +2,7 @@
 
 #include "F3DLog.h"
 #include "vtkF3DBakeAOPass.h"
+#include "vtkF3DColorGradingPass.h"
 #include "vtkF3DDepthPrePass.h"
 #include "vtkF3DExternalRenderPass.h"
 #include "vtkF3DFixColorSpacePass.h"
@@ -85,6 +86,10 @@ void vtkF3DRenderPass::ReleaseGraphicsResources(vtkWindow* w)
   if (this->PostprocessPass)
   {
     this->PostprocessPass->ReleaseGraphicsResources(w);
+  }
+  if (this->ColorGradingPass)
+  {
+    this->ColorGradingPass->ReleaseGraphicsResources(w);
   }
   if (this->DepthPrePass)
   {
@@ -244,6 +249,8 @@ void vtkF3DRenderPass::Initialize(const vtkRenderState* s)
   // the passes below are only created when not using an external renderer
   this->BakeAOPass = nullptr;
   this->BakeReflectionPass = nullptr;
+  this->TAAPass = nullptr;
+  this->TAADepthPass = nullptr;
 
   const vtkNew<vtkOpaquePass> onTopOpaqueP;
   vtkNew<vtkF3DFixColorSpacePass> onTopFixColorSpaceP;
@@ -326,17 +333,13 @@ void vtkF3DRenderPass::Initialize(const vtkRenderState* s)
     // TAA
     if (renderer && renderer->GetAntiAliasingMode() == vtkF3DRenderer::AntiAliasingMode::TAA)
     {
-      vtkNew<vtkF3DTAAPass> taaP;
-      taaP->SetDelegatePass(sequence);
+      this->TAAPass = vtkSmartPointer<vtkF3DTAAPass>::New();
+      this->TAAPass->SetDelegatePass(sequence);
+      this->PropsPass = this->TAAPass;
 
-      glRenderer->GetRenderWindow()->AddObserver(
-        vtkCommand::WindowResizeEvent, taaP.Get(), &vtkF3DTAAPass::ResetIterations);
-      glRenderer->GetRenderWindow()->GetInteractor()->GetInteractorStyle()->AddObserver(
-        vtkCommand::InteractionEvent, taaP.Get(), &vtkF3DTAAPass::ResetIterations);
-      glRenderer->AddObserver(
-        vtkF3DUserEvents::InvalidateHistoryEvent, taaP.Get(), &vtkF3DTAAPass::ResetIterations);
-
-      this->PropsPass = taaP;
+      // the depth pre-pass is jittered like the props to be reused as their depth buffer
+      this->TAADepthPass = vtkSmartPointer<vtkF3DTAAPass>::New();
+      this->TAADepthPass->SetDelegatePass(this->DepthPrePass);
     }
     else
     {
@@ -369,9 +372,10 @@ void vtkF3DRenderPass::Initialize(const vtkRenderState* s)
 
   // post-process pass
   this->PostprocessPass = vtkSmartPointer<vtkF3DPostprocessRenderPass>::New();
+  this->ColorGradingPass = vtkSmartPointer<vtkF3DColorGradingPass>::New();
   this->FXAAPass = nullptr;
 
-  // FXAA wraps the post-process pass only, before the overlay
+  // FXAA wraps the color grading pass only, before the overlay
   if (renderer && renderer->GetAntiAliasingMode() == vtkF3DRenderer::AntiAliasingMode::FXAA)
   {
     this->FXAAPass = vtkSmartPointer<vtkOpenGLFXAAPass>::New();
@@ -389,12 +393,27 @@ void vtkF3DRenderPass::Initialize(const vtkRenderState* s)
   this->PostprocessPass->SetUserShader(this->UserShader);
   this->PostprocessPass->SetUserUniforms(this->UserUniforms);
   this->PostprocessPass->SetColorMap(this->ColorMap);
-  this->PostprocessPass->SetUseToneMapping(this->UseToneMappingPass);
   this->PostprocessPass->SetColorInputIsLinear(!this->SRGBBlending);
+
+  this->ColorGradingPass->SetUseToneMapping(this->UseToneMappingPass);
+  this->ColorGradingPass->SetColorInputIsLinear(!this->SRGBBlending);
+
+  if (renderer && renderer->GetAntiAliasingMode() == vtkF3DRenderer::AntiAliasingMode::TAA)
+  {
+    this->PostprocessPass->SetUseTAA(true);
+
+    glRenderer->GetRenderWindow()->AddObserver(vtkCommand::WindowResizeEvent, this->PostprocessPass,
+      &vtkF3DPostprocessRenderPass::ResetIterations);
+    glRenderer->GetRenderWindow()->GetInteractor()->GetInteractorStyle()->AddObserver(
+      vtkCommand::InteractionEvent, this->PostprocessPass,
+      &vtkF3DPostprocessRenderPass::ResetIterations);
+    glRenderer->AddObserver(vtkF3DUserEvents::InvalidateHistoryEvent, this->PostprocessPass,
+      &vtkF3DPostprocessRenderPass::ResetIterations);
+  }
 
   if (this->FXAAPass)
   {
-    this->FXAAPass->SetDelegatePass(this->PostprocessPass);
+    this->FXAAPass->SetDelegatePass(this->ColorGradingPass);
   }
 
   this->InitializeTime = this->GetMTime();
@@ -548,6 +567,44 @@ void vtkF3DRenderPass::FilterProps(const vtkRenderState* s)
 }
 
 // ----------------------------------------------------------------------------
+void vtkF3DRenderPass::UpdateJitter(int width, int height)
+{
+  const float jitter[2] = { ((this->NextHaltonValue(0) - 0.5f) / width) * 2.0f,
+    ((this->NextHaltonValue(1) - 0.5f) / height) * 2.0f };
+  this->TAAPass->SetJitter(jitter);
+  this->TAADepthPass->SetJitter(jitter);
+}
+
+// ----------------------------------------------------------------------------
+float vtkF3DRenderPass::NextHaltonValue(int direction)
+{
+  assert(direction == 0 || direction == 1);
+
+  const int base = 2 + direction;
+  int& numerator = this->HaltonNumerator[direction];
+  int& denominator = this->HaltonDenominator[direction];
+
+  const int difference = denominator - numerator;
+  if (difference == 1)
+  {
+    numerator = 1;
+    denominator *= base;
+  }
+  else
+  {
+    int quotient = denominator / base;
+    while (difference <= quotient && quotient > 0)
+    {
+      quotient = quotient / base;
+    }
+
+    numerator = (base + 1) * quotient - difference;
+  }
+
+  return static_cast<float>(numerator) / static_cast<float>(denominator);
+}
+
+// ----------------------------------------------------------------------------
 void vtkF3DRenderPass::Render(const vtkRenderState* s)
 {
   this->NumberOfRenderedProps = 0;
@@ -566,10 +623,10 @@ void vtkF3DRenderPass::Render(const vtkRenderState* s)
   vtkInformation* info = r->GetInformation();
   const bool uiOnly = info->Has(vtkF3DRenderPass::RENDER_UI_ONLY());
 
+  ostate->PushFramebufferBindings();
+
   if (!uiOnly)
   {
-    ostate->PushFramebufferBindings();
-
     // prefilter the props to avoid looping several times on them
     this->FilterProps(s);
 
@@ -581,7 +638,15 @@ void vtkF3DRenderPass::Render(const vtkRenderState* s)
     vtkRenderState sPrePass(r);
     sPrePass.SetPropArrayAndCount(this->MainProps.data(), static_cast<int>(this->MainProps.size()));
     sPrePass.SetFrameBuffer(s->GetFrameBuffer());
-    this->DepthPrePass->Render(&sPrePass);
+    if (this->TAAPass)
+    {
+      this->UpdateJitter(width, height);
+      this->TAADepthPass->Render(&sPrePass);
+    }
+    else
+    {
+      this->DepthPrePass->Render(&sPrePass);
+    }
 
     // Bake passes: AO, reflection, shadows
     if (!(this->UseRaytracing || this->UseAnari))
@@ -637,18 +702,13 @@ void vtkF3DRenderPass::Render(const vtkRenderState* s)
     vtkRenderState s2(s->GetRenderer());
     s2.SetFrameBuffer(this->FrameBufferObject);
 
-    vtkF3DRenderUtils::RenderOptions bgOptions = {
-      .Width = width, .Height = height, .DepthTestMode = vtkF3DRenderUtils::DepthTest::DepthTestNone
-    };
+    vtkF3DRenderUtils::RenderOptions bgOptions = { .Width = width,
+      .Height = height,
+      .DepthTestMode = vtkF3DRenderUtils::DepthTest::DepthTestLEqual };
     if (this->BackgroundProps.empty())
     {
       // if there's no skybox, clearing the background with a transparent color
       bgOptions.ClearColor = std::array<float, 4>{ 0.0f, 0.0f, 0.0f, 0.0f };
-    }
-    if (renderer && renderer->GetAntiAliasingMode() != vtkF3DRenderer::AntiAliasingMode::TAA)
-    {
-      // if TAA is not enabled, the depth texture can be reused for the skybox
-      bgOptions.DepthTestMode = vtkF3DRenderUtils::DepthTest::DepthTestLEqual;
     }
     vtkF3DRenderUtils::SetRenderOptions(r, bgOptions);
 
@@ -703,9 +763,6 @@ void vtkF3DRenderPass::Render(const vtkRenderState* s)
       // restore the main depth buffer
       this->FrameBufferObject->AddDepthAttachment(this->DepthPrePass->GetDepthTexture());
     }
-
-    // FXAA requires the default framebuffer to be bound
-    ostate->PopFramebufferBindings();
   }
 
   // Post-process pass is always run if time is used
@@ -714,15 +771,22 @@ void vtkF3DRenderPass::Render(const vtkRenderState* s)
     this->PostprocessPass->SetColorTexture(this->ColorTexture);
     this->PostprocessPass->SetDepthTexture(this->DepthPrePass->GetDepthTexture());
     this->PostprocessPass->SetNormalTexture(this->DepthPrePass->GetNormalTexture());
+    this->PostprocessPass->Render(s);
+  }
 
-    if (this->FXAAPass)
-    {
-      this->FXAAPass->Render(s);
-    }
-    else
-    {
-      this->PostprocessPass->Render(s);
-    }
+  // FXAA requires the default framebuffer to be bound
+  ostate->PopFramebufferBindings();
+
+  // Color grading pass is always run to draw the last post-process output
+  this->ColorGradingPass->SetColorTexture(this->PostprocessPass->GetOutputTexture());
+
+  if (this->FXAAPass)
+  {
+    this->FXAAPass->Render(s);
+  }
+  else
+  {
+    this->ColorGradingPass->Render(s);
   }
 
   int size[2];

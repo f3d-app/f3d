@@ -10,14 +10,17 @@ uniform sampler2D source;
 uniform sampler2D depth;
 uniform sampler2D normal;
 uniform sampler2D colormap;
+uniform sampler2D history;
+
+#ifdef ENABLE_TAA
+uniform float taaFactor;
+#endif
 
 uniform ivec2 resolution;
 uniform float time;
 
 uniform mat4 matProjection;
 uniform mat4 matInvProjection;
-
-uniform vec3 backgroundColor;
 
 #ifdef ENABLE_SSAA_DOWNSAMPLING
 float upscaling = 2.0;
@@ -63,26 +66,6 @@ vec3 sRGB(vec3 color)
   return pow(color, vec3(1.0/2.2));
 }
 
-// Khronos neutral tonemapping function
-vec3 tonemap(vec3 color)
-{
-  const float startCompression = 0.8 - 0.04;
-  const float desaturation = 0.15;
-  float x = min(color.r, min(color.g, color.b));
-  float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
-  vec3 toned = color - vec3(offset);
-  float peak = max(toned.r, max(toned.g, toned.b));
-  if (peak >= startCompression)
-  {
-    const float d = 1. - startCompression;
-    float newPeak = 1. - d * d / (peak + d - startCompression);
-    toned *= newPeak / peak;
-    float g = 1. - 1. / (desaturation * (peak - newPeak) + 1.);
-    toned = mix(toned, newPeak * vec3(1, 1, 1), g);
-  }
-  return toned;
-}
-
 // Decode an octahedral encoded normal vector
 vec3 octahedralDecode(vec2 e)
 {
@@ -111,6 +94,12 @@ vec3 sampleNormal(vec2 uv)
 float sampleDepth(vec2 uv)
 {
   return texture(depth, uv).r;
+}
+
+// Convenient function to sample the output of the previous render at the given UV coordinates
+vec4 sampleHistory(vec2 uv)
+{
+  return texture(history, uv);
 }
 
 // Convenient function to map a value to a color using the colormap
@@ -142,24 +131,10 @@ void main()
   vec4 color = pixel(texCoord);
 #endif
 
-  color = straightAlpha(color);
-
-#ifndef INPUT_IS_LINEAR
-  color = linear(color);
-#endif
-
-#ifdef ENABLE_TONEMAPPING
-  color.rgb = tonemap(color.rgb);
-#endif
-
-#ifdef INPUT_IS_LINEAR
-  // Blend with the (linear) background, then convert, the alpha is preserved
-  color.rgb = color.rgb * color.a + backgroundColor * (1.0 - color.a);
-  gl_FragData[0] = sRGB(color);
+#ifdef ENABLE_TAA
+  // The history is undefined on the first iteration
+  gl_FragData[0] = taaFactor > 0.0 ? mix(color, sampleHistory(texCoord), taaFactor) : color;
 #else
-  // Blend with the (sRGB) background, the alpha is preserved
-  color = sRGB(color);
-  color.rgb = color.rgb * color.a + backgroundColor * (1.0 - color.a);
   gl_FragData[0] = color;
 #endif
 }
