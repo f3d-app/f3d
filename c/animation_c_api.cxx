@@ -132,6 +132,78 @@ char** f3d_animation_get_names(const f3d_animation_t* animation, int* count)
 }
 
 //----------------------------------------------------------------------------
+void f3d_animation_toggle_animation(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->toggle();
+}
+
+//----------------------------------------------------------------------------
+void f3d_animation_start_animation(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->start();
+}
+
+//----------------------------------------------------------------------------
+void f3d_animation_stop(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->stop();
+}
+
+//----------------------------------------------------------------------------
+void f3d_animation_reset(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->reset();
+}
+
+//----------------------------------------------------------------------------
+int f3d_animation_is_playing(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return 0;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  return cpp_animation->isPlaying() ? 1 : 0;
+}
+
+// Hide deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#pragma(warning(push))
+#pragma(warning(disable:4996))
+#endif
+
+//----------------------------------------------------------------------------
 void f3d_animation_toggle(f3d_animation_t* animation, f3d_animation_direction_t direction)
 {
   if (!animation)
@@ -158,30 +230,6 @@ void f3d_animation_start(f3d_animation_t* animation, f3d_animation_direction_t d
 }
 
 //----------------------------------------------------------------------------
-void f3d_animation_stop(f3d_animation_t* animation)
-{
-  if (!animation)
-  {
-    return;
-  }
-
-  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
-  cpp_animation->stop();
-}
-
-//----------------------------------------------------------------------------
-int f3d_animation_is_playing(f3d_animation_t* animation)
-{
-  if (!animation)
-  {
-    return 0;
-  }
-
-  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
-  return cpp_animation->isPlaying() ? 1 : 0;
-}
-
-//----------------------------------------------------------------------------
 f3d_animation_direction_t f3d_animation_get_direction(f3d_animation_t* animation)
 {
   if (!animation)
@@ -193,6 +241,15 @@ f3d_animation_direction_t f3d_animation_get_direction(f3d_animation_t* animation
   const f3d::animation::Direction cpp_direction = cpp_animation->getDirection();
   return static_cast<f3d_animation_direction_t>(cpp_direction);
 }
+
+// Pop back deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#pragma warning(pop, 0)
+#endif
 
 //----------------------------------------------------------------------------
 void f3d_animation_destroy_string(const char* str)
