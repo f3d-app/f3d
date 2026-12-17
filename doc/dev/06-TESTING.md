@@ -201,11 +201,14 @@ It is supported to read file as input if needed, see other tests as examples.
 
 ## Fuzzing
 
-Requires Clang. Configure with `-DF3D_ENABLE_FUZZING=ON` and do not set `F3D_SANITIZER`.
+F3D can build it's own fuzzing binaries.
+Configure with `-DF3D_ENABLE_FUZZING=ON`, which requires Clang.
+Only glTF fuzzing is supported for now.
+The corpus is the seed. We copy testing data into it, and you can add your own files.
 
 ```bash
 cmake --build . --target FuzzGLTF
-./bin/FuzzGLTF -dict=library/testing/fuzz/gltf.dict library/testing/fuzz/corpus
+./bin/FuzzGLTF -dict=../library/testing/fuzz/gltf.dict library/testing/fuzz/corpus/gltf
 ```
 
-Leave off `-runs` and `-max_total_time` to run until you stop it. Crashes are written as `crash-*` in the working directory. Replay one with `./bin/FuzzGLTF crash-....`.
+Leave off `-runs` and `-max_total_time` to run until you stop it. Crashes are written as `crash-*` in the working directory. Replay one with `./bin/FuzzGLTF crash-.....`.

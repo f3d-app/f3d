@@ -6,13 +6,9 @@ target_compile_options(FuzzGLTF PRIVATE -fsanitize=fuzzer,address -fno-omit-fram
 target_link_options(FuzzGLTF PRIVATE -fsanitize=fuzzer,address)
 set_target_properties(FuzzGLTF PROPERTIES CXX_STANDARD 20)
 
-set(f3d_fuzz_gltf_corpus "${CMAKE_CURRENT_BINARY_DIR}/corpus")
+set(f3d_fuzz_gltf_corpus "${CMAKE_CURRENT_BINARY_DIR}/corpus/gltf")
 file(MAKE_DIRECTORY "${f3d_fuzz_gltf_corpus}")
 configure_file(
   "${F3D_SOURCE_DIR}/testing/data/BoxAnimated.gltf"
   "${f3d_fuzz_gltf_corpus}/BoxAnimated.gltf"
-  COPYONLY)
-configure_file(
-  "${CMAKE_CURRENT_SOURCE_DIR}/gltf.dict"
-  "${CMAKE_CURRENT_BINARY_DIR}/gltf.dict"
   COPYONLY)

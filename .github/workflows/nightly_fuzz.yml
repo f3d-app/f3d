@@ -1,0 +1,52 @@
+name: Nightly fuzzing
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+
+jobs:
+  cache_lfs:
+    if: github.repository == 'f3d-app/f3d'
+    runs-on: ubuntu-24.04
+    name: Update LFS data cache
+    outputs:
+      lfs_sha: ${{ steps.lfs_sha_recover.outputs.lfs_sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          path: "source"
+          fetch-depth: 1
+          lfs: false
+
+      - name: Cache LFS Data
+        id: lfs_sha_recover
+        uses: f3d-app/lfs-data-cache-action@v2
+        with:
+          cache_postfix: cache-0
+
+  gltf-fuzz:
+    needs: cache_lfs
+    if: github.repository == 'f3d-app/f3d'
+    runs-on: ubuntu-24.04
+    container: ghcr.io/f3d-app/f3d-ci
+
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: 3.5
+      CC: clang
+      CXX: clang++
+      VTK_SMP_BACKEND_IN_USE: Sequential
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          path: "source"
+          fetch-depth: 0
+          lfs: false
+
+      - name: Fuzz CI
+        uses: ./source/.github/actions/fuzz-ci
+        with:
+          versions_file: ./source/.github/workflows/versions.json
+          lfs_sha: ${{ needs.cache_lfs.outputs.lfs_sha }}
