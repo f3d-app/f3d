@@ -12,3 +12,19 @@ configure_file(
   "${F3D_SOURCE_DIR}/testing/data/BoxAnimated.gltf"
   "${f3d_fuzz_gltf_corpus}/BoxAnimated.gltf"
   COPYONLY)
+configure_file(
+  "${F3D_SOURCE_DIR}/testing/data/SimpleSkin.gltf"
+  "${f3d_fuzz_gltf_corpus}/SimpleSkin.gltf"
+  COPYONLY)
+configure_file(
+  "${F3D_SOURCE_DIR}/testing/data/Cameras.gltf"
+  "${f3d_fuzz_gltf_corpus}/Cameras.gltf"
+  COPYONLY)
+configure_file(
+  "${F3D_SOURCE_DIR}/testing/data/SimpleMorph.gltf"
+  "${f3d_fuzz_gltf_corpus}/SimpleMorph.gltf"
+  COPYONLY)
+configure_file(
+  "${F3D_SOURCE_DIR}/testing/data/red_translucent_monkey.gltf"
+  "${f3d_fuzz_gltf_corpus}/red_translucent_monkey.gltf"
+  COPYONLY)
