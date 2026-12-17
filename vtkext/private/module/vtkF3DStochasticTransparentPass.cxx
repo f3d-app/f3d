@@ -108,7 +108,7 @@ bool vtkF3DStochasticTransparentPass::PreReplaceShaderValues(std::string& vtkNot
 
       if (splatMapper && splatMapper->GetUseInstancing())
       {
-        primIdDef = "\n#define primId instanceId\n";
+        primIdDef = "\n#define primId primitiveId\n";
       }
     }
 #endif
