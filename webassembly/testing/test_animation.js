@@ -46,7 +46,10 @@ const settings = {
     anim.toggle(Module.AnimationDirection.FORWARD);
     utils.assert(anim.isPlaying(), "animation should be playing after toggle");
     anim.reset();
-    utils.assert(!anim.isPlaying(), "animation should not be playing after reset");
+    utils.assert(
+      !anim.isPlaying(),
+      "animation should not be playing after reset",
+    );
 
     // DEPRECATED
     anim.start(Module.AnimationDirection.FORWARD);
