@@ -14,7 +14,7 @@
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #elif defined(_MSC_VER)
 #pragma(warning(push))
-#pragma(warning(disable:4996))
+#pragma(warning(disable : 4996))
 #endif
 
 using namespace std::string_literals;

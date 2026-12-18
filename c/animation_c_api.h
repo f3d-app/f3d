@@ -104,7 +104,7 @@ extern "C"
    * @param animation Animation handle.
    * @param direction Animation direction.
    */
-   F3D_EXPORT void f3d_animation_toggle_animation(f3d_animation_t* animation);
+  F3D_EXPORT void f3d_animation_toggle_animation(f3d_animation_t* animation);
 
   /**
    * @brief Toggle the animation.
@@ -164,7 +164,8 @@ extern "C"
    * @param animation Animation handle.
    * @return Current animation direction.
    */
-  [[deprecated]] F3D_EXPORT f3d_animation_direction_t f3d_animation_get_direction(f3d_animation_t* animation);
+  [[deprecated]] F3D_EXPORT f3d_animation_direction_t f3d_animation_get_direction(
+    f3d_animation_t* animation);
   ///@}
 
   /**

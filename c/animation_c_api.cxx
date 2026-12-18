@@ -200,7 +200,7 @@ int f3d_animation_is_playing(f3d_animation_t* animation)
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #elif defined(_MSC_VER)
 #pragma(warning(push))
-#pragma(warning(disable:4996))
+#pragma(warning(disable : 4996))
 #endif
 
 //----------------------------------------------------------------------------

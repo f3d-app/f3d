@@ -955,42 +955,40 @@ PYBIND11_MODULE(pyf3d, module)
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #elif defined(_MSC_VER)
 #pragma(warning(push))
-#pragma(warning(disable:4996))
+#pragma(warning(disable : 4996))
 #endif
 
-  animation.def("toggle",
-             [](f3d::animation& anim, f3d::animation::Direction dir)
-             {
-                 auto warnings = pybind11::module::import("warnings");
-                 auto builtins = pybind11::module::import("builtins");
-                 warnings.attr("warn")(
-                     "toggle(direction) is deprecated, use toggle() instead.",
-                      builtins.attr("DeprecationWarning"));
+  animation
+    .def("toggle",
+      [](f3d::animation& anim, f3d::animation::Direction dir)
+      {
+        auto warnings = pybind11::module::import("warnings");
+        auto builtins = pybind11::module::import("builtins");
+        warnings.attr("warn")("toggle(direction) is deprecated, use toggle() instead.",
+          builtins.attr("DeprecationWarning"));
 
-                 anim.toggle(dir);
-             })
+        anim.toggle(dir);
+      })
     .def("start",
-             [](f3d::animation& anim, f3d::animation::Direction dir)
-             {
-                 auto warnings = pybind11::module::import("warnings");
-                 auto builtins = pybind11::module::import("builtins");
-                 warnings.attr("warn")(
-                     "start(direction) is deprecated, use start() instead.",
-                      builtins.attr("DeprecationWarning"));
+      [](f3d::animation& anim, f3d::animation::Direction dir)
+      {
+        auto warnings = pybind11::module::import("warnings");
+        auto builtins = pybind11::module::import("builtins");
+        warnings.attr("warn")("start(direction) is deprecated, use start() instead.",
+          builtins.attr("DeprecationWarning"));
 
-                 anim.start(dir);
-             })
+        anim.start(dir);
+      })
     .def("get_direction",
-             [](f3d::animation& anim)
-             {
-                 auto warnings = pybind11::module::import("warnings");
-                 auto builtins = pybind11::module::import("builtins");
-                 warnings.attr("warn")(
-                     "start(direction) is deprecated, use start() instead.",
-                      builtins.attr("DeprecationWarning"));
+      [](f3d::animation& anim)
+      {
+        auto warnings = pybind11::module::import("warnings");
+        auto builtins = pybind11::module::import("builtins");
+        warnings.attr("warn")("start(direction) is deprecated, use start() instead.",
+          builtins.attr("DeprecationWarning"));
 
-                 return anim.getDirection();
-             });
+        return anim.getDirection();
+      });
 
 // Pop back deprecation warnings
 #if defined(__clang__)
