@@ -16,7 +16,6 @@ std::vector<char> DecodeBufferView(
   const vtkGLTFDocumentLoader::BufferView::Extensions::MeshoptCompression& metaData,
   const std::vector<char>& sourceBuffer)
 {
-  assert(metaData.ByteOffset >= 0);
   assert(metaData.ByteLength > 0);
   assert(metaData.Count > 0);
   assert(metaData.ByteStride > 0);
