@@ -437,19 +437,54 @@ EMSCRIPTEN_BINDINGS(f3d)
       "toggle", +[](f3d::animation& animation) -> f3d::animation& { return animation.toggle(); },
       emscripten::return_value_policy::reference())
     .function(
-      "toggle", +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
-      { return animation.toggle(direction.as<f3d::animation::Direction>()); },
-      emscripten::return_value_policy::reference())
-    .function(
       "start", +[](f3d::animation& animation) -> f3d::animation& { return animation.start(); },
+      emscripten::return_value_policy::reference())
+    .function("stop", &f3d::animation::stop, emscripten::return_value_policy::reference())
+    .function("reset", &f3d::animation::reset, emscripten::return_value_policy::reference())
+    .function("isPlaying", &f3d::animation::isPlaying);
+
+// Hide deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#pragma(warning(push))
+#pragma(warning(disable:4996))
+#endif
+
+  emscripten::class_<f3d::animation>("Animation")
+    .function(
+      "toggle", +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
+      {
+        f3d::log::print(f3d::log::VerboseLevel::WARN, "toggle(direction) is deprecated, set the scene.animation.direction option then call toggle instead");
+        return animation.toggle(direction.as<f3d::animation::Direction>());
+      },
       emscripten::return_value_policy::reference())
     .function(
       "start", +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
-      { return animation.start(direction.as<f3d::animation::Direction>()); },
+      {
+        f3d::log::print(f3d::log::VerboseLevel::WARN, "start(direction) is deprecated, set the scene.animation.direction option then call start instead");
+        return animation.start(direction.as<f3d::animation::Direction>());
+      },
       emscripten::return_value_policy::reference())
-    .function("stop", &f3d::animation::stop, emscripten::return_value_policy::reference())
-    .function("isPlaying", &f3d::animation::isPlaying)
-    .function("getDirection", &f3d::animation::getDirection);
+    .function(
+      "getDirection", +[](f3d::animation& animation) -> f3d::animation::Direction
+      {
+        f3d::log::print(f3d::log::VerboseLevel::WARN, "getDirection is deprecated, use the scene.animation.direction option instead");
+        return animation.getDirection();
+      });
+
+// Pop back deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#pragma warning(pop, 0)
+#endif
 
   // f3d::scene
   emscripten::enum_<f3d::file_availability>("FileAvailability")
