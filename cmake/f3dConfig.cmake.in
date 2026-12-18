@@ -7,10 +7,15 @@
 #   f3d_BINDINGS_PYTHON            Will be enabled if F3D was built with python bindings
 #   f3d_BUILD_APPLICATION          Will be enabled if F3D application was built
 #   f3d_CONFIG_DIR                 Path to F3D configuration directory, can be absolute or relative
+#   f3d_MODULE_ANARI               Will be enabled if F3D was built with ANARI support
+#   f3d_MODULE_CLIP                Will be enabled if F3D was built with clipboard support
+#   f3d_MODULE_DMON                Will be enabled if F3D was built with dmon watch support
 #   f3d_MODULE_EXR                 Will be enabled if F3D was built with OpenEXR images support
 #   f3d_MODULE_FFMPEG              Will be enabled if F3D was built with FFMpeg support
 #   f3d_MODULE_MESHOPT             Will be enabled if F3D was built with meshoptimizer support
+#   f3d_MODULE_OPENXR              Will be enabled if F3D was built with OpenXR support
 #   f3d_MODULE_RAYTRACING          Will be enabled if F3D was built with raytracing support
+#   f3d_MODULE_TINYFILEDIALOGS     Will be enabled if F3D was built with open/save dialog support
 #   f3d_MODULE_UI                  Will be enabled if F3D was built with ImGui support
 #   f3d_MODULE_WEBP                Will be enabled if F3D was built with WebP images support
 #   f3d_PLUGINS_INSTALL_DIR        Path to the location to install plugins so that F3D can find them
@@ -48,10 +53,14 @@ message(STATUS "Found f3d ${PACKAGE_VERSION}")
 
 set(f3d_BUILD_APPLICATION "@F3D_BUILD_APPLICATION@")
 set(f3d_MODULE_ANARI "@F3D_MODULE_ANARI@")
-set(f3d_MODULE_RAYTRACING "@F3D_MODULE_RAYTRACING@")
+set(f3d_MODULE_CLIP "@F3D_MODULE_CLIP@")
+set(f3d_MODULE_DMON "@F3D_MODULE_DMON@")
 set(f3d_MODULE_EXR "@F3D_MODULE_EXR@")
 set(f3d_MODULE_FFMPEG "@F3D_MODULE_FFMPEG@")
 set(f3d_MODULE_MESHOPT "@F3D_MODULE_MESHOPT@")
+set(f3d_MODULE_OPENXR "@F3D_MODULE_OPENXR@")
+set(f3d_MODULE_RAYTRACING "@F3D_MODULE_RAYTRACING@")
+set(f3d_MODULE_TINYFILEDIALOGS "@F3D_MODULE_TINYFILEDIALOGS@")
 set(f3d_MODULE_UI "@F3D_MODULE_UI@")
 set(f3d_MODULE_WEBP "@F3D_MODULE_WEBP@")
 set(f3d_BINDINGS_C "@F3D_BINDINGS_C@")
