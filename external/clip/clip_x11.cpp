@@ -83,7 +83,7 @@ public:
     }
     catch (const xcb_load_failure_exception& ex)
     {
-      throw clip_exception(ex.what()); 
+      throw clip_exception(ex.what());
     }
 
     m_connection = clip_xcb_connect(nullptr, nullptr);

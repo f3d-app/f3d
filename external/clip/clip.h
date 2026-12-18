@@ -210,7 +210,7 @@ namespace clip {
   CLIP_EXTERN int get_x11_wait_timeout();
 
   /**
-   * An exception that can be thrown by the clip in case of failure
+   * An exception that can be thrown by clip in case of failure
    */
   struct clip_exception : public std::runtime_error
   {
