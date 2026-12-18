@@ -42,14 +42,17 @@ public class TestAnimation {
     anim.getCurrentName();
     anim.getName(0);
     anim.getNames();
-    anim.toggle();
-    anim.toggle(Animation.Direction.FORWARD);
-    anim.toggle(Animation.Direction.BACKWARD);
-    anim.start();
+    anim.toggleAnimation();
+    anim.startAnimation();
+    anim.stop();
+    anim.reset();
+    anim.isPlaying();
+
+    // DEPRECATED
     anim.start(Animation.Direction.FORWARD);
     anim.start(Animation.Direction.BACKWARD);
-    anim.stop();
-    anim.isPlaying();
+    anim.toggle(Animation.Direction.FORWARD);
+    anim.toggle(Animation.Direction.BACKWARD);
     anim.getDirection();
 
     engine.close();

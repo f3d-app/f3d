@@ -13,7 +13,6 @@ public class Animation {
         BACKWARD
     }
 
-
     /**
      * Load files in the scene at provided time value if they contain any animation.
      *
@@ -66,38 +65,18 @@ public class Animation {
     public native List<String> getNames();
 
     /**
-     * Toggle animation state.
+     * toggle animation.
      *
-     * @param direction animation direction
      * @return this interactor for method chaining
      */
-    public native Interactor toggle(Direction direction);
+    public native Interactor toggleAnimation();
 
     /**
-     * Toggle animation state with default forward direction.
+     * start animation.
      *
      * @return this interactor for method chaining
      */
-    public Interactor toggle() {
-        return toggle(Direction.FORWARD);
-    }
-
-    /**
-     * Start animation.
-     *
-     * @param direction animation direction
-     * @return this interactor for method chaining
-     */
-    public native Interactor start(Direction direction);
-
-    /**
-     * Start animation with default forward direction.
-     *
-     * @return this interactor for method chaining
-     */
-    public Interactor start() {
-        return start(Direction.FORWARD);
-    }
+    public native Interactor startAnimation();
 
     /**
      * Stop animation.
@@ -105,6 +84,14 @@ public class Animation {
      * @return this interactor for method chaining
      */
     public native Interactor stop();
+    public native Interactor totoAnim();
+
+    /**
+     * reset animation.
+     *
+     * @return this interactor for method chaining
+     */
+    public native Interactor reset();
 
     /**
      * Check if animation is playing.
@@ -114,10 +101,32 @@ public class Animation {
     public native boolean isPlaying();
 
     /**
+     * Toggle animation state.
+     *
+     * @deprecated use toggleAnimation() instead.
+     * @param direction animation direction
+     * @return this interactor for method chaining
+     */
+    @Deprecated
+    public native Interactor toggle(Direction direction);
+
+    /**
+     * Start animation.
+     *
+     * @deprecated use startAnimation() instead.
+     * @param direction animation direction
+     * @return this interactor for method chaining
+     */
+    @Deprecated
+    public native Interactor start(Direction direction);
+
+    /**
      * Get the current animation direction.
      *
+     * @deprecated use scene.animation.mode instead
      * @return animation direction
      */
+    @Deprecated
     public native Direction getDirection();
 
     private long mNativeAddress;
