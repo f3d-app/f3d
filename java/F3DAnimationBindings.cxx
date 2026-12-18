@@ -131,7 +131,7 @@ extern "C"
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #elif defined(_MSC_VER)
 #pragma(warning(push))
-#pragma(warning(disable:4996))
+#pragma(warning(disable : 4996))
 #endif
 
   JNIEXPORT jobject JAVA_BIND(Animation, toggle)(JNIEnv* env, jobject self, jobject direction)

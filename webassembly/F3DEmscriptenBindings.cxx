@@ -452,28 +452,36 @@ EMSCRIPTEN_BINDINGS(f3d)
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #elif defined(_MSC_VER)
 #pragma(warning(push))
-#pragma(warning(disable:4996))
+#pragma(warning(disable : 4996))
 #endif
 
   emscripten::class_<f3d::animation>("Animation")
     .function(
-      "toggle", +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
+      "toggle",
+      +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
       {
-        f3d::log::print(f3d::log::VerboseLevel::WARN, "toggle(direction) is deprecated, set the scene.animation.direction option then call toggle instead");
+        f3d::log::print(f3d::log::VerboseLevel::WARN,
+          "toggle(direction) is deprecated, set the scene.animation.direction option then call "
+          "toggle instead");
         return animation.toggle(direction.as<f3d::animation::Direction>());
       },
       emscripten::return_value_policy::reference())
     .function(
-      "start", +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
+      "start",
+      +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
       {
-        f3d::log::print(f3d::log::VerboseLevel::WARN, "start(direction) is deprecated, set the scene.animation.direction option then call start instead");
+        f3d::log::print(f3d::log::VerboseLevel::WARN,
+          "start(direction) is deprecated, set the scene.animation.direction option then call "
+          "start instead");
         return animation.start(direction.as<f3d::animation::Direction>());
       },
       emscripten::return_value_policy::reference())
     .function(
-      "getDirection", +[](f3d::animation& animation) -> f3d::animation::Direction
+      "getDirection",
+      +[](f3d::animation& animation) -> f3d::animation::Direction
       {
-        f3d::log::print(f3d::log::VerboseLevel::WARN, "getDirection is deprecated, use the scene.animation.direction option instead");
+        f3d::log::print(f3d::log::VerboseLevel::WARN,
+          "getDirection is deprecated, use the scene.animation.direction option instead");
         return animation.getDirection();
       });
 
