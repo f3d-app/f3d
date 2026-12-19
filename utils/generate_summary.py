@@ -180,20 +180,18 @@ def print_summary(
             print(" ".join(test.labels) + "\n")
 
         for output, reference in test.images:
+            diff_path = output.with_name(f"{output.stem}.diff.png")
             if output.is_file() and reference.is_file():
                 img1 = Image.open(reference).convert("RGB")
                 img2 = Image.open(output).convert("RGB")
-
                 diff = ImageChops.difference(img1, img2)
-                diff_path = output.with_name(f"{output.stem}.diff.png")
                 diff.save(diff_path)
-                baseline = image_markdown(reference, token, upload)
-                result = image_markdown(output, token, upload)
-                diff_img = image_markdown(diff_path, token, upload)
-                print("#### Images")
-                print_table(
-                    ["Baseline", "Output", "Diff"], [baseline, result, diff_img]
-                )
+
+            baseline = image_markdown(reference, token, upload)
+            result = image_markdown(output, token, upload)
+            diff_img = image_markdown(diff_path, token, upload)
+            print("#### Images")
+            print_table(["Baseline", "Output", "Diff"], [baseline, result, diff_img])
         print("#### Log")
         print(f"```\n{log}\n```")
         print("</details>\n")
