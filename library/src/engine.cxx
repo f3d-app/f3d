@@ -688,28 +688,22 @@ engine::libInformation engine::getLibInfo()
   libInfo.Modules["ANARI"] = false;
 #endif
 
-#if F3D_MODULE_RAYTRACING
-  libInfo.Modules["Raytracing"] = true;
+#if F3D_MODULE_CLIP
+  libInfo.Modules["Clip"] = true;
 #else
-  libInfo.Modules["Raytracing"] = false;
+  libInfo.Modules["Clip"] = false;
+#endif
+
+#if F3D_MODULE_DMON
+  libInfo.Modules["DMON"] = true;
+#else
+  libInfo.Modules["DMON"] = false;
 #endif
 
 #if F3D_MODULE_EXR
   libInfo.Modules["OpenEXR"] = true;
 #else
   libInfo.Modules["OpenEXR"] = false;
-#endif
-
-#if F3D_MODULE_WEBP
-  libInfo.Modules["WebP"] = true;
-#else
-  libInfo.Modules["WebP"] = false;
-#endif
-
-#if F3D_MODULE_UI
-  libInfo.Modules["ImGui"] = true;
-#else
-  libInfo.Modules["ImGui"] = false;
 #endif
 
 #if F3D_MODULE_FFMPEG
@@ -724,10 +718,34 @@ engine::libInformation engine::getLibInfo()
   libInfo.Modules["MeshOptimizer"] = false;
 #endif
 
-#if F3D_MODULE_CLIP
-  libInfo.Modules["Clip"] = true;
+#if F3D_MODULE_OPENXR
+  libInfo.Modules["OpenXR"] = true;
 #else
-  libInfo.Modules["Clip"] = false;
+  libInfo.Modules["OpenXR"] = false;
+#endif
+
+#if F3D_MODULE_RAYTRACING
+  libInfo.Modules["Raytracing"] = true;
+#else
+  libInfo.Modules["Raytracing"] = false;
+#endif
+
+#if F3D_MODULE_TINYFILEDIALOGS
+  libInfo.Modules["TinyFileDialogs"] = true;
+#else
+  libInfo.Modules["TinyFileDialogs"] = false;
+#endif
+
+#if F3D_MODULE_UI
+  libInfo.Modules["ImGui"] = true;
+#else
+  libInfo.Modules["ImGui"] = false;
+#endif
+
+#if F3D_MODULE_WEBP
+  libInfo.Modules["WebP"] = true;
+#else
+  libInfo.Modules["WebP"] = false;
 #endif
 
   const std::string vtkVersion = std::string(vtkVersion::GetVTKVersionFull());
