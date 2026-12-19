@@ -88,9 +88,10 @@ f3d example.file --output-video=- | ffmpeg -f h264 -i - video.mp4
 ### CLI Options support
 
 Exporting animation frames do not take into account the following options yet:
- - `--animation-speed-factor`
- - `--animation-mode`
- - `--animation-number-of-loops`
+
+- `--animation-speed-factor`
+- `--animation-mode`
+- `--animation-number-of-loops`
 
 ## Animation interactions
 
