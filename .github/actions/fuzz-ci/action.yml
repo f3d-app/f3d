@@ -1,0 +1,85 @@
+name: "Fuzz CI"
+description: "Build the glTF fuzzer and run it"
+inputs:
+  versions_file:
+    description: "File to recover versions from"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Check required inputs
+      shell: bash
+      run: |
+        [[ "${{ inputs.versions_file }}" ]] || { echo "versions_file is empty" ; exit 1; }
+
+    - name: Recover LFS Data
+      uses: f3d-app/lfs-data-cache-action@v2
+      with:
+        cache_postfix: cache-0
+
+    - name: Extract python version
+      id: python_ver
+      uses: f3d-app/extract-version-action@main
+      with:
+        file: ${{inputs.versions_file}}
+        name: python
+
+    - name: Install all F3D dependencies
+      uses: ./source/.github/actions/generic-dependencies
+      with:
+        versions_file: ${{inputs.versions_file}}
+        python_version: ${{steps.python_ver.outputs.extract}}
+
+    - name: Install VTK dependency
+      uses: ./source/.github/actions/vtk-install-dep
+      with:
+        versions_file: ${{inputs.versions_file}}
+
+    - name: Setup Build Directory
+      shell: bash
+      working-directory: ${{github.workspace}}
+      run: mkdir build
+
+    - name: Configure
+      shell: bash
+      working-directory: ${{github.workspace}}/build
+      run: >
+        cmake ../source
+        -Werror=dev
+        -Werror=deprecated
+        --warn-uninitialized
+        -DBUILD_TESTING=OFF
+        -DF3D_BUILD_APPLICATION=OFF
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        -DCMAKE_PREFIX_PATH:PATH=$(pwd)/../dependencies/install/
+        -DF3D_ENABLE_FUZZING=ON
+        -DF3D_MODULE_UI=OFF
+        -DF3D_PLUGIN_BUILD_HDF=OFF
+        -DF3D_STRICT_BUILD=ON
+
+    - name: Build
+      shell: bash
+      working-directory: ${{github.workspace}}/build
+      run: cmake --build . --target FuzzGLTF --parallel 2
+
+    - name: Fuzz glTF
+      shell: bash
+      working-directory: ${{github.workspace}}/build
+      run: >
+        ./bin/FuzzGLTF
+        -dict=../source/library/testing/fuzz/gltf.dict
+        -runs=200
+        -max_total_time=120
+        library/testing/fuzz/corpus/gltf
+
+    - name: Upload fuzzer findings
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: gltf-fuzz-findings
+        path: |
+          build/crash-*
+          build/leak-*
+          build/timeout-*
+        if-no-files-found: ignore
