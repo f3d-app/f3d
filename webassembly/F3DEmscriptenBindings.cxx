@@ -461,7 +461,7 @@ EMSCRIPTEN_BINDINGS(f3d)
       +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
       {
         f3d::log::print(f3d::log::VerboseLevel::WARN,
-          "toggle(direction) is deprecated, set the scene.animation.direction option then call "
+          "toggle(direction) is deprecated, set the scene.animation.mode option then call "
           "toggle instead");
         return animation.toggle(direction.as<f3d::animation::Direction>());
       },
@@ -471,7 +471,7 @@ EMSCRIPTEN_BINDINGS(f3d)
       +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
       {
         f3d::log::print(f3d::log::VerboseLevel::WARN,
-          "start(direction) is deprecated, set the scene.animation.direction option then call "
+          "start(direction) is deprecated, set the scene.animation.mode option then call "
           "start instead");
         return animation.start(direction.as<f3d::animation::Direction>());
       },
@@ -481,7 +481,7 @@ EMSCRIPTEN_BINDINGS(f3d)
       +[](f3d::animation& animation) -> f3d::animation::Direction
       {
         f3d::log::print(f3d::log::VerboseLevel::WARN,
-          "getDirection is deprecated, use the scene.animation.direction option instead");
+          "getDirection is deprecated, use the scene.animation.mode option instead");
         return animation.getDirection();
       });
 
