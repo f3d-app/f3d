@@ -379,6 +379,14 @@ The default scene always has at most one animation.
 
 Set the animation speed factor to slow, speed up or even invert animation time.
 
+### `--animation-mode` (_string_, default: `forward`)
+
+Set the animation mode to use (`forward`, `backward`, `ping_pong`: forward then backward).
+
+### `--animation-number-of-loops` (_int_)
+
+Set the number of loops the animation should do when playing it interactively.
+
 ### `--animation-time=<time>` (_double_)
 
 Set the animation time to load.

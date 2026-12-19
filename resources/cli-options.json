@@ -375,6 +375,16 @@
           "valueHelper": "<time>"
         },
         {
+          "longName": "animation-mode",
+          "helpText": "Set animation mode to use",
+          "valueHelper": "forward|backward|ping_pong"
+        },
+        {
+          "longName": "animation-number-of-loops",
+          "helpText": "Set the number of loops to run when playing animation",
+          "valueHelper": "<number>"
+        },
+        {
           "longName": "font-file",
           "helpText": "Path to a FreeType compatible font file",
           "valueHelper": "<file_path>"

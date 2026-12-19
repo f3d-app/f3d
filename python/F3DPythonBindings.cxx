@@ -924,12 +924,6 @@ PYBIND11_MODULE(pyf3d, module)
   py::class_<f3d::animation, std::unique_ptr<f3d::animation, py::nodelete>> animation(
     module, "Animation");
 
-  // f3d::animation::Direction
-  py::enum_<f3d::animation::Direction>(animation, "Direction")
-    .value("FORWARD", f3d::animation::Direction::FORWARD)
-    .value("BACKWARD", f3d::animation::Direction::BACKWARD)
-    .export_values();
-
   animation.def("load_time", &f3d::animation::loadTime)
     .def("get_time_range", &f3d::animation::getTimeRange)
     .def("get_key_frames", &f3d::animation::getKeyFrames)
@@ -937,14 +931,73 @@ PYBIND11_MODULE(pyf3d, module)
     .def("get_name", &f3d::animation::getName, py::arg("index") = std::nullopt,
       "Returns the animation at an index (defaults to current)")
     .def("get_names", &f3d::animation::getNames, "Returns all animation names")
-    .def("toggle", &f3d::animation::toggle, "Toggle the animation",
-      py::arg("direction") = f3d::animation::Direction::FORWARD)
-    .def("start", &f3d::animation::start, "Start the animation",
-      py::arg("direction") = f3d::animation::Direction::FORWARD)
+    .def("toggle", py::overload_cast<>(&f3d::animation::toggle), "Toggle the animation")
+    .def("start", py::overload_cast<>(&f3d::animation::start), "Start the animation")
     .def("stop", &f3d::animation::stop, "Stop the animation")
+    .def("reset", &f3d::animation::reset, "Reset the animation to initial state")
     .def("is_playing", &f3d::animation::isPlaying,
-      "Returns True if the animation is currently playing")
-    .def("get_direction", &f3d::animation::getDirection, "Returns the current animation direction");
+      "Returns True if the animation is currently playing");
+
+  // DEPRECATED
+
+  // f3d::animation::Direction
+  py::enum_<f3d::animation::Direction>(animation, "Direction")
+    .value("FORWARD", f3d::animation::Direction::FORWARD)
+    .value("BACKWARD", f3d::animation::Direction::BACKWARD)
+    .export_values();
+
+// Hide deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#pragma(warning(push))
+#pragma(warning(disable : 4996))
+#endif
+
+  animation
+    .def("toggle",
+      [](f3d::animation& anim, f3d::animation::Direction dir)
+      {
+        auto warnings = pybind11::module::import("warnings");
+        auto builtins = pybind11::module::import("builtins");
+        warnings.attr("warn")("toggle(direction) is deprecated, use toggle() instead.",
+          builtins.attr("DeprecationWarning"));
+
+        anim.toggle(dir);
+      })
+    .def("start",
+      [](f3d::animation& anim, f3d::animation::Direction dir)
+      {
+        auto warnings = pybind11::module::import("warnings");
+        auto builtins = pybind11::module::import("builtins");
+        warnings.attr("warn")("start(direction) is deprecated, use start() instead.",
+          builtins.attr("DeprecationWarning"));
+
+        anim.start(dir);
+      })
+    .def("get_direction",
+      [](f3d::animation& anim)
+      {
+        auto warnings = pybind11::module::import("warnings");
+        auto builtins = pybind11::module::import("builtins");
+        warnings.attr("warn")("start(direction) is deprecated, use start() instead.",
+          builtins.attr("DeprecationWarning"));
+
+        return anim.getDirection();
+      });
+
+// Pop back deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#pragma warning(pop, 0)
+#endif
 
   // f3d::scene
   py::class_<f3d::scene, std::unique_ptr<f3d::scene, py::nodelete>> scene(module, "Scene");

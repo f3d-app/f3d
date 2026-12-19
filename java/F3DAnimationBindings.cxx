@@ -93,6 +93,47 @@ extern "C"
     return CreateStringList(env, GetEngine(env, self)->getScene().getAnimation().getNames());
   }
 
+  JNIEXPORT jobject JAVA_BIND(Animation, toggleAnimation)(JNIEnv* env, jobject self)
+  {
+    GetEngine(env, self)->getScene().getAnimation().toggle();
+    return self;
+  }
+
+  JNIEXPORT jobject JAVA_BIND(Animation, startAnimation)(JNIEnv* env, jobject self)
+  {
+    GetEngine(env, self)->getScene().getAnimation().start();
+    return self;
+  }
+
+  JNIEXPORT jobject JAVA_BIND(Animation, stop)(JNIEnv* env, jobject self)
+  {
+    GetEngine(env, self)->getScene().getAnimation().stop();
+    return self;
+  }
+
+  JNIEXPORT jobject JAVA_BIND(Animation, reset)(JNIEnv* env, jobject self)
+  {
+    GetEngine(env, self)->getScene().getAnimation().reset();
+    return self;
+  }
+
+  JNIEXPORT jboolean JAVA_BIND(Animation, isPlaying)(JNIEnv* env, jobject self)
+  {
+    return GetEngine(env, self)->getScene().getAnimation().isPlaying();
+  }
+
+// Hide deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#pragma(warning(push))
+#pragma(warning(disable : 4996))
+#endif
+
   JNIEXPORT jobject JAVA_BIND(Animation, toggle)(JNIEnv* env, jobject self, jobject direction)
   {
     const f3d::animation::Direction nativeDirection = JavaDirectionToNative(env, direction);
@@ -105,17 +146,6 @@ extern "C"
     const f3d::animation::Direction nativeDirection = JavaDirectionToNative(env, direction);
     GetEngine(env, self)->getScene().getAnimation().start(nativeDirection);
     return self;
-  }
-
-  JNIEXPORT jobject JAVA_BIND(Animation, stop)(JNIEnv* env, jobject self)
-  {
-    GetEngine(env, self)->getScene().getAnimation().stop();
-    return self;
-  }
-
-  JNIEXPORT jboolean JAVA_BIND(Animation, isPlaying)(JNIEnv* env, jobject self)
-  {
-    return GetEngine(env, self)->getScene().getAnimation().isPlaying();
   }
 
   JNIEXPORT jobject JAVA_BIND(Animation, getDirection)(JNIEnv* env, jobject self)
@@ -138,4 +168,13 @@ extern "C"
 
     return env->GetStaticObjectField(enumClass, fieldID);
   }
+
+// Pop back deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#pragma warning(pop, 0)
+#endif
 }

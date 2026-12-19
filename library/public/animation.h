@@ -65,6 +65,8 @@ public:
 
   /**
    * Enumeration of animation direction.
+   * Deprecated, do not use.
+   * TODO: How to properly deprecate ?
    */
   enum class Direction : std::uint8_t
   {
@@ -75,14 +77,26 @@ public:
   /**
    * Set the animation direction in the provided direction then
    * toggle (start if stopped or stop is started) the animation.
+   * Deprecated, do not use.
    */
-  virtual animation& toggle(Direction direction = Direction::FORWARD) = 0;
+  [[deprecated]] virtual animation& toggle(Direction direction) = 0;
+
+  /**
+   * toggle (start if stopped or stop is started) the animation.
+   */
+  virtual animation& toggle() = 0;
 
   /**
    * Set the animation direction in the provided direction then
    * start the animation if not already started.
+   * Deprecated, do not use.
    */
-  virtual animation& start(Direction direction = Direction::FORWARD) = 0;
+  [[deprecated]] virtual animation& start(Direction direction) = 0;
+
+  /**
+   * start the animation if not already started.
+   */
+  virtual animation& start() = 0;
 
   /**
    * Stop the animation if playing.
@@ -90,14 +104,21 @@ public:
   virtual animation& stop() = 0;
 
   /**
+   * Reset the animation to original state, as it was before starting it.
+   */
+  virtual animation& reset() = 0;
+
+  /**
    * Return if the animation is currently playing or not
    */
   [[nodiscard]] virtual bool isPlaying() = 0;
 
   /**
-   * Return the animation direction, default is Direction::FORWARD
+   * Return Direction::BACKWARD if the scene.animation.mode is "backward"
+   * else return Direction::FORWARD
+   * Deprecated, do not use
    */
-  [[nodiscard]] virtual animation::Direction getDirection() = 0;
+  [[deprecated]] [[nodiscard]] virtual animation::Direction getDirection() = 0;
 
 protected:
   //! @cond
