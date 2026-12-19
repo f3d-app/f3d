@@ -566,6 +566,7 @@ f3d_test(NAME TestCommandScriptJumpToPreviousKeyFrame SCRIPT DATA soldier_animat
 f3d_test(NAME TestCommandScriptJumpToNextKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
 f3d_test(NAME TestCommandScriptJumpToFirstKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
 f3d_test(NAME TestCommandScriptJumpToAbsoluteKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
+f3d_test(NAME TestCommandScriptResetAnimation SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
 f3d_test(NAME TestCommandScriptSetResolution SCRIPT DATA dragon.vtu)
 f3d_test(NAME TestCommandScriptSetResolutionInvalidArgument SCRIPT DATA dragon.vtu NO_BASELINE REGEX "Command: set_resolution arg: wrong number of argument")
 if (VTK_VERSION VERSION_GREATER_EQUAL 9.5.0 AND F3D_PLUGIN_BUILD_ASSIMP AND F3D_ASSIMP_VERSION VERSION_GREATER_EQUAL "6.0.1")

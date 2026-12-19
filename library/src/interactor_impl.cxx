@@ -1346,6 +1346,11 @@ interactor& interactor_impl::initCommands()
     command_documentation_t{ "toggle_animation", "start/stop the animation" });
 
   this->addCommand(
+    "reset_animation",
+    [&](const std::vector<std::string>& args) { this->Internals->Anim.reset(); },
+    command_documentation_t{ "reset_animation", "reset the animation to initial state" });
+
+  this->addCommand(
     "toggle_animation_backward",
     [&](const std::vector<std::string>&)
     {
