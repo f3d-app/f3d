@@ -46,6 +46,7 @@
 #include <memory>
 #include <regex>
 #include <set>
+#include <span>
 #include <string>
 #include <unordered_map>
 
@@ -719,6 +720,44 @@ public:
 
   //----------------------------------------------------------------------------
   /**
+   * Check if node name appears in an array of cameras
+   */
+  bool IsCameraNode(const aiNode* node) const
+  {
+    const std::span cameras(this->Scene->mCameras, this->Scene->mNumCameras);
+    return std::ranges::any_of(
+      cameras, [node](const aiCamera* camera) { return camera->mName == node->mName; });
+  }
+
+  //----------------------------------------------------------------------------
+  /**
+   * Check if node name appears in an array of lights
+   */
+  bool IsLightNode(const aiNode* node) const
+  {
+    const std::span lights(this->Scene->mLights, this->Scene->mNumLights);
+    return std::ranges::any_of(
+      lights, [node](const aiLight* light) { return light->mName == node->mName; });
+  }
+
+  //----------------------------------------------------------------------------
+  /**
+   * Add all the nodes below the given node to the armature, except camera and light nodes
+   */
+  void AddDescendantsToArmature(const aiNode* node)
+  {
+    for (const aiNode* child : std::span(node->mChildren, node->mNumChildren))
+    {
+      if (!this->IsCameraNode(child) && !this->IsLightNode(child))
+      {
+        this->ArmatureBoneNames.emplace_back(child->mName.data);
+      }
+      this->AddDescendantsToArmature(child);
+    }
+  }
+
+  //----------------------------------------------------------------------------
+  /**
    * Build armature visualization from all bones in the scene
    */
   void BuildArmature(vtkRenderer* renderer)
@@ -731,6 +770,12 @@ public:
       {
         this->ArmatureBoneNames.emplace_back(mesh->mBones[j]->mName.data);
       }
+    }
+
+    // Workaround for models containing skeleton without meshes which is common for gamedev models
+    if (!this->Scene->HasMeshes())
+    {
+      this->AddDescendantsToArmature(this->Scene->mRootNode);
     }
 
     if (this->ArmatureBoneNames.empty())

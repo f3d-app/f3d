@@ -63,6 +63,7 @@ if("${F3D_ASSIMP_VERSION}" VERSION_GREATER_EQUAL "5.4.3")
   f3d_test(NAME TestFBXRigArmature DATA punch.fbx ARGS --animation-time=1 --armature PLUGIN assimp)
   f3d_test(NAME TestFBXRigArmatureWithOpacity DATA punch.fbx ARGS --animation-time=1 --armature --opacity=0.5 -p PLUGIN assimp)
   f3d_test(NAME TestFBXRigArmatureSphereTube DATA punch.fbx ARGS --animation-time=1 --armature --point-size=20 --line-width=5 PLUGIN assimp THRESHOLD 0.06) # Sphere and tube are slightly different on GLES
+  f3d_test(NAME TestFBXRigArmatureNoMesh DATA bare_skeleton.fbx ARGS --animation-time=0.5 --armature PLUGIN assimp)
 endif()
 
 file(COPY "${F3D_SOURCE_DIR}/plugins/assimp/configs/config.d/" DESTINATION "${CMAKE_BINARY_DIR}/${f3d_resources_dir}/configs/config_build.d")
