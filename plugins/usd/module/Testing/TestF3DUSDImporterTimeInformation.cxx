@@ -4,13 +4,19 @@
 #include <vtkNew.h>
 #include <vtkTestUtilities.h>
 
+#include <cmath>
+#include <cstdlib>
 #include <iostream>
+#include <string>
 
+namespace
+{
 bool nearlyEqual(double actual, double expected)
 {
   constexpr double tolerance = 1e-9;
   return std::isfinite(actual) && std::abs(actual - expected) <= tolerance;
-};
+}
+}
 
 int TestF3DUSDImporterTimeInformation(int vtkNotUsed(argc), char* argv[])
 {
@@ -19,19 +25,26 @@ int TestF3DUSDImporterTimeInformation(int vtkNotUsed(argc), char* argv[])
   importer->SetFileName(filename.c_str());
   importer->Update();
 
-  // not used, yet
-  int animationIndex = 0;
+  const int animationIndex = 0;
   vtkNew<vtkDoubleArray> AnimationTimeSteps;
   double timeRange[2];
   int nbTimeSteps;
 
-  bool retValue =
-    importer->GetTemporalInformation(animationIndex, timeRange, nbTimeSteps, AnimationTimeSteps);
-
-  if (!retValue)
+  if (!importer->GetTemporalInformation(animationIndex, timeRange, nbTimeSteps, AnimationTimeSteps))
   {
     std::cerr << "Method GetTemporalInformation failed\n";
     return EXIT_FAILURE;
+  }
+
+  constexpr double expectedTimeRange[2] = { 0.0, 2.0 };
+  for (int i = 0; i < 2; ++i)
+  {
+    if (!nearlyEqual(timeRange[i], expectedTimeRange[i]))
+    {
+      std::cerr << "Time range[" << i << "]: expected " << expectedTimeRange[i] << ", got "
+                << timeRange[i] << '\n';
+      return EXIT_FAILURE;
+    }
   }
 
   constexpr int expectedCount = 4;

@@ -1810,13 +1810,11 @@ public:
 
     std::vector<double> timeCodes;
 
-    if (!PXR_NS::UsdAttribute::GetUnionedTimeSamples(allAttributes, &timeCodes))
-    {
-      nbTimeSteps = 0;
-      timeSteps->SetNumberOfComponents(1);
-      timeSteps->SetNumberOfTuples(0);
-      return false;
-    }
+    const bool success = PXR_NS::UsdAttribute::GetUnionedTimeSamples(allAttributes, &timeCodes);
+
+    nbTimeSteps = static_cast<int>(timeCodes.size());
+    timeSteps->SetNumberOfComponents(1);
+    timeSteps->SetNumberOfTuples(static_cast<vtkIdType>(nbTimeSteps));
 
     nbTimeSteps = static_cast<int>(timeCodes.size());
     timeSteps->SetNumberOfComponents(1);
@@ -1828,7 +1826,7 @@ public:
       timeSteps->SetValue(static_cast<vtkIdType>(i), time);
     }
 
-    return true;
+    return success;
   }
 
   PXR_NS::UsdStageRefPtr Stage = nullptr;
