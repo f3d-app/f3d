@@ -66,7 +66,7 @@ endif()
 
 # OSMesa and EGL do not support clipboard operations, so we skip the copy-paste test for these backends.
 if (F3D_MODULE_CLIP AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
-  f3d_test(NAME TestInteractionCopyPaste DATA f3d.glb  SCRIPT INTERACTION UI THRESHOLD 0.06) #Esc;Select text;CTRL+C;CTRL+V in input;Enter
+  f3d_test(NAME TestInteractionCopyPaste DATA f3d.glb SCRIPT INTERACTION UI THRESHOLD 0.06) #Esc;Select text;CTRL+C;CTRL+V in input;Enter
 endif()
 
 # Test reflection strength change to validate shader recompilation
