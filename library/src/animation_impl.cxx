@@ -57,7 +57,8 @@ public:
         }
 
         log::warn(this->CurrentAnimMode,
-          " is an invalid animation mode. Valid modes are: ", joined.str(), ". Using ", this->CurrentAnimMode ," mode.");
+          " is an invalid animation mode. Valid modes are: ", joined.str(), ". Using ",
+          this->CurrentAnimMode, " mode.");
         this->AnimModeWarned = true;
       }
     }
