@@ -5,6 +5,8 @@
 #include <animation.h>
 #include <types.h>
 
+#include "macros.h"
+
 static std::vector<std::string> JavaListToStringVector(JNIEnv* env, jobject list)
 {
   std::vector<std::string> vec;
@@ -123,16 +125,8 @@ extern "C"
   }
 
 // Hide deprecation warnings
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(__GNUC__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma(warning(push))
-#pragma(warning(disable : 4996))
-#endif
+F3D_SILENT_WARNING_PUSH()
+F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
 
   JNIEXPORT jobject JAVA_BIND(Animation, toggle)(JNIEnv* env, jobject self, jobject direction)
   {
@@ -170,11 +164,5 @@ extern "C"
   }
 
 // Pop back deprecation warnings
-#if defined(__clang__)
-#pragma clang diagnostic pop
-#elif defined(__GNUC__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop, 0)
-#endif
+F3D_SILENT_WARNING_POP()
 }

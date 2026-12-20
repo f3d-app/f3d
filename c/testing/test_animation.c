@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "macros.h"
+
 int test_animation()
 {
   f3d_engine_autoload_plugins();
@@ -123,16 +125,8 @@ int test_animation()
   }
 
 // Hide deprecation warnings
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(__GNUC__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma(warning(push))
-#pragma(warning(disable:4996))
-#endif
+F3D_SILENT_WARNING_PUSH()
+F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
 
   f3d_animation_direction_t direction =
     f3d_animation_get_direction(anim);
@@ -166,14 +160,7 @@ int test_animation()
     return 1;
   }
 
-// Pop back deprecation warnings
-#if defined(__clang__)
-#pragma clang diagnostic pop
-#elif defined(__GNUC__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop, 0)
-#endif
+F3D_SILENT_WARNING_POP()
 
   f3d_engine_destroy(engine);
   return 0;
