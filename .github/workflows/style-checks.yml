@@ -1,5 +1,5 @@
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, labeled]
     branches:
       - master
@@ -12,15 +12,12 @@ jobs:
   style_checks:
     name: Formatting Check
     runs-on: ubuntu-latest
-    env:
-      ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
-          ref: ${{github.event.pull_request.head.ref}}
-          repository: ${{github.event.pull_request.head.repo.full_name}}
-          allow-unsafe-pr-checkout: true
+          path: "source"
           fetch-depth: 1
           lfs: false
 
