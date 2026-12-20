@@ -276,6 +276,93 @@ animation& animation_impl::reset()
 }
 
 //----------------------------------------------------------------------------
+animation& animation_impl::tick()
+{
+  assert(this->Internals->DeltaTime > 0);
+  if (this->Internals->Playing)
+  {
+    // Initialize time if not already
+    if (!this->Internals->CurrentTime.has_value())
+    {
+      this->Internals->CurrentTime = this->Internals->Options.scene.animation.mode == "backward"
+        ? this->Internals->TimeRange[1]
+        : this->Internals->TimeRange[0];
+    }
+
+    // Check if animation mode has changed
+    if (this->Internals->CurrentAnimMode != this->Internals->Options.scene.animation.mode)
+    {
+      this->Internals->UpdateCurrentAnimMode();
+    }
+
+    if (this->Internals->CurrentAnimDir == std::nullopt)
+    {
+      if (this->Internals->CurrentAnimMode == "backward")
+      {
+        this->Internals->CurrentAnimDir = -1;
+      }
+      else // forward or ping_pong
+      {
+        this->Internals->CurrentAnimDir = 1;
+      }
+    }
+
+    // Compute the deltaTime and apply it to current time
+    const double actualDeltaTime = this->Internals->DeltaTime *
+      this->Internals->Options.scene.animation.speed_factor *
+      this->Internals->CurrentAnimDir.value();
+    this->Internals->CurrentTime = this->Internals->CurrentTime.value() + actualDeltaTime;
+
+    // Check if we are looping
+    if (this->Internals->CurrentTime.value() < this->Internals->TimeRange[0] ||
+      this->Internals->CurrentTime.value() > this->Internals->TimeRange[1])
+    {
+      // Count the loop
+      // In ping_pong mode, count only when we come back
+      if (this->Internals->Options.scene.animation.mode != "ping_pong" ||
+        this->Internals->CurrentAnimDir.value() == -1)
+      {
+        this->Internals->CurrentNumberOfLoop++;
+      }
+
+      // Check if the number of loops is reached
+      if (this->Internals->Options.scene.animation.number_of_loops.has_value() &&
+        this->Internals->CurrentNumberOfLoop >=
+          this->Internals->Options.scene.animation.number_of_loops.value())
+      {
+        this->reset();
+        this->Internals->Window.render();
+        return *this;
+      }
+
+      // Handled ping pong by inverting direction and applying inverted deltaTime two times
+      if (this->Internals->Options.scene.animation.mode == "ping_pong")
+      {
+        this->Internals->CurrentAnimDir = -1 * this->Internals->CurrentAnimDir.value();
+        this->Internals->CurrentTime = this->Internals->CurrentTime.value() - 2 * actualDeltaTime;
+      }
+
+      // Check the module so that the resulting value is in range
+      auto modulo = [](double val, double mod)
+      {
+        const double remainder = fmod(val, mod);
+        return remainder < 0 ? remainder + mod : remainder;
+      };
+      this->Internals->CurrentTime.value() = this->Internals->TimeRange[0] +
+        modulo(this->Internals->CurrentTime.value() - this->Internals->TimeRange[0],
+          this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
+    }
+
+    // Load the time value
+    if (this->LoadAtTime(this->Internals->CurrentTime.value()))
+    {
+      this->Internals->Window.render();
+    }
+  }
+  return *this;
+}
+
+//----------------------------------------------------------------------------
 bool animation_impl::isPlaying()
 {
   return this->Internals->Playing;
@@ -290,6 +377,19 @@ animation::Direction animation_impl::getDirection()
 }
 
 //----------------------------------------------------------------------------
+double animation_impl::getDeltaTime()
+{
+  return this->Internals->DeltaTime;
+}
+
+//----------------------------------------------------------------------------
+animation& animation_impl::setDeltaTime(double deltaTime)
+{
+  this->Internals->DeltaTime = deltaTime;
+  return *this;
+}
+
+//----------------------------------------------------------------------------
 void animation_impl::SetImporter(vtkF3DMetaImporter* importer)
 {
   this->Internals->Importer = importer;
@@ -299,12 +399,6 @@ void animation_impl::SetImporter(vtkF3DMetaImporter* importer)
 void animation_impl::SetInteractor(interactor_impl* interactor)
 {
   this->Internals->Interactor = interactor;
-}
-
-//----------------------------------------------------------------------------
-void animation_impl::SetDeltaTime(double deltaTime)
-{
-  this->Internals->DeltaTime = deltaTime;
 }
 
 //----------------------------------------------------------------------------
@@ -363,92 +457,6 @@ void animation_impl::Uninitialize()
 
   // No animation is loaded: hide the progress bar
   this->PushAnimationProgress();
-}
-
-//----------------------------------------------------------------------------
-void animation_impl::Tick()
-{
-  assert(this->Internals->DeltaTime > 0);
-  if (this->Internals->Playing)
-  {
-    // Initialize time if not already
-    if (!this->Internals->CurrentTime.has_value())
-    {
-      this->Internals->CurrentTime = this->Internals->Options.scene.animation.mode == "backward"
-        ? this->Internals->TimeRange[1]
-        : this->Internals->TimeRange[0];
-    }
-
-    // Check if animation mode has changed
-    if (this->Internals->CurrentAnimMode != this->Internals->Options.scene.animation.mode)
-    {
-      this->Internals->UpdateCurrentAnimMode();
-    }
-
-    if (this->Internals->CurrentAnimDir == std::nullopt)
-    {
-      if (this->Internals->CurrentAnimMode == "backward")
-      {
-        this->Internals->CurrentAnimDir = -1;
-      }
-      else // forward or ping_pong
-      {
-        this->Internals->CurrentAnimDir = 1;
-      }
-    }
-
-    // Compute the deltaTime and apply it to current time
-    const double actualDeltaTime = this->Internals->DeltaTime *
-      this->Internals->Options.scene.animation.speed_factor *
-      this->Internals->CurrentAnimDir.value();
-    this->Internals->CurrentTime = this->Internals->CurrentTime.value() + actualDeltaTime;
-
-    // Check if we are looping
-    if (this->Internals->CurrentTime.value() < this->Internals->TimeRange[0] ||
-      this->Internals->CurrentTime.value() > this->Internals->TimeRange[1])
-    {
-      // Count the loop
-      // In ping_pong mode, count only when we come back
-      if (this->Internals->Options.scene.animation.mode != "ping_pong" ||
-        this->Internals->CurrentAnimDir.value() == -1)
-      {
-        this->Internals->CurrentNumberOfLoop++;
-      }
-
-      // Check if the number of loops is reached
-      if (this->Internals->Options.scene.animation.number_of_loops.has_value() &&
-        this->Internals->CurrentNumberOfLoop >=
-          this->Internals->Options.scene.animation.number_of_loops.value())
-      {
-        this->reset();
-        this->Internals->Window.render();
-        return;
-      }
-
-      // Handled ping pong by inverting direction and applying inverted deltaTime two times
-      if (this->Internals->Options.scene.animation.mode == "ping_pong")
-      {
-        this->Internals->CurrentAnimDir = -1 * this->Internals->CurrentAnimDir.value();
-        this->Internals->CurrentTime = this->Internals->CurrentTime.value() - 2 * actualDeltaTime;
-      }
-
-      // Check the module so that the resulting value is in range
-      auto modulo = [](double val, double mod)
-      {
-        const double remainder = fmod(val, mod);
-        return remainder < 0 ? remainder + mod : remainder;
-      };
-      this->Internals->CurrentTime.value() = this->Internals->TimeRange[0] +
-        modulo(this->Internals->CurrentTime.value() - this->Internals->TimeRange[0],
-          this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
-    }
-
-    // Load the time value
-    if (this->LoadAtTime(this->Internals->CurrentTime.value()))
-    {
-      this->Internals->Window.render();
-    }
-  }
 }
 
 //----------------------------------------------------------------------------

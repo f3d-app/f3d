@@ -660,8 +660,8 @@ public:
       this->CommandBuffer.reset();
     }
 
-    this->Anim.SetDeltaTime(deltaTime);
-    this->Anim.Tick();
+    this->Anim.setDeltaTime(deltaTime);
+    this->Anim.tick();
 
     vtkF3DRenderer* ren = this->Window.GetRenderer();
     ren->SetUIDeltaTime(deltaTime);
@@ -1127,7 +1127,7 @@ interactor& interactor_impl::initCommands()
     {
       check_args(args, 1, "jump_to_frame");
       const int frame = options::parse<int>(args[0]);
-      this->Internals->Anim.SetDeltaTime(this->Internals->CallbackDeltaTime);
+      this->Internals->Anim.setDeltaTime(this->Internals->CallbackDeltaTime);
       this->Internals->Anim.JumpToFrame(frame, false);
     },
     command_documentation_t{ "jump_to_frame index", "load animation at a specific frame" });
@@ -1138,7 +1138,7 @@ interactor& interactor_impl::initCommands()
     {
       check_args(args, 1, "jump_to_frame_relative");
       const int frame = options::parse<int>(args[0]);
-      this->Internals->Anim.SetDeltaTime(this->Internals->CallbackDeltaTime);
+      this->Internals->Anim.setDeltaTime(this->Internals->CallbackDeltaTime);
       this->Internals->Anim.JumpToFrame(frame, true);
     },
     command_documentation_t{
