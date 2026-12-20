@@ -416,9 +416,9 @@ EMSCRIPTEN_BINDINGS(f3d)
     .value("FORWARD", f3d::animation::Direction::FORWARD)
     .value("BACKWARD", f3d::animation::Direction::BACKWARD);
 
-// Hide deprecation warnings
-F3D_SILENT_WARNING_PUSH()
-F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
+  // Hide deprecation warnings
+  F3D_SILENT_WARNING_PUSH()
+  F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
 
   emscripten::class_<f3d::animation>("Animation")
     .function("loadTime", &f3d::animation::loadTime, emscripten::return_value_policy::reference())
@@ -476,7 +476,7 @@ F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
         return animation.getDirection();
       });
 
-F3D_SILENT_WARNING_POP()
+  F3D_SILENT_WARNING_POP()
 
   // f3d::scene
   emscripten::enum_<f3d::file_availability>("FileAvailability")
