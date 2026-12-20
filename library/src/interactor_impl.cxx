@@ -1341,8 +1341,7 @@ interactor& interactor_impl::initCommands()
       "jump_to_key_frame_relative offset", "move a number of key frames forward or backward" });
 
   this->addCommand(
-    "toggle_animation",
-    [&](const std::vector<std::string>&) { this->Internals->Anim.toggle(); },
+    "toggle_animation", [&](const std::vector<std::string>&) { this->Internals->Anim.toggle(); },
     command_documentation_t{ "toggle_animation", "start/stop the animation" });
 
   this->addCommand(

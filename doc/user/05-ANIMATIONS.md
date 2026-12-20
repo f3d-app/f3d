@@ -96,9 +96,11 @@ Exporting animation frames do not take into account the following options yet:
 ## Animation interactions
 
 - Press <kbd>W</kbd> to cycle through animations.
-- Press <kbd>Space</kbd> to play or pause animation.
-- Press <kbd>Ctrl</kbd>+<<kbd>Space</kbd> to play or pause animation in ping pong mode.
+- Press <kbd>Space</kbd> to play or pause animation forward.
+- Press <kbd>Ctrl</kbd>+<kbd>Space</kbd> to play or pause animation in ping pong mode.
 - Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> to play or pause animation backward.
+
+Note that play/pause animation control forces the animation mode, which disregard any potential usage of `--animation-mode` CLI option.
 
 See the [commands reference](07-COMMANDS.md) for commands like `jump_to_frame`, `jump_to_key_frame`, `jump_to_time` and `reset_animation`.
 

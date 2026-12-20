@@ -33,6 +33,39 @@ public:
   {
   }
 
+  void UpdateCurrentAnimMode()
+  {
+    // Set current anim mode
+    this->CurrentAnimMode = this->Options.scene.animation.mode;
+
+    // Check it is valid
+    const std::vector<std::string>& vec = this->Options.domains.scene.animation.mode.enumeration;
+    if (std::ranges::find(vec, this->CurrentAnimMode) == vec.end())
+    {
+      this->CurrentAnimMode = vec[0];
+      if (!this->AnimModeWarned)
+      {
+        // C++23 use join
+        std::ostringstream joined;
+        for (size_t i = 0; i < vec.size(); i++)
+        {
+          if (i > 0)
+          {
+            joined << ", ";
+          }
+          joined << '\"' << vec[i] << '\"';
+        }
+
+        log::warn(this->CurrentAnimMode,
+          " is an invalid animation mode. Valid modes are: ", joined.str(), ". Using ", this->CurrentAnimMode ," mode.");
+        this->AnimModeWarned = true;
+      }
+    }
+
+    // Reset anim dir
+    this->CurrentAnimDir = std::nullopt;
+  }
+
   options& Options;
   window_impl& Window;
   vtkF3DMetaImporter* Importer = nullptr;
@@ -46,6 +79,8 @@ public:
   double DeltaTime = 0;
 
   std::optional<double> CurrentTime = std::nullopt;
+  std::string CurrentAnimMode;
+  bool AnimModeWarned = false;
   std::optional<int> CurrentAnimDir = std::nullopt;
   int CurrentNumberOfLoop = 0;
 };
@@ -307,6 +342,11 @@ void animation_impl::Initialize()
     log::debug(i, ": ", this->Internals->Importer->GetAnimationName(i));
   }
 
+  if (this->Internals->CurrentAnimMode != this->Internals->Options.scene.animation.mode)
+  {
+    this->Internals->UpdateCurrentAnimMode();
+  }
+
   if (this->Internals->Options.scene.animation.autoplay)
   {
     this->start();
@@ -343,30 +383,25 @@ void animation_impl::Tick()
     }
 
     // Check if animation mode has changed
-    if (this->Internals->Options.scene.animation.mode == "forward")
+    if (this->Internals->CurrentAnimMode != this->Internals->Options.scene.animation.mode)
     {
-      this->Internals->CurrentAnimDir = 1;
+      this->Internals->UpdateCurrentAnimMode();
     }
-    else if (this->Internals->Options.scene.animation.mode == "backward")
+
+    if (this->Internals->CurrentAnimDir == std::nullopt)
     {
-      this->Internals->CurrentAnimDir = -1;
-    }
-    else if (this->Internals->Options.scene.animation.mode == "ping_pong")
-    {
-      if (this->Internals->CurrentAnimDir == std::nullopt)
+      if (this->Internals->CurrentAnimMode == "backward")
+      {
+        this->Internals->CurrentAnimDir = -1;
+      }
+      else // forward or ping_pong
       {
         this->Internals->CurrentAnimDir = 1;
       }
     }
-    else
-    {
-      log::warn(this->Internals->Options.scene.animation.mode,
-        R"( is an invalid animation mode. Valid modes are: "forward", "backward", "ping_pong". Using forward mode.)");
-      this->Internals->CurrentAnimDir = 1;
-    }
 
     // Compute the deltaTime and apply it to current time
-    double actualDeltaTime = this->Internals->DeltaTime *
+    const double actualDeltaTime = this->Internals->DeltaTime *
       this->Internals->Options.scene.animation.speed_factor *
       this->Internals->CurrentAnimDir.value();
     this->Internals->CurrentTime = this->Internals->CurrentTime.value() + actualDeltaTime;
@@ -426,7 +461,7 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   assert(this->Internals->DeltaTime > 0);
   const double frameDuration =
     (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
-  double time =
+  const double time =
     this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
   const double currentFrame = (time - this->Internals->TimeRange[0]) / frameDuration;
 

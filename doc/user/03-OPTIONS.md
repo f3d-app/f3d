@@ -382,6 +382,7 @@ Set the animation speed factor to slow, speed up or even invert animation time.
 ### `--animation-mode` (_string_, default: `forward`)
 
 Set the animation mode to use (`forward`, `backward`, `ping_pong`: forward then backward).
+Disregarded by interactive animation control, use with `--animation-autoplay`.
 
 ### `--animation-number-of-loops` (_int_)
 
