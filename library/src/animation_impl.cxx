@@ -271,11 +271,7 @@ animation& animation_impl::reset()
   this->Internals->CurrentTime = std::nullopt;
   this->Internals->CurrentAnimDir = std::nullopt;
   this->Internals->CurrentNumberOfLoop = 0;
-  if (this->LoadAtTime(this->Internals->TimeRange[0]) && !this->Internals->Window.isOffscreen())
-  {
-    // TODO is this correct?
-    this->Internals->Window.render();
-  }
+  this->LoadAtTime(this->Internals->TimeRange[0]);
   return *this;
 }
 
@@ -425,6 +421,7 @@ void animation_impl::Tick()
           this->Internals->Options.scene.animation.number_of_loops.value())
       {
         this->reset();
+        this->Internals->Window.render();
         return;
       }
 
