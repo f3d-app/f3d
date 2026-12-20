@@ -105,6 +105,7 @@ public:
 
   /**
    * Reset the animation to original state, as it was before starting it.
+   * Note that this does not trigger a render.
    */
   virtual animation& reset() = 0;
 
