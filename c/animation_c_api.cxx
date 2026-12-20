@@ -1,6 +1,7 @@
 #include "animation_c_api.h"
 
 #include "animation.h"
+#include "macros.h"
 
 #include <cstring>
 
@@ -192,16 +193,8 @@ int f3d_animation_is_playing(f3d_animation_t* animation)
 }
 
 // Hide deprecation warnings
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(__GNUC__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma(warning(push))
-#pragma(warning(disable : 4996))
-#endif
+F3D_SILENT_WARNING_PUSH()
+F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
 
 //----------------------------------------------------------------------------
 void f3d_animation_toggle(f3d_animation_t* animation, f3d_animation_direction_t direction)
@@ -242,14 +235,7 @@ f3d_animation_direction_t f3d_animation_get_direction(f3d_animation_t* animation
   return static_cast<f3d_animation_direction_t>(cpp_direction);
 }
 
-// Pop back deprecation warnings
-#if defined(__clang__)
-#pragma clang diagnostic pop
-#elif defined(__GNUC__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop, 0)
-#endif
+F3D_SILENT_WARNING_POP()
 
 //----------------------------------------------------------------------------
 void f3d_animation_destroy_string(const char* str)

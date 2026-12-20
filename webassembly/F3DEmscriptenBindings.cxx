@@ -416,6 +416,10 @@ EMSCRIPTEN_BINDINGS(f3d)
     .value("FORWARD", f3d::animation::Direction::FORWARD)
     .value("BACKWARD", f3d::animation::Direction::BACKWARD);
 
+// Hide deprecation warnings
+F3D_SILENT_WARNING_PUSH()
+F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
+
   emscripten::class_<f3d::animation>("Animation")
     .function("loadTime", &f3d::animation::loadTime, emscripten::return_value_policy::reference())
     .function(
@@ -441,21 +445,8 @@ EMSCRIPTEN_BINDINGS(f3d)
       emscripten::return_value_policy::reference())
     .function("stop", &f3d::animation::stop, emscripten::return_value_policy::reference())
     .function("reset", &f3d::animation::reset, emscripten::return_value_policy::reference())
-    .function("isPlaying", &f3d::animation::isPlaying);
-
-// Hide deprecation warnings
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(__GNUC__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma(warning(push))
-#pragma(warning(disable : 4996))
-#endif
-
-  emscripten::class_<f3d::animation>("Animation")
+    .function("isPlaying", &f3d::animation::isPlaying)
+    // DEPRECATED
     .function(
       "toggle",
       +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
@@ -485,14 +476,7 @@ EMSCRIPTEN_BINDINGS(f3d)
         return animation.getDirection();
       });
 
-// Pop back deprecation warnings
-#if defined(__clang__)
-#pragma clang diagnostic pop
-#elif defined(__GNUC__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop, 0)
-#endif
+F3D_SILENT_WARNING_POP()
 
   // f3d::scene
   emscripten::enum_<f3d::file_availability>("FileAvailability")

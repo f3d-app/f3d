@@ -947,6 +947,7 @@ PYBIND11_MODULE(pyf3d, module)
     .export_values();
 
 // Hide deprecation warnings
+// We cannot use macros.h here
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
