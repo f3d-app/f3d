@@ -13,6 +13,8 @@
 #include "video_encoder.h"
 #include "window.h"
 
+#include "macros.h"
+
 // This is needed to avoid compilation issues because the destructors are protected
 namespace emscripten::internal
 {

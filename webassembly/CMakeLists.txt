@@ -6,6 +6,7 @@ set_target_properties(f3djs PROPERTIES
   OUTPUT_NAME f3d
 )
 
+target_include_directories(f3djs PRIVATE $<BUILD_INTERFACE:${F3D_SOURCE_DIR}/library/private>)
 target_link_libraries(f3djs PRIVATE libf3d embind)
 
 target_link_options(f3djs PRIVATE
