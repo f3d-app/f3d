@@ -124,9 +124,9 @@ extern "C"
     return GetEngine(env, self)->getScene().getAnimation().isPlaying();
   }
 
-// Hide deprecation warnings
-F3D_SILENT_WARNING_PUSH()
-F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
+  // Hide deprecation warnings
+  F3D_SILENT_WARNING_PUSH()
+  F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
 
   JNIEXPORT jobject JAVA_BIND(Animation, toggle)(JNIEnv* env, jobject self, jobject direction)
   {
@@ -163,6 +163,6 @@ F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
     return env->GetStaticObjectField(enumClass, fieldID);
   }
 
-// Pop back deprecation warnings
-F3D_SILENT_WARNING_POP()
+  // Pop back deprecation warnings
+  F3D_SILENT_WARNING_POP()
 }
