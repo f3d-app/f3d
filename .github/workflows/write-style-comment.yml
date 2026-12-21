@@ -12,3 +12,56 @@ jobs:
     steps:
       - run: echo 'The Run Tests workflow passed'
 
+      - name: 'Download artifact'
+        uses: actions/download-artifact@v5
+        with:
+          name: pr_number
+          # do not extract in the workspace dir that may contain executable scripts
+          path: ${{ runner.temp }}/artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 'Comment on PR'
+        uses: actions/github-script@v8
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const temp = '${{ runner.temp }}/artifacts';
+            const issue_number_raw = fs.readFileSync(path.join(temp, 'pr_number'), 'utf8').trim();
+            const issue_number = Number(issue_number_raw);
+            if (!Number.isInteger(issue_number)) {
+              throw new Error(`Invalid PR number in pr_number artifact: "${issue_number_raw}"`);
+            }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue_number,
+              body: 'Thank you for the PR!'
+            });
+
+      - name: Delete comment
+        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        with:
+          header: style
+          delete: true
+
+      - name: Create comment
+        if: failure()
+        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        with:
+          header: style
+          message: |
+            Style Checks CI failed:
+            ```diff
+            ${{env.F3D_STYLE_DIFF}}
+            ```
+            You can copy the patch above and apply it locally with:
+
+            | Platform   | Command                                         |
+            |------------|-------------------------------------------------|
+            | X          | `xclip -o -selection clipboard \| git apply -v` |
+            | Wayland    | `wl-paste \| git apply -v`                      |
+            | Powershell | `Get-Clipboard -Raw \| git apply -v`            |
+            | macOS      | `pbpaste \| git apply -v`                       |

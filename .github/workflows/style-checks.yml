@@ -79,27 +79,3 @@ jobs:
           path: ./f3d_style_diff.patch
           name: f3d-style-checks-diff-${{ github.event.pull_request.head.ref }}
 
-      - name: Delete comment
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
-        with:
-          header: style
-          delete: true
-
-      - name: Create comment
-        if: failure()
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
-        with:
-          header: style
-          message: |
-            Style Checks CI failed:
-            ```diff
-            ${{env.F3D_STYLE_DIFF}}
-            ```
-            You can copy the patch above and apply it locally with:
-
-            | Platform   | Command                                         |
-            |------------|-------------------------------------------------|
-            | X          | `xclip -o -selection clipboard \| git apply -v` |
-            | Wayland    | `wl-paste \| git apply -v`                      |
-            | Powershell | `Get-Clipboard -Raw \| git apply -v`            |
-            | macOS      | `pbpaste \| git apply -v`                       |
