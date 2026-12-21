@@ -211,9 +211,9 @@ cmake --build . --target FuzzGLTF
 ./bin/FuzzGLTF -dict=../library/testing/fuzz/gltf.dict -runs=200 -max_total_time=120 library/testing/fuzz/corpus/gltf
 ```
 
-- `-dict` is the glTF token list.
-- `-runs=200` stops after 200 inputs.
-- `-max_total_time=120` stops after 120 seconds.
-- The last argument is the seed directory.
-- Leave off `-runs` and `-max_total_time` to run until you stop it. It also stops when an input crashes.
-- Crashes are written as `crash-*` in the working directory. Replay one with `./bin/FuzzGLTF crash-....`.
+- `-dict`: point to the glTF token list.
+- `-runs`: number of runs before stopping. If not specified, just keep running. A crash still stops the run.
+- `-max_total_time`: maximum time to run. If not specified, no time limit.
+- The positional argument is the corpus seed directory.
+
+Crashes are written as `crash-*` in the working directory. You can replay a crash with `./bin/FuzzGLTF crash-....` for analysis.
