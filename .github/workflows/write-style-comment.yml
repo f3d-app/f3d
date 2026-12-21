@@ -32,8 +32,12 @@ jobs:
 
       - name: Recover PR number and diff
         run: |
-          echo "F3D_PR_NUMBER=${cat ${{ runner.temp }}/artifacts/pr_number}" >> $GITHUB_ENV
-          echo "F3D_STYLE_DIFF${cat ${{ runner.temp }}/artifacts/f3d_style_diff.patch}" >> $GITHUB_ENV
+          f3d_pr_number=`cat ${{ runner.temp }}/artifacts/pr_number`
+          echo $f3d_pr_number
+          f3d_style_diff=`cat ${{ runner.temp }}/artifacts/f3d_style_diff.patch`
+          echo $f3d_style_diff
+          echo "F3D_PR_NUMBER=$f3d_pr_number=" >> $GITHUB_ENV
+          echo "F3D_STYLE_DIFF=$f3d_style_diff=" >> $GITHUB_ENV
 
       - name: Delete comment
         uses: marocchino/sticky-pull-request-comment@v4.0.0
