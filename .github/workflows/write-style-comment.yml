@@ -6,7 +6,7 @@ on:
       - completed
 
 jobs:
-  on-success:
+  write-style-comment:
     runs-on: ubuntu-latest
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     steps:
@@ -32,8 +32,8 @@ jobs:
 
       - name: Recover PR number and diff
         run: |
-          echo "F3D_PR_NUMBER=`cat ${{ runner.temp }}/artifacts/pr_number`" >> $GITHUB_ENV
-          echo "F3D_STYLE_DIFF=`cat ${{ runner.temp }}/artifacts/f3d_style_diff.patch`" >> $GITHUB_ENV
+          echo "F3D_PR_NUMBER=${cat ${{ runner.temp }}/artifacts/pr_number}" >> $GITHUB_ENV
+          echo "F3D_STYLE_DIFF${cat ${{ runner.temp }}/artifacts/f3d_style_diff.patch}" >> $GITHUB_ENV
 
       - name: Delete comment
         uses: marocchino/sticky-pull-request-comment@v4.0.0
