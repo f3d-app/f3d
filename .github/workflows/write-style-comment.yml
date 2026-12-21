@@ -2,7 +2,6 @@ name: Write Style Comment
 on:
   workflow_run:
     workflows: ["Style Checks"]
-    branches: [main]
     types: 
       - completed
 

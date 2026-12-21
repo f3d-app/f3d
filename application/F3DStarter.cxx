@@ -1648,7 +1648,8 @@ int F3DStarter::Start(int argc, char** argv)
 
   f3d::log::debug("========== Configuring engine ==========");
 
-  const double deltaTime = 1.0 / this->Internals->AppOptions.FrameRate;
+  const double deltaTime = 
+    1.0 / this->Internals->AppOptions.FrameRate;
 
   if (this->Internals->AppOptions.NoRender)
   {
