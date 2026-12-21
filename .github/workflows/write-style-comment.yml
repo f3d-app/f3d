@@ -12,7 +12,16 @@ jobs:
     steps:
       - run: echo 'The Run Tests workflow passed'
 
-      - name: 'Download artifact'
+      - name: 'Download style diff'
+        uses: actions/download-artifact@v5
+        with:
+          name: f3d-style-diff-patch
+          # do not extract in the workspace dir that may contain executable scripts
+          path: ${{ runner.temp }}/artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 'Download PR number'
         uses: actions/download-artifact@v5
         with:
           name: pr_number
