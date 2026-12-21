@@ -2,15 +2,14 @@ name: Write Style Comment
 on:
   workflow_run:
     workflows: ["Style Checks"]
-    types: 
+    types:
       - completed
 
 jobs:
   write-style-comment:
     runs-on: ubuntu-latest
     steps:
-
-      - name: 'Download PR number'
+      - name: "Download PR number"
         uses: actions/download-artifact@v5
         with:
           name: pr_number
@@ -31,7 +30,7 @@ jobs:
           header: style
           delete: true
 
-      - name: 'Download style diff'
+      - name: "Download style diff"
         if: ${{ github.event.workflow_run.conclusion == 'failure' }}
         uses: actions/download-artifact@v5
         with:
