@@ -8,18 +8,7 @@ on:
 jobs:
   write-style-comment:
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     steps:
-      - run: echo 'The Run Tests workflow passed'
-
-      - name: 'Download style diff'
-        uses: actions/download-artifact@v5
-        with:
-          name: f3d-style-diff-patch
-          # do not extract in the workspace dir that may contain executable scripts
-          path: ${{ runner.temp }}/artifacts
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 'Download PR number'
         uses: actions/download-artifact@v5
@@ -34,8 +23,6 @@ jobs:
         run: |
           pr_number=`cat ${{ runner.temp }}/artifacts/pr_number`
           echo "F3D_PR_NUMBER=$pr_number" >> $GITHUB_ENV
-          diff=`cat ${{ runner.temp }}/artifacts/f3d_style_diff.patch`
-          printf 'F3D_STYLE_DIFF<<EOF\n%s\nEOF\n' "$diff" >> "$GITHUB_ENV"
 
       - name: Delete comment
         uses: marocchino/sticky-pull-request-comment@v4.0.0
@@ -44,8 +31,24 @@ jobs:
           header: style
           delete: true
 
+      - name: 'Download style diff'
+        if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+        uses: actions/download-artifact@v5
+        with:
+          name: f3d-style-diff-patch
+          # do not extract in the workspace dir that may contain executable scripts
+          path: ${{ runner.temp }}/artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Recover style diff
+        if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+        run: |
+          diff=`cat ${{ runner.temp }}/artifacts/f3d_style_diff.patch`
+          printf 'F3D_STYLE_DIFF<<EOF\n%s\nEOF\n' "$diff" >> "$GITHUB_ENV"
+
       - name: Create comment
-        if: failure()
+        if: ${{ github.event.workflow_run.conclusion == 'failure' }}
         uses: marocchino/sticky-pull-request-comment@v4.0.0
         with:
           number_force: ${{env.F3D_PR_NUMBER}}
