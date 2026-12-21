@@ -24,8 +24,6 @@ const settings = {
       "First KeyFrame should be 0.7999999999999999",
     );
 
-    anim.loadTime(0.5);
-
     utils.assert(anim.getName() == "stand", "getAnimationName returns name");
     utils.assert(anim.getName(1) == "dead", "getAnimationName returns name");
 
@@ -84,6 +82,9 @@ const settings = {
       "animation should be playing backward",
     );
     anim.stop();
+
+    // Must be at the end for the baseline
+    anim.loadTime(0.5);
   },
 };
 
