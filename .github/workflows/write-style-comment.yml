@@ -1,0 +1,15 @@
+name: Write Style Comment
+on:
+  workflow_run:
+    workflows: ["Style Checks"]
+    branches: [main]
+    types: 
+      - completed
+
+jobs:
+  on-success:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    steps:
+      - run: echo 'The Run Tests workflow passed'
+
