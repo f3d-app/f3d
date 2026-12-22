@@ -119,7 +119,7 @@ public:
    * else return Direction::FORWARD
    * Deprecated, do not use
    */
-  F3D_DEPRECATED [[nodiscard]] virtual animation::Direction getDirection() = 0;
+  [[nodiscard]] F3D_DEPRECATED virtual animation::Direction getDirection() = 0;
 
 protected:
   //! @cond
