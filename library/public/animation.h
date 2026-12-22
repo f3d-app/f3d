@@ -79,7 +79,7 @@ public:
    * toggle (start if stopped or stop is started) the animation.
    * Deprecated, do not use.
    */
-  [[deprecated]] virtual animation& toggle(Direction direction) = 0;
+  F3D_DEPRECATED virtual animation& toggle(Direction direction) = 0;
 
   /**
    * toggle (start if stopped or stop is started) the animation.
@@ -91,7 +91,7 @@ public:
    * start the animation if not already started.
    * Deprecated, do not use.
    */
-  [[deprecated]] virtual animation& start(Direction direction) = 0;
+  F3D_DEPRECATED virtual animation& start(Direction direction) = 0;
 
   /**
    * start the animation if not already started.
@@ -119,7 +119,7 @@ public:
    * else return Direction::FORWARD
    * Deprecated, do not use
    */
-  [[deprecated]] [[nodiscard]] virtual animation::Direction getDirection() = 0;
+  F3D_DEPRECATED [[nodiscard]] virtual animation::Direction getDirection() = 0;
 
 protected:
   //! @cond
