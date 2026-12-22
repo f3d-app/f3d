@@ -119,3 +119,138 @@ When making changes to the `default_versions.json` file, continuous integration 
 The pull request cannot be merged without this. This also requires running the `cache` part of the CI, which can only be triggered by maintainers.
 
 Continuous integration is code, like the rest of F3D. You are welcome to fix or improve it!
+
+## Deprecation
+
+F3D follows the principle of semantic versionning, which mean new minor releases do not break API nor it introduces breaking changes.
+Only major release can introduce breaking change, which are highlighted in a dedicated migration guide.
+
+Covered by this are:
+ - the libf3d API
+ - the libf3d options names and associated behaviors
+ - the F3D application CLI options
+
+ Interactions are NOT covered by this and it is possible that an interaction changes from a minor version to another, however we try to minimize such changes.
+
+ We have dedicated process to deprecate:
+
+### libf3d API
+
+To deprecate a libf3d API, use the `F3D_DEPRECATED` macro from `export.h`, both in C++ API and C bindings, like this:
+
+```c++
+  /**
+   * Method doc
+   * Deprecated, do not use, use methodNew instead
+   */
+  F3D_DEPRECATED virtual class& methodOld() = 0;
+```
+
+In python bindings, use deprecation warnings at runtime, like this:
+
+```c++
+    .def("method_old",
+      [](f3d::class& c)
+      {
+        auto warnings = pybind11::module::import("warnings");
+        auto builtins = pybind11::module::import("builtins");
+        warnings.attr("warn")("method_old is deprecated, use method_new() instead.",
+          builtins.attr("DeprecationWarning"));
+        return c.method_old();
+      });
+```
+
+In webassembly binding, just log a warning, like this:
+
+```c++
+    .function(
+      "methodOld",
+      +[](f3d::class& c)
+      {
+        f3d::log::print(f3d::log::VerboseLevel::WARN,
+          "methodOld is deprecated, use methodNew instead");
+        return c.methodOld();
+      });
+```
+
+In java bindings, use `@Deprecated` like this:
+
+```java
+    /**
+     * Method doc
+     *
+     * @deprecated use methodNew instead
+     */
+    @Deprecated
+    public native methodOld();
+```
+
+The implementation of the deprecated methods themselves can either call the new method or rely on the deprecated C++ old method.
+In that second case, it requires using the silent warning macro from `macros.h`, like this:
+
+```c++
+  F3D_SILENT_WARNING_PUSH()
+  F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
+
+// Deprecated implementation
+
+  F3D_SILENT_WARNING_POP()
+```
+
+Note that using this macro in python bindings is not possible, in that case use the classic cross platform macro block, like this:
+
+```c++
+// Hide deprecation warnings
+// We cannot use macros.h here
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#pragma(warning(push))
+#pragma(warning(disable : 4996))
+#endif
+
+// Deprecated implementation
+
+// Pop back deprecation warnings
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#pragma warning(pop, 0)
+#endif
+```
+
+### libf3d options
+
+To deprecate a libf3d option, just use the dedicated `deprecated` attribute, like this:
+
+```json
+"option_old": {
+  "type": "bool",
+    "default_value": "false",
+    "deprecated": "use foo.option_new instead"
+},
+```
+
+Of course, the implementation must still support the deprecated option properly, but it will warn at compilation time automatically.
+
+### F3D CLI options
+
+To deprecate a F3D CLI option, declare it normally in `cli-options.json` but add a `(deprecated)` mention in the doc.
+Then in `F3DStarter.cxx`, `F3DStarter::F3DInternals::UpdateOptions`, handle the deprecated CLI option like this:
+
+```c++
+// handle deprecated options
+if (key == "cli_option_old")
+{
+  f3d::log::warn(
+    "Option `cli_option_old' is deprecated, use 'cli_option_new' instead");
+  libOptions.option_new = "whatever"; // Proper support of the deprecated option
+  continue;
+}
+```
