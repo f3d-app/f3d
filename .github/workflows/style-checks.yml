@@ -79,15 +79,16 @@ jobs:
           name: f3d-style-diff-patch
 
       - name: Save PR number
-        if: failure()
+        if: always()
         env:
           PR_NUMBER: ${{ github.event.number }}
         run: |
           mkdir -p ./pr
           echo $PR_NUMBER > ./pr/pr_number
 
-      - uses: actions/upload-artifact@v4
-        if: failure()
+      - name: Upload PR number
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: pr_number
           path: pr/
