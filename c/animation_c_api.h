@@ -113,7 +113,7 @@ extern "C"
    * @param direction Animation direction.
    * Deprecated, do not use.
    */
-  [[deprecated]] F3D_EXPORT void f3d_animation_toggle(
+  F3D_DEPRECATED F3D_EXPORT void f3d_animation_toggle(
     f3d_animation_t* animation, f3d_animation_direction_t direction);
 
   /**
@@ -131,7 +131,7 @@ extern "C"
    * @param animation Animation handle.
    * @param direction Animation direction.
    */
-  [[deprecated]] F3D_EXPORT void f3d_animation_start(
+  F3D_DEPRECATED F3D_EXPORT void f3d_animation_start(
     f3d_animation_t* animation, f3d_animation_direction_t direction);
 
   /**
@@ -164,7 +164,7 @@ extern "C"
    * @param animation Animation handle.
    * @return Current animation direction.
    */
-  [[deprecated]] F3D_EXPORT f3d_animation_direction_t f3d_animation_get_direction(
+  F3D_DEPRECATED F3D_EXPORT f3d_animation_direction_t f3d_animation_get_direction(
     f3d_animation_t* animation);
   ///@}
 
