@@ -1,0 +1,67 @@
+name: Write Style Comment
+on:
+  workflow_run:
+    workflows: ["Style Checks"]
+    types:
+      - completed
+
+jobs:
+  write-style-comment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Download PR number"
+        uses: actions/download-artifact@v5
+        with:
+          name: pr_number
+          # do not extract in the workspace dir that may contain executable scripts
+          path: ${{ runner.temp }}/artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Recover PR number and diff
+        run: |
+          pr_number=`cat ${{ runner.temp }}/artifacts/pr_number`
+          echo "F3D_PR_NUMBER=$pr_number" >> $GITHUB_ENV
+
+      - name: Delete comment
+        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        with:
+          number_force: ${{env.F3D_PR_NUMBER}}
+          header: style
+          delete: true
+
+      - name: "Download style diff"
+        if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+        uses: actions/download-artifact@v5
+        with:
+          name: f3d-style-diff-patch
+          # do not extract in the workspace dir that may contain executable scripts
+          path: ${{ runner.temp }}/artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Recover style diff
+        if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+        run: |
+          diff=`cat ${{ runner.temp }}/artifacts/f3d_style_diff.patch`
+          printf 'F3D_STYLE_DIFF<<EOF\n%s\nEOF\n' "$diff" >> "$GITHUB_ENV"
+
+      - name: Create comment
+        if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        with:
+          number_force: ${{env.F3D_PR_NUMBER}}
+          header: style
+          message: |
+            Style Checks CI failed:
+            ```diff
+            ${{env.F3D_STYLE_DIFF}}
+            ```
+            You can copy the patch above and apply it locally with:
+
+            | Platform   | Command                                         |
+            |------------|-------------------------------------------------|
+            | X          | `xclip -o -selection clipboard \| git apply -v` |
+            | Wayland    | `wl-paste \| git apply -v`                      |
+            | Powershell | `Get-Clipboard -Raw \| git apply -v`            |
+            | macOS      | `pbpaste \| git apply -v`                       |

@@ -1,5 +1,5 @@
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, labeled]
     branches:
       - master
@@ -12,15 +12,11 @@ jobs:
   style_checks:
     name: Formatting Check
     runs-on: ubuntu-latest
-    env:
-      ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
-          ref: ${{github.event.pull_request.head.ref}}
-          repository: ${{github.event.pull_request.head.repo.full_name}}
-          allow-unsafe-pr-checkout: true
           fetch-depth: 1
           lfs: false
 
@@ -74,36 +70,24 @@ jobs:
         run: |
           diff="$(git diff)"
           echo "$diff" > ./f3d_style_diff.patch
-          printf 'F3D_STYLE_DIFF<<EOF\n%s\nEOF\n' "$diff" >> "$GITHUB_ENV"
 
       - name: Upload diff as an artifact
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           path: ./f3d_style_diff.patch
-          name: f3d-style-checks-diff-${{ github.event.pull_request.head.ref }}
+          name: f3d-style-diff-patch
 
-      - name: Delete comment
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
-        with:
-          header: style
-          delete: true
-
-      - name: Create comment
+      - name: Save PR number
         if: failure()
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
-        with:
-          header: style
-          message: |
-            Style Checks CI failed:
-            ```diff
-            ${{env.F3D_STYLE_DIFF}}
-            ```
-            You can copy the patch above and apply it locally with:
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+        run: |
+          mkdir -p ./pr
+          echo $PR_NUMBER > ./pr/pr_number
 
-            | Platform   | Command                                         |
-            |------------|-------------------------------------------------|
-            | X          | `xclip -o -selection clipboard \| git apply -v` |
-            | Wayland    | `wl-paste \| git apply -v`                      |
-            | Powershell | `Get-Clipboard -Raw \| git apply -v`            |
-            | macOS      | `pbpaste \| git apply -v`                       |
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: pr_number
+          path: pr/
