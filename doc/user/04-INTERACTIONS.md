@@ -14,6 +14,7 @@ Interact with the displayed data directly in the window:
 - Hold <kbd>Ctrl</kbd>, then _Move the mouse wheel_ to zoom in/out to mouse position.
 - _Click and drag_ with the _middle_ mouse button to translate the camera.
 - _Click_ with the _middle_ mouse button to center the camera on the point under the cursor (hold <kbd>Shift</kbd> to allow forward or backward movement).
+- Hold <kbd>Shift</kbd> then _Click_ with the _left_ mouse button to center the camera on the point under the cursor (also hold <kbd>Ctrl</kbd> to allow forward or backward movement).
 
 > [!NOTE]
 > When playing an animation with a scene camera, camera interactions are locked.
