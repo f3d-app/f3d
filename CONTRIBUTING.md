@@ -122,17 +122,18 @@ Continuous integration is code, like the rest of F3D. You are welcome to fix or 
 
 ## Deprecation
 
-F3D follows the principle of semantic versionning, which mean new minor releases do not break API nor it introduces breaking changes.
+F3D follows the principle of semantic versioning, which mean new minor releases do not break API nor it introduces breaking changes.
 Only major release can introduce breaking change, which are highlighted in a dedicated migration guide.
 
 Covered by this are:
- - the libf3d API
- - the libf3d options names and associated behaviors
- - the F3D application CLI options
 
- Interactions are NOT covered by this and it is possible that an interaction changes from a minor version to another, however we try to minimize such changes.
+- the libf3d API
+- the libf3d options names and associated behaviors
+- the F3D application CLI options
 
- We have dedicated process to deprecate:
+Interactions are NOT covered by this and it is possible that an interaction changes from a minor version to another, however we try to minimize such changes.
+
+We have dedicated process to deprecate:
 
 ### libf3d API
 
