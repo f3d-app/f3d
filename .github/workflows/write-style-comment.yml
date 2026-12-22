@@ -24,7 +24,7 @@ jobs:
           echo "F3D_PR_NUMBER=$pr_number" >> $GITHUB_ENV
 
       - name: Delete comment
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           number_force: ${{env.F3D_PR_NUMBER}}
           header: style
@@ -48,7 +48,7 @@ jobs:
 
       - name: Create comment
         if: ${{ github.event.workflow_run.conclusion == 'failure' }}
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           number_force: ${{env.F3D_PR_NUMBER}}
           header: style
