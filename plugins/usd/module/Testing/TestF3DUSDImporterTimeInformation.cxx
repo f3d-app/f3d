@@ -1,6 +1,7 @@
 #include "vtkF3DUSDImporter.h"
 
 #include <vtkDoubleArray.h>
+#include <vtkMathUtilities.h>
 #include <vtkNew.h>
 #include <vtkTestUtilities.h>
 
@@ -8,15 +9,6 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
-
-namespace
-{
-bool nearlyEqual(double actual, double expected)
-{
-  constexpr double tolerance = 1e-9;
-  return std::isfinite(actual) && std::abs(actual - expected) <= tolerance;
-}
-}
 
 int TestF3DUSDImporterTimeInformation(int vtkNotUsed(argc), char* argv[])
 {
@@ -39,7 +31,8 @@ int TestF3DUSDImporterTimeInformation(int vtkNotUsed(argc), char* argv[])
   constexpr double expectedTimeRange[2] = { 0.0, 2.0 };
   for (int i = 0; i < 2; ++i)
   {
-    if (!nearlyEqual(timeRange[i], expectedTimeRange[i]))
+
+    if (!vtkMathUtilities::NearlyEqual(timeRange[i], expectedTimeRange[i]))
     {
       std::cerr << "Time range[" << i << "]: expected " << expectedTimeRange[i] << ", got "
                 << timeRange[i] << '\n';
@@ -72,7 +65,8 @@ int TestF3DUSDImporterTimeInformation(int vtkNotUsed(argc), char* argv[])
   for (int i = 0; i < expectedCount; ++i)
   {
     const double actual = AnimationTimeSteps->GetValue(i);
-    if (!nearlyEqual(actual, expectedTimeSteps[i]))
+
+    if (!vtkMathUtilities::NearlyEqual(actual, expectedTimeSteps[i]))
     {
       std::cerr << "Time step " << i << ": expected " << expectedTimeSteps[i] << ", got " << actual
                 << '\n';

@@ -1804,17 +1804,11 @@ public:
     for (const PXR_NS::UsdPrim& prim : this->Stage->Traverse())
     {
       const PXR_NS::UsdAttributeVector primAttributes = prim.GetAttributes();
-
       allAttributes.insert(allAttributes.end(), primAttributes.begin(), primAttributes.end());
     }
 
     std::vector<double> timeCodes;
-
     const bool success = PXR_NS::UsdAttribute::GetUnionedTimeSamples(allAttributes, &timeCodes);
-
-    nbTimeSteps = static_cast<int>(timeCodes.size());
-    timeSteps->SetNumberOfComponents(1);
-    timeSteps->SetNumberOfTuples(static_cast<vtkIdType>(nbTimeSteps));
 
     nbTimeSteps = static_cast<int>(timeCodes.size());
     timeSteps->SetNumberOfComponents(1);
