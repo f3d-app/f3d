@@ -591,6 +591,14 @@ bool vtkF3DMetaImporter::Update()
         pss.Mapper->SetAnisotropic(originalSplatMapper->GetAnisotropic());
         pss.Mapper->SetScaleArray(originalSplatMapper->GetScaleArray());
         pss.Mapper->SetRotationArray(originalSplatMapper->GetRotationArray());
+
+        // Remove VTK SH support from the original splat mapper to avoid conflicts with the point
+        // sprites mapper https://gitlab.kitware.com/vtk/vtk/-/merge_requests/14246
+#if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 7, 20261222)
+        originalSplatMapper->SetSHDegree1Array(nullptr);
+        originalSplatMapper->SetSHDegree2Array(nullptr);
+        originalSplatMapper->SetSHDegree3Array(nullptr);
+#endif
       }
 
 #if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 7, 20261016)
