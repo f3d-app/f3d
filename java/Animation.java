@@ -95,9 +95,7 @@ public class Animation {
      *
      * @return this interactor for method chaining
      */
-    public Interactor start() {
-        return start(Direction.FORWARD);
-    }
+    public native Interactor start();
 
     /**
      * Stop animation.
