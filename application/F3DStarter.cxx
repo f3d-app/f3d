@@ -1995,39 +1995,46 @@ int F3DStarter::Start(int argc, char** argv)
       if (outputTemplate.hasVariable(std::regex("frame(:.*)?")))
       {
         f3d::animation& anim = this->Internals->Engine->getScene().getAnimation();
-
-        const auto [minTime, maxTime] = anim.getTimeRange();
-
-        const double startTime = this->Internals->AppOptions.AnimationTime.value_or(minTime);
-        const double endTime = maxTime;
-        const double duration = endTime - startTime;
-        const int count = duration > 0
-          ? static_cast<int>(std::ceil(duration * this->Internals->AppOptions.FrameRate)) + 1
-          : 1;
-
-        if (count == 1)
+        if (anim.count() == 0)
         {
-          f3d::log::warn("No animation available or animation has zero duration, outputting single "
-                         "frame");
-        }
-
-        const double timeStep = 1.0 / this->Internals->AppOptions.FrameRate;
-
-        f3d::log::info(
-          "Saving ", count, " animation frame(s) from time ", startTime, " to ", endTime);
-
-        for (int frame = 0; frame < count; ++frame)
-        {
-          const double currentTime = startTime + frame * timeStep;
-          anim.loadTime(currentTime);
-
-          if (!this->Internals->renderAndSave(window, outputTemplate, renderToStdout, frame))
+          f3d::log::warn("No animation available, outputting single frame");
+          if (!this->Internals->renderAndSave(window, outputTemplate, renderToStdout, 0))
           {
             return EXIT_FAILURE;
           }
         }
+        else
+        {
+          // Setup nomber of loops if not set 
+          bool resetNbLoop = false;
+          f3d::options& options = this->Internals->Engine->getOptions();
+          if (!options.scene.animation.number_of_loops.has_value())
+          {
+            options.scene.animation.number_of_loops = 1;
+            resetNbLoop = true;
+          }
 
-        f3d::log::info("Saved ", count, " animation frame(s)");
+          // Animate and save each frame
+          anim.setDeltaTime(1.0 / this->Internals->AppOptions.FrameRate);
+          anim.start();
+          size_t count = 0;
+          while(anim.isPlaying())
+          {
+            anim.tick();
+            if (!this->Internals->renderAndSave(window, outputTemplate, renderToStdout, count))
+            {
+              return EXIT_FAILURE;
+            }
+            count++;
+          }
+          f3d::log::info(
+            "Saved ", count, " animation frame(s)");
+
+          if (resetNbLoop)
+          {
+             options.scene.animation.number_of_loops = std::nullopt;
+          }
+        }
       }
       else
       {
