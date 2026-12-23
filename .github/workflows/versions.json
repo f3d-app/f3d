@@ -135,8 +135,8 @@
     "version": "v1.3.2",
     "min_version": "v1.2.13"
   },
-  "vtk_commit_sha": "8a59c849cd0c00aa59a86fae8739a2561b703003",
-  "docker_timestamp": "20261217_0",
+  "vtk_commit_sha": "abd27ed7e99fcf5e23cfc0a22dddcd5462670213",
+  "docker_timestamp": "20261223_0",
   "global_cache_index": "3",
   "vtk_matrix": "['commit', 'v9.7.2', 'v9.6.2', 'v9.5.2']"
 }
