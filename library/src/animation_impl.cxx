@@ -67,6 +67,14 @@ public:
     this->CurrentAnimDir = std::nullopt;
   }
 
+  void RequestRender()
+  {
+    if (this->Interactor)
+    {
+      this->Interactor->requestRender();
+    }
+  }
+
   options& Options;
   window_impl& Window;
   vtkF3DMetaImporter* Importer = nullptr;
@@ -421,7 +429,7 @@ void animation_impl::Tick()
           this->Internals->Options.scene.animation.number_of_loops.value())
       {
         this->reset();
-        this->Internals->Window.render();
+        this->Internals->RequestRender();
         return;
       }
 
@@ -446,7 +454,7 @@ void animation_impl::Tick()
     // Load the time value
     if (this->LoadAtTime(this->Internals->CurrentTime.value()))
     {
-      this->Internals->Window.render();
+      this->Internals->RequestRender();
     }
   }
 }
@@ -483,7 +491,7 @@ void animation_impl::JumpToFrame(int frame, bool relative)
 
   if (this->LoadAtTime(this->Internals->CurrentTime.value()))
   {
-    this->Internals->Window.render();
+    this->Internals->RequestRender();
   }
 }
 
@@ -496,7 +504,7 @@ void animation_impl::JumpToTime(double timeValue, bool relative)
 
   if (this->LoadAtTime(target))
   {
-    this->Internals->Window.render();
+    this->Internals->RequestRender();
   }
 }
 
@@ -540,7 +548,7 @@ void animation_impl::JumpToKeyFrame(int keyFrame, bool relative)
 
   if (this->LoadAtTime(this->Internals->CurrentTime.value()))
   {
-    this->Internals->Window.render();
+    this->Internals->RequestRender();
   }
 }
 
