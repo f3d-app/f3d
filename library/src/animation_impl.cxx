@@ -99,12 +99,15 @@ animation_impl::~animation_impl() = default;
 animation& animation_impl::loadTime(double timeValue)
 {
   assert(this->Internals->Importer);
-  this->Internals->CurrentTime = timeValue;
-  this->Internals->CurrentNumberOfLoop = 0;
+
   if (this->LoadAtTime(timeValue))
   {
     scene_impl::DisplayAllInfo(this->Internals->Importer, this->Internals->Window);
   }
+
+  // Reset nLoop
+  this->Internals->CurrentNumberOfLoop = 0;
+
   return *this;
 }
 
@@ -373,13 +376,8 @@ void animation_impl::Tick()
   assert(this->Internals->DeltaTime > 0);
   if (this->Internals->Playing)
   {
-    // Initialize time if not already
-    if (!this->Internals->CurrentTime.has_value())
-    {
-      this->Internals->CurrentTime = this->Internals->Options.scene.animation.mode == "backward"
-        ? this->Internals->TimeRange[1]
-        : this->Internals->TimeRange[0];
-    }
+    // Initialize time
+    double time = this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : this->Internals->Options.scene.animation.mode == "backward" ? this->Internals->TimeRange[1] : this->Internals->TimeRange[0];
 
     // Check if animation mode has changed
     if (this->Internals->CurrentAnimMode != this->Internals->Options.scene.animation.mode)
@@ -403,7 +401,7 @@ void animation_impl::Tick()
     const double actualDeltaTime = this->Internals->DeltaTime *
       this->Internals->Options.scene.animation.speed_factor *
       this->Internals->CurrentAnimDir.value();
-    this->Internals->CurrentTime = this->Internals->CurrentTime.value() + actualDeltaTime;
+    time += actualDeltaTime;
 
     // Check if we are looping
     if (this->Internals->CurrentTime.value() < this->Internals->TimeRange[0] ||
@@ -431,7 +429,7 @@ void animation_impl::Tick()
       if (this->Internals->Options.scene.animation.mode == "ping_pong")
       {
         this->Internals->CurrentAnimDir = -1 * this->Internals->CurrentAnimDir.value();
-        this->Internals->CurrentTime = this->Internals->CurrentTime.value() - 2 * actualDeltaTime;
+        time -= 2 * actualDeltaTime;
       }
 
       // Check the module so that the resulting value is in range
@@ -440,13 +438,12 @@ void animation_impl::Tick()
         const double remainder = fmod(val, mod);
         return remainder < 0 ? remainder + mod : remainder;
       };
-      this->Internals->CurrentTime = this->Internals->TimeRange[0] +
-        modulo(this->Internals->CurrentTime.value() - this->Internals->TimeRange[0],
-          this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
+      time = this->Internals->TimeRange[0] +
+        modulo(time - this->Internals->TimeRange[0], this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
     }
 
     // Load the time value
-    if (this->LoadAtTime(this->Internals->CurrentTime.value()))
+    if (this->LoadAtTime(time))
     {
       this->Internals->Window.render();
     }
@@ -461,7 +458,7 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   assert(this->Internals->DeltaTime > 0);
   const double frameDuration =
     (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
-  const double time =
+  double time =
     this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
   const double currentFrame = (time - this->Internals->TimeRange[0]) / frameDuration;
 
@@ -479,15 +476,16 @@ void animation_impl::JumpToFrame(int frame, bool relative)
     nextFrame = (this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration;
   }
 
-  this->Internals->CurrentTime = this->Internals->TimeRange[0] +
+  time = this->Internals->TimeRange[0] +
     (nextFrame * this->Internals->DeltaTime *
       this->Internals->Options.scene.animation.speed_factor);
-  this->Internals->CurrentNumberOfLoop = 0;
-
-  if (this->LoadAtTime(this->Internals->CurrentTime.value()))
+  if (this->LoadAtTime(time))
   {
     this->Internals->Window.render();
   }
+
+  // Reset nLoop
+  this->Internals->CurrentNumberOfLoop = 0;
 }
 
 //----------------------------------------------------------------------------
@@ -498,12 +496,14 @@ void animation_impl::JumpToTime(double timeValue, bool relative)
   const double time =
     this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
   const double target = relative ? time + timeValue : timeValue;
-  this->Internals->CurrentTime = target;
   this->Internals->CurrentNumberOfLoop = 0;
   if (this->LoadAtTime(target))
   {
     this->Internals->Window.render();
   }
+
+  // Reset nLoop
+  this->Internals->CurrentNumberOfLoop = 0;
 }
 
 //----------------------------------------------------------------------------
@@ -542,12 +542,15 @@ void animation_impl::JumpToKeyFrame(int keyFrame, bool relative)
     }
   }
 
-  this->Internals->CurrentTime = this->Internals->AnimationTimeSteps->GetValue(nextKeyFrame);
+  double time = this->Internals->AnimationTimeSteps->GetValue(nextKeyFrame);
   this->Internals->CurrentNumberOfLoop = 0;
-  if (this->LoadAtTime(this->Internals->CurrentTime.value()))
+  if (this->LoadAtTime(time))
   {
     this->Internals->Window.render();
   }
+
+  // Reset nLoop
+  this->Internals->CurrentNumberOfLoop = 0;
 }
 
 //----------------------------------------------------------------------------
