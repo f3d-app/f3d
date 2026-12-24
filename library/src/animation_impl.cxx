@@ -99,6 +99,8 @@ animation_impl::~animation_impl() = default;
 animation& animation_impl::loadTime(double timeValue)
 {
   assert(this->Internals->Importer);
+  this->Internals->CurrentTime = timeValue;
+  this->Internals->CurrentNumberOfLoop = 0;
   if (this->LoadAtTime(timeValue))
   {
     scene_impl::DisplayAllInfo(this->Internals->Importer, this->Internals->Window);
@@ -438,7 +440,7 @@ void animation_impl::Tick()
         const double remainder = fmod(val, mod);
         return remainder < 0 ? remainder + mod : remainder;
       };
-      this->Internals->CurrentTime.value() = this->Internals->TimeRange[0] +
+      this->Internals->CurrentTime = this->Internals->TimeRange[0] +
         modulo(this->Internals->CurrentTime.value() - this->Internals->TimeRange[0],
           this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
     }
@@ -480,6 +482,7 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   this->Internals->CurrentTime = this->Internals->TimeRange[0] +
     (nextFrame * this->Internals->DeltaTime *
       this->Internals->Options.scene.animation.speed_factor);
+  this->Internals->CurrentNumberOfLoop = 0;
 
   if (this->LoadAtTime(this->Internals->CurrentTime.value()))
   {
@@ -492,8 +495,11 @@ void animation_impl::JumpToTime(double timeValue, bool relative)
 {
   this->PrepareForAnimationIndices();
 
-  const double target = relative ? this->Internals->CurrentTime.value() + timeValue : timeValue;
-
+  const double time =
+    this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
+  const double target = relative ? time + timeValue : timeValue;
+  this->Internals->CurrentTime = target;
+  this->Internals->CurrentNumberOfLoop = 0;
   if (this->LoadAtTime(target))
   {
     this->Internals->Window.render();
@@ -537,7 +543,7 @@ void animation_impl::JumpToKeyFrame(int keyFrame, bool relative)
   }
 
   this->Internals->CurrentTime = this->Internals->AnimationTimeSteps->GetValue(nextKeyFrame);
-
+  this->Internals->CurrentNumberOfLoop = 0;
   if (this->LoadAtTime(this->Internals->CurrentTime.value()))
   {
     this->Internals->Window.render();
