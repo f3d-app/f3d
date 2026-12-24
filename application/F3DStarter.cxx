@@ -2018,9 +2018,8 @@ int F3DStarter::Start(int argc, char** argv)
           anim.setDeltaTime(1.0 / this->Internals->AppOptions.FrameRate);
           anim.start();
           size_t count = 0;
-          while(anim.isPlaying())
+          while(anim.tick().isPlaying())
           {
-            anim.tick();
             if (!this->Internals->renderAndSave(window, outputTemplate, renderToStdout, count))
             {
               return EXIT_FAILURE;

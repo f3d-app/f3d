@@ -317,6 +317,7 @@ animation& animation_impl::tick()
     }
     // Apply it to current time
     this->Internals->CurrentTime = this->Internals->CurrentTime.value() + actualDeltaTime;
+    log::debug("Animation ticking at time: ", this->Internals->CurrentTime.value());
 
     // Check if we are looping
     if (this->Internals->CurrentTime.value() < this->Internals->TimeRange[0] ||
@@ -335,6 +336,7 @@ animation& animation_impl::tick()
         this->Internals->CurrentNumberOfLoop >=
           this->Internals->Options.scene.animation.number_of_loops.value())
       {
+        log::debug("Number of loop: ", this->Internals->Options.scene.animation.number_of_loops.value(), " reached, reseting animation");
         this->reset();
         this->Internals->Window.render();
         return *this;
@@ -359,6 +361,7 @@ animation& animation_impl::tick()
     }
 
     // Load the time value
+    log::debug("Loading time: ", this->Internals->CurrentTime.value());
     if (this->LoadAtTime(this->Internals->CurrentTime.value()))
     {
       this->Internals->Window.render();
