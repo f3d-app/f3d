@@ -2122,32 +2122,10 @@ int F3DStarter::Start(int argc, char** argv)
           f3d::log::debug("Video packet received, size: ", packet->getPacketSize());
         });
 
-      f3d::animation& anim = this->Internals->Engine->getScene().getAnimation();
-      const auto [minTime, maxTime] = anim.getTimeRange();
 
-      const double startTime = this->Internals->AppOptions.AnimationTime.value_or(minTime);
-      const double endTime = maxTime;
-      const double duration = endTime - startTime;
-      const int count = duration > 0
-        ? static_cast<int>(std::ceil(duration * this->Internals->AppOptions.FrameRate)) + 1
-        : 1;
-
-      if (count == 1)
+      auto& intern = this->Internals;
+      auto animVideoSave = [&window, &encoder, &renderToStdout](int frame)
       {
-        f3d::log::warn("No animation available or animation has zero duration, outputting single "
-                       "frame");
-      }
-
-      const double timeStep = 1.0 / this->Internals->AppOptions.FrameRate;
-
-      f3d::log::info(
-        "Saving ", count, " animation frame(s) from time ", startTime, " to ", endTime);
-
-      for (int frame = 0; frame < count; ++frame)
-      {
-        const double currentTime = startTime + frame * timeStep;
-        anim.loadTime(currentTime);
-
         window.render();
 
         auto videoFrame = window.getVideoFrame();
@@ -2161,11 +2139,15 @@ int F3DStarter::Start(int argc, char** argv)
           std::this_thread::sleep_for(std::chrono::milliseconds(10));
           // LCOV_EXCL_STOP
         }
+        return true;
+      };
+
+      if (!F3DInternals::saveAnimation(this->Internals->Engine->getScene().getAnimation(), this->Internals->Engine->getOptions(), this->Internals->AppOptions.FrameRate, animVideoSave))
+      {
+        return EXIT_FAILURE;
       }
 
       encoder->flush();
-
-      f3d::log::info("Saved ", count, " animation frame(s)");
 
       if (this->Internals->FilesGroups.size() > 1)
       {
