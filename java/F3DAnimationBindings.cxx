@@ -95,13 +95,13 @@ extern "C"
     return CreateStringList(env, GetEngine(env, self)->getScene().getAnimation().getNames());
   }
 
-  JNIEXPORT jobject JAVA_BIND(Animation, toggleAnimation)(JNIEnv* env, jobject self)
+  JNIEXPORT jobject JAVA_BIND_OVERLOAD(Animation, toggle)(JNIEnv* env, jobject self)
   {
     GetEngine(env, self)->getScene().getAnimation().toggle();
     return self;
   }
 
-  JNIEXPORT jobject JAVA_BIND(Animation, startAnimation)(JNIEnv* env, jobject self)
+  JNIEXPORT jobject JAVA_BIND_OVERLOAD(Animation, start, )(JNIEnv* env, jobject self)
   {
     GetEngine(env, self)->getScene().getAnimation().start();
     return self;
@@ -128,14 +128,14 @@ extern "C"
   F3D_SILENT_WARNING_PUSH()
   F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
 
-  JNIEXPORT jobject JAVA_BIND(Animation, toggle)(JNIEnv* env, jobject self, jobject direction)
+  JNIEXPORT jobject JAVA_BIND(Animation, toggle, Lapp_f3d_F3D_Animation_00024Direction_2)(JNIEnv* env, jobject self, jobject direction)
   {
     const f3d::animation::Direction nativeDirection = JavaDirectionToNative(env, direction);
     GetEngine(env, self)->getScene().getAnimation().toggle(nativeDirection);
     return self;
   }
 
-  JNIEXPORT jobject JAVA_BIND(Animation, start)(JNIEnv* env, jobject self, jobject direction)
+  JNIEXPORT jobject JAVA_BIND_OVERLOAD(Animation, start, Lapp_f3d_F3D_Animation_00024Direction_2)(JNIEnv* env, jobject self, jobject direction)
   {
     const f3d::animation::Direction nativeDirection = JavaDirectionToNative(env, direction);
     GetEngine(env, self)->getScene().getAnimation().start(nativeDirection);

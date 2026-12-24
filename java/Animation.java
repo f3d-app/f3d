@@ -69,14 +69,14 @@ public class Animation {
      *
      * @return this interactor for method chaining
      */
-    public native Interactor toggleAnimation();
+    public native Interactor toggle();
 
     /**
      * start animation.
      *
      * @return this interactor for method chaining
      */
-    public native Interactor startAnimation();
+    public native Interactor start();
 
     /**
      * Stop animation.
@@ -84,7 +84,6 @@ public class Animation {
      * @return this interactor for method chaining
      */
     public native Interactor stop();
-    public native Interactor totoAnim();
 
     /**
      * reset animation.
@@ -103,7 +102,7 @@ public class Animation {
     /**
      * Toggle animation state.
      *
-     * @deprecated use toggleAnimation() instead.
+     * @deprecated use toggle() instead.
      * @param direction animation direction
      * @return this interactor for method chaining
      */
@@ -113,7 +112,7 @@ public class Animation {
     /**
      * Start animation.
      *
-     * @deprecated use startAnimation() instead.
+     * @deprecated use start() instead.
      * @param direction animation direction
      * @return this interactor for method chaining
      */

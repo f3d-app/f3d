@@ -42,8 +42,8 @@ public class TestAnimation {
     anim.getCurrentName();
     anim.getName(0);
     anim.getNames();
-    anim.toggleAnimation();
-    anim.startAnimation();
+    anim.toggle();
+    anim.start();
     anim.stop();
     anim.reset();
     anim.isPlaying();
