@@ -100,10 +100,16 @@ extern "C"
     return self;
   }
 
-  JNIEXPORT jobject JAVA_BIND(Animation, start)(JNIEnv* env, jobject self, jobject direction)
+  JNIEXPORT jobject JAVA_BIND_OVERLOAD(Animation, start, Lapp_f3d_F3D_Animation_00024Direction_2)(JNIEnv* env, jobject self, jobject direction)
   {
     const f3d::animation::Direction nativeDirection = JavaDirectionToNative(env, direction);
     GetEngine(env, self)->getScene().getAnimation().start(nativeDirection);
+    return self;
+  }
+
+  JNIEXPORT jobject JAVA_BIND_OVERLOAD(Animation, start, )(JNIEnv* env, jobject self)
+  {
+    GetEngine(env, self)->getScene().getAnimation().start();
     return self;
   }
 

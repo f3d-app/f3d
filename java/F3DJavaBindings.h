@@ -13,6 +13,8 @@
 
 #define JAVA_BIND(Cls, Func) JNICALL Java_app_f3d_F3D_##Cls##_##Func
 
+#define JAVA_BIND_OVERLOAD(Cls, Func, Sig) JNICALL Java_app_f3d_F3D_##Cls##_##Func##__##Sig
+
 // Same as JAVA_BIND but for a method of a nested class (00024 is the JNI encoding of the '$' scope
 // separator, e.g. Engine$State)
 #define JAVA_SCOPED_BIND(Cls, Nested, Func) JNICALL Java_app_f3d_F3D_##Cls##_00024##Nested##_##Func
