@@ -27,18 +27,6 @@ Press <kbd>Space</kbd> to play or pause the current animation.
 <img width="1024" alt="F3D window with all animations selected" src="https://media.githubusercontent.com/media/f3d-app/f3d-website/refs/heads/main/docs/user/animation_4.png" />
 "All animations" plays all animations at the same time when the file format supports it.
 
-## Command-line options
-
-Control F3D animation behavior from the command-line with these options.
-
-| Options                      | Default             | Description                                          |
-| ---------------------------- | ------------------- | ---------------------------------------------------- |
-| \-\-animation\-indices       |                     | Select the animations to play.                       |
-| \-\-animation\-indices=-1    |                     | Play all animations at once (only if supported)      |
-| \-\-animation\-speed\-factor | Time Unit = Seconds | Adjust time unit.                                    |
-| \-\-frame\-rate              | 60 FPS              | Adjust animation (and others components) frame rate. |
-| \-\-animation\-time          |                     | Load a specific time value on start.                 |
-
 ## Export animation frames
 
 ### Images sequence

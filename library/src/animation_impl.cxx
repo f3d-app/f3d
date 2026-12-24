@@ -377,7 +377,9 @@ void animation_impl::Tick()
   if (this->Internals->Playing)
   {
     // Initialize time
-    double time = this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : this->Internals->Options.scene.animation.mode == "backward" ? this->Internals->TimeRange[1] : this->Internals->TimeRange[0];
+    double time = this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value()
+      : this->Internals->Options.scene.animation.mode == "backward" ? this->Internals->TimeRange[1]
+                                                                    : this->Internals->TimeRange[0];
 
     // Check if animation mode has changed
     if (this->Internals->CurrentAnimMode != this->Internals->Options.scene.animation.mode)
@@ -439,7 +441,8 @@ void animation_impl::Tick()
         return remainder < 0 ? remainder + mod : remainder;
       };
       time = this->Internals->TimeRange[0] +
-        modulo(time - this->Internals->TimeRange[0], this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
+        modulo(time - this->Internals->TimeRange[0],
+          this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
     }
 
     // Load the time value
