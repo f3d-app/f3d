@@ -498,7 +498,7 @@ public:
   {
     std::stringstream cameraMetadata;
     {
-      const auto state = Engine->getWindow().getCamera().getState();
+      const auto state = this->Engine->getWindow().getCamera().getState();
       const auto vec3toJson = [](const std::array<double, 3>& v)
       {
         std::stringstream ss;
@@ -523,8 +523,8 @@ public:
   bool renderAndSave(f3d::window& window, const f3d::utils::string_template& outputTemplate,
     bool toStdout, std::optional<int> frame = std::nullopt)
   {
-    f3d::image img = window.renderToImage(AppOptions.NoBackground);
-    addOutputImageMetadata(img);
+    f3d::image img = window.renderToImage(this->AppOptions.NoBackground);
+    this->addOutputImageMetadata(img);
 
     if (toStdout)
     {
@@ -534,7 +534,7 @@ public:
     }
     else
     {
-      const fs::path outputPath = finalizeFilenameTemplate(outputTemplate, frame);
+      const fs::path outputPath = this->finalizeFilenameTemplate(outputTemplate, frame);
       try
       {
         img.save(outputPath);
@@ -545,6 +545,48 @@ public:
         return false;
       }
       f3d::log::debug("Output image saved to ", outputPath);
+    }
+    return true;
+  }
+
+  static bool saveAnimation(f3d::animation& anim, f3d::options& opt, double frameRate, auto saveFunc)
+  {
+    if (anim.count() == 0)
+    {
+      f3d::log::warn("No animation available, saving single frame");
+      if (!saveFunc(0))
+      {
+        return false;
+      }
+    }
+    else
+    {
+      // Setup nomber of loops if not set
+      bool resetNbLoop = false;
+      if (!opt.scene.animation.number_of_loops.has_value())
+      {
+        opt.scene.animation.number_of_loops = 1;
+        resetNbLoop = true;
+      }
+
+      // Animate and save each frame
+      anim.setDeltaTime(1.0 / frameRate);
+      anim.start();
+      size_t count = 0;
+      while(anim.tick().isPlaying())
+      {
+        if (!saveFunc(count))
+        {
+          return false;
+        }
+        count++;
+      }
+      f3d::log::info("Saved ", count, " animation frame(s)");
+
+      if (resetNbLoop)
+      {
+        opt.scene.animation.number_of_loops = std::nullopt;
+      }
     }
     return true;
   }
@@ -1994,45 +2036,15 @@ int F3DStarter::Start(int argc, char** argv)
 
       if (outputTemplate.hasVariable(std::regex("frame(:.*)?")))
       {
-        f3d::animation& anim = this->Internals->Engine->getScene().getAnimation();
-        if (anim.count() == 0)
+        auto& intern = this->Internals;
+        auto animScrenshotSave = [&intern, &window, &outputTemplate, &renderToStdout](int frame)
         {
-          f3d::log::warn("No animation available, outputting single frame");
-          if (!this->Internals->renderAndSave(window, outputTemplate, renderToStdout, 0))
-          {
-            return EXIT_FAILURE;
-          }
-        }
-        else
+          return intern->renderAndSave(window, outputTemplate, renderToStdout, frame);
+        };
+
+        if (!F3DInternals::saveAnimation(this->Internals->Engine->getScene().getAnimation(), this->Internals->Engine->getOptions(), this->Internals->AppOptions.FrameRate, animScrenshotSave))
         {
-          // Setup nomber of loops if not set 
-          bool resetNbLoop = false;
-          f3d::options& options = this->Internals->Engine->getOptions();
-          if (!options.scene.animation.number_of_loops.has_value())
-          {
-            options.scene.animation.number_of_loops = 1;
-            resetNbLoop = true;
-          }
-
-          // Animate and save each frame
-          anim.setDeltaTime(1.0 / this->Internals->AppOptions.FrameRate);
-          anim.start();
-          size_t count = 0;
-          while(anim.tick().isPlaying())
-          {
-            if (!this->Internals->renderAndSave(window, outputTemplate, renderToStdout, count))
-            {
-              return EXIT_FAILURE;
-            }
-            count++;
-          }
-          f3d::log::info(
-            "Saved ", count, " animation frame(s)");
-
-          if (resetNbLoop)
-          {
-             options.scene.animation.number_of_loops = std::nullopt;
-          }
+          return EXIT_FAILURE;
         }
       }
       else
