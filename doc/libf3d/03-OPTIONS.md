@@ -54,12 +54,6 @@ By default, play infinitely.
 
 CLI: `--animation-number-of-loops`.
 
-### `scene.animation.time` (_double_, optional, **on load**)
-
-Set the animation time to load.
-
-CLI: `--animation-time`.
-
 ### `scene.camera.index` (_int_, optional, **on load**, index domain: dynamic )
 
 Select the scene camera to use when available in the file.
