@@ -406,8 +406,7 @@ void animation_impl::Tick()
     time += actualDeltaTime;
 
     // Check if we are looping
-    if (time < this->Internals->TimeRange[0] ||
-      time > this->Internals->TimeRange[1])
+    if (time < this->Internals->TimeRange[0] || time > this->Internals->TimeRange[1])
     {
       // Count the loop
       // In ping_pong mode, count only when we come back
