@@ -669,8 +669,8 @@ public:
 
     // Only force full renders while TAA is accumulating samples.
     const auto* pass = vtkF3DRenderPass::SafeDownCast(ren->GetPass());
-    const bool forceRender = this->Options.render.effect.antialiasing.mode == "taa" &&
-      (!pass || !pass->IsTAAComplete());
+    const bool forceRender =
+      this->Options.render.effect.antialiasing.mode == "taa" && (!pass || !pass->IsTAAComplete());
 
     if (this->RenderRequested || forceRender)
     {
