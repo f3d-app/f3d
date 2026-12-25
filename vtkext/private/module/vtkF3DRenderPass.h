@@ -101,6 +101,11 @@ public:
 
   static vtkInformationIntegerKey* RENDER_UI_ONLY();
 
+  /**
+   * Return whether the current TAA history has reached its sample limit.
+   */
+  bool IsTAAComplete() const;
+
 protected:
   vtkF3DRenderPass() = default;
   ~vtkF3DRenderPass() override = default;

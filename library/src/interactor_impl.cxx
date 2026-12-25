@@ -16,6 +16,7 @@
 
 #include "vtkF3DInteractorEventRecorder.h"
 #include "vtkF3DInteractorStyle.h"
+#include "vtkF3DRenderPass.h"
 #include "vtkF3DRenderer.h"
 #include "vtkF3DUIActor.h"
 #include "vtkF3DUIObserver.h"
@@ -666,9 +667,10 @@ public:
     ren->SetUIDeltaTime(deltaTime);
     ren->SetTotalTime(ren->GetTotalTime() + deltaTime);
 
-    // Determine if we need a full render or just a UI render
-    // At the moment, only TAA requires a full render each frame
-    const bool forceRender = this->Options.render.effect.antialiasing.mode == "taa";
+    // Only force full renders while TAA is accumulating samples.
+    const auto* pass = vtkF3DRenderPass::SafeDownCast(ren->GetPass());
+    const bool forceRender = this->Options.render.effect.antialiasing.mode == "taa" &&
+      (!pass || !pass->IsTAAComplete());
 
     if (this->RenderRequested || forceRender)
     {

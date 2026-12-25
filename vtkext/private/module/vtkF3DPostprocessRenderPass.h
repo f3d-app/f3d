@@ -67,6 +67,14 @@ public:
   vtkSetMacro(UseTAA, bool);
 
   /**
+   * Return whether TAA has finished accumulating samples for the current view.
+   */
+  bool IsTAAComplete() const
+  {
+    return this->UseTAA && this->HistoryIteration >= MaxHistoryIterations;
+  }
+
+  /**
    * Reset the iterations count of the accumulation.
    */
   void ResetIterations()
@@ -135,6 +143,7 @@ private:
   vtkSmartPointer<vtkTextureObject> HistoryTexture;
   vtkSmartPointer<vtkTextureObject> ResultTexture;
   vtkSmartPointer<vtkOpenGLFramebufferObject> FrameBufferObject;
+  static constexpr int MaxHistoryIterations = 1024;
   int HistoryIteration = 0;
 
   std::shared_ptr<vtkOpenGLQuadHelper> QuadHelper;

@@ -567,8 +567,22 @@ void vtkF3DRenderPass::FilterProps(const vtkRenderState* s)
 }
 
 // ----------------------------------------------------------------------------
+bool vtkF3DRenderPass::IsTAAComplete() const
+{
+  return this->PostprocessPass && this->PostprocessPass->IsTAAComplete();
+}
+
+// ----------------------------------------------------------------------------
 void vtkF3DRenderPass::UpdateJitter(int width, int height)
 {
+  // Explicit renders can still occur after accumulation has finished.
+  if (this->IsTAAComplete())
+  {
+    this->TAAPass->SetJitter(0.0f, 0.0f);
+    this->TAADepthPass->SetJitter(0.0f, 0.0f);
+    return;
+  }
+
   const float haltonX = this->NextHaltonValue<0>();
   const float haltonY = this->NextHaltonValue<1>();
   const float jitter[2] = { ((haltonX - 0.5f) / width) * 2.0f, ((haltonY - 0.5f) / height) * 2.0f };

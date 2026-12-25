@@ -131,6 +131,7 @@ void vtkF3DPostprocessRenderPass::ReleaseGraphicsResources(vtkWindow* w)
   {
     this->HistoryTexture->ReleaseGraphicsResources(w);
     this->HistoryTexture = nullptr;
+    this->ResetIterations();
   }
 
   if (this->ResultTexture)
@@ -286,7 +287,7 @@ void vtkF3DPostprocessRenderPass::Render(const vtkRenderState* s)
   }
 
   std::swap(this->HistoryTexture, this->ResultTexture);
-  this->HistoryIteration = std::min(this->HistoryIteration + 1, 1024);
+  this->HistoryIteration = std::min(this->HistoryIteration + 1, MaxHistoryIterations);
 
   vtkOpenGLCheckErrorMacro("failed after Render");
 }
