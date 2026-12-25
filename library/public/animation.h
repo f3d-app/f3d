@@ -130,13 +130,18 @@ public:
    * Get the current deltaTime used when advancing the animation or loading a frame
    * 0 by default.
    */
-  [[nodiscard]] virtual double getDeltaTime() = 0;
+  [[nodiscard]] virtual double getDeltaTime() const = 0;
 
   /**
    * Set the deltaTime to use when advancing the animation or loading a frame
    * Note the interactor::start(deltaTime) and interactor::triggerEventLoop(deltaTime) also set this
    */
   virtual animation& setDeltaTime(double deltaTime) = 0;
+
+  /**
+   * Return the current animation time in seconds, if any
+   */
+  [[nodiscard]] std::optional<double> getCurrentTime() const;
 
 protected:
   //! @cond

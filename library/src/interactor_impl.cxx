@@ -640,7 +640,7 @@ public:
 
     if (this->EventLoopUserCallback)
     {
-      std::optional<double> time = this->Anim.GetCurrentTime();
+      std::optional<double> time = this->Anim.getCurrentTime();
       this->EventLoopUserCallback({ .animationTime = time.has_value() ? time.value() : 0.0 });
     }
 

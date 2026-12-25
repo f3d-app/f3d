@@ -50,8 +50,9 @@ public:
   bool isPlaying() override;
   animation::Direction getDirection() override;
   animation& tick() override;
-  double getDeltaTime() override;
+  double getDeltaTime() const override;
   animation& setDeltaTime(double deltaTime) override;
+  std::optional<double> getCurrentTime() const;
   ///@}
 
   /**
@@ -88,12 +89,6 @@ public:
    * This modifies the scene.animation.index option
    */
   void CycleAnimation();
-
-  /**
-   * Implementation only API
-   * Return the current animation time in seconds, if any
-   */
-  std::optional<double> GetCurrentTime() const;
 
   /**
    * Implementation only API
