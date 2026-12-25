@@ -445,7 +445,24 @@ void vtkF3DRenderer::InitializeUpDirection(const std::vector<double>& upVec)
   cam->SetFocalPoint(0.0, 0.0, 0.0);
   cam->SetPosition(pos);
   cam->SetViewUp(this->UpDirection);
+  this->CameraOrbitAngle = 0.0;
   this->UpDirectionConfigured = true;
+}
+
+//----------------------------------------------------------------------------
+void vtkF3DRenderer::SetCameraOrbitAngle(double angle)
+{
+  vtkCamera* camera = this->GetActiveCamera();
+  const double* focalPoint = camera->GetFocalPoint();
+
+  vtkNew<vtkTransform> transform;
+  transform->Translate(focalPoint);
+  transform->RotateWXYZ(angle - this->CameraOrbitAngle, this->UpDirection);
+  transform->Translate(-focalPoint[0], -focalPoint[1], -focalPoint[2]);
+  camera->ApplyTransform(transform);
+  this->ResetCameraClippingRange();
+
+  this->CameraOrbitAngle = angle;
 }
 
 //----------------------------------------------------------------------------
