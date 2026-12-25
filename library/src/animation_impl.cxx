@@ -406,8 +406,8 @@ void animation_impl::Tick()
     time += actualDeltaTime;
 
     // Check if we are looping
-    if (this->Internals->CurrentTime.value() < this->Internals->TimeRange[0] ||
-      this->Internals->CurrentTime.value() > this->Internals->TimeRange[1])
+    if (time < this->Internals->TimeRange[0] ||
+      time > this->Internals->TimeRange[1])
     {
       // Count the loop
       // In ping_pong mode, count only when we come back
@@ -597,14 +597,14 @@ bool animation_impl::LoadAtTime(double timeValue)
     }
     timeValue = this->Internals->TimeRange[1];
   }
-  this->Internals->CurrentTime = timeValue;
-  if (!this->Internals->Importer->UpdateAtTimeValue(this->Internals->CurrentTime.value()))
+  if (!this->Internals->Importer->UpdateAtTimeValue(timeValue))
   {
-    log::error("Could not load time value: ", this->Internals->CurrentTime.value());
+    log::error("Could not load time value: ", timeValue);
     return false;
   }
 
-  this->Internals->Window.GetRenderer()->UpdateAnimationTime(this->Internals->CurrentTime.value());
+  this->Internals->CurrentTime = timeValue;
+  this->Internals->Window.GetRenderer()->UpdateAnimationTime(timeValue);
 
   if (this->Internals->AvailAnimations > 0 && this->Internals->Interactor)
   {
