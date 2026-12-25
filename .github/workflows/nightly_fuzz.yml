@@ -1,0 +1,30 @@
+name: Nightly fuzzing
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+
+jobs:
+  gltf-fuzz:
+    if: github.repository == 'f3d-app/f3d'
+    runs-on: ubuntu-24.04
+    container: ghcr.io/f3d-app/f3d-ci
+
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: 3.5
+      CC: clang
+      CXX: clang++
+      VTK_SMP_BACKEND_IN_USE: Sequential
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          path: "source"
+          fetch-depth: 0
+          lfs: false
+
+      - name: Fuzz CI
+        uses: ./source/.github/actions/fuzz-ci
+        with:
+          versions_file: ./source/.github/workflows/versions.json
