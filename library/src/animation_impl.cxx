@@ -231,6 +231,13 @@ animation& animation_impl::toggle()
     {
       this->Internals->Interactor->enableCameraMovement();
     }
+
+    // When starting, load first time step if time is not initialized
+    if (this->Internals->Playing && !this->Internals->CurrentTime.has_value())
+    {
+      this->LoadAtTime(this->Internals->Options.scene.animation.mode == "backward" ?
+                       this->Internals->TimeRange[1] : this->Internals->TimeRange[0]);
+    }
   }
 
   return *this;
@@ -379,11 +386,6 @@ void animation_impl::Tick()
   assert(this->Internals->DeltaTime > 0);
   if (this->Internals->Playing)
   {
-    // Initialize time
-    double time = this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value()
-      : this->Internals->Options.scene.animation.mode == "backward" ? this->Internals->TimeRange[1]
-                                                                    : this->Internals->TimeRange[0];
-
     // Check if animation mode has changed
     if (this->Internals->CurrentAnimMode != this->Internals->Options.scene.animation.mode)
     {
@@ -406,7 +408,7 @@ void animation_impl::Tick()
     const double actualDeltaTime = this->Internals->DeltaTime *
       this->Internals->Options.scene.animation.speed_factor *
       this->Internals->CurrentAnimDir.value();
-    time += actualDeltaTime;
+    double time = this->Internals->CurrentTime.value() + actualDeltaTime;
 
     // Check if we are looping
     if (time < this->Internals->TimeRange[0] || time > this->Internals->TimeRange[1])
