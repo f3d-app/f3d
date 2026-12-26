@@ -27,18 +27,6 @@ Press <kbd>Space</kbd> to play or pause the current animation.
 <img width="1024" alt="F3D window with all animations selected" src="https://media.githubusercontent.com/media/f3d-app/f3d-website/refs/heads/main/docs/user/animation_4.png" />
 "All animations" plays all animations at the same time when the file format supports it.
 
-## Command-line options
-
-Control F3D animation behavior from the command-line with these options.
-
-| Options                      | Default             | Description                                          |
-| ---------------------------- | ------------------- | ---------------------------------------------------- |
-| \-\-animation\-indices       |                     | Select the animations to play.                       |
-| \-\-animation\-indices=-1    |                     | Play all animations at once (only if supported)      |
-| \-\-animation\-speed\-factor | Time Unit = Seconds | Adjust time unit.                                    |
-| \-\-frame\-rate              | 60 FPS              | Adjust animation (and others components) frame rate. |
-| \-\-animation\-time          |                     | Load a specific time value on start.                 |
-
 ## Export animation frames
 
 ### Images sequence
@@ -85,13 +73,24 @@ It can be done more efficiently in one line using piping:
 f3d example.file --output-video=- | ffmpeg -f h264 -i - video.mp4
 ```
 
+### CLI Options support
+
+Exporting animation frames do not take into account the following options yet:
+
+- `--animation-speed-factor`
+- `--animation-mode`
+- `--animation-number-of-loops`
+
 ## Animation interactions
 
 - Press <kbd>W</kbd> to cycle through animations.
-- Press <kbd>Space</kbd> to play or pause animation.
+- Press <kbd>Space</kbd> to play or pause animation forward.
+- Press <kbd>Ctrl</kbd>+<kbd>Space</kbd> to play or pause animation in ping pong mode.
 - Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> to play or pause animation backward.
 
-See the [commands reference](07-COMMANDS.md) for commands like `jump_to_frame`, `jump_to_key_frame` and `jump_to_time`.
+Note that play/pause animation control forces the animation mode, which disregard any potential usage of `--animation-mode` CLI option.
+
+See the [commands reference](07-COMMANDS.md) for commands like `jump_to_frame`, `jump_to_key_frame`, `jump_to_time` and `reset_animation`.
 
 ## Cycle animations
 
@@ -135,10 +134,6 @@ F3D may warn when combining SINGLE and non SINGLE files, but it still tries to r
 
 Use the `jump_to_key_frame` command to load an animation at a specific key frame. See the [commands reference](07-COMMANDS.md) for more information and examples on how to use this command.
 
-This command is currently supported only by the following readers:
-
-- `vtkF3DGLTFImporter`
-- `vtkF3DQuakeMDLImporter`
-
-Follow the issue below to track the progress of animation support for other readers:
-[F3D Issue – Improve Animation System #2637](https://github.com/f3d-app/f3d/issues/2637#:~:text=Access%20to%20timesteps)
+This command is not supported by the `USD` reader yet.
+Follow the issue below to track the progress:
+[Add support for recovering keyframes/timesteps in vtkF3DUSDImporter](https://github.com/f3d-app/f3d/issues/2736)

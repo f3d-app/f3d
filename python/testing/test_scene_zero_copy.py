@@ -66,7 +66,8 @@ def test_scene_zero_copy():
 
     engine.scene.add(CustomMesh())
 
-    engine.interactor.trigger_event_loop(3.14)
+    engine.interactor.trigger_event_loop(1.0) # Trigger once to display first frame of animation
+    engine.interactor.trigger_event_loop(3.14) # Advance animation to 3.14s
 
     img = engine.window.render_to_image()
     img.save(output)

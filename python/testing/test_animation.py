@@ -58,6 +58,27 @@ def test_animation_start_stop():
     engine = f3d.Engine.create(True)
     engine.window.render()
 
+    engine.scene.animation.start()
+    assert engine.scene.animation.is_playing()
+
+    engine.scene.animation.toggle()  # stop using toggle
+    assert not engine.scene.animation.is_playing()
+
+    engine.scene.animation.toggle()  # start using toggle
+    assert engine.scene.animation.is_playing()
+
+    engine.scene.animation.stop()
+    assert not engine.scene.animation.is_playing()
+
+    engine.scene.animation.start()
+    engine.scene.animation.reset()
+    assert not engine.scene.animation.is_playing()
+
+
+def test_animation_start_stop_deprecated():
+    engine = f3d.Engine.create(True)
+    engine.window.render()
+
     engine.scene.animation.start()  # Play Forward
     assert (
         engine.scene.animation.is_playing()
