@@ -50,9 +50,11 @@ create_test_sourcelist(_f3d_c_api_driver_src f3d_c_api_tests.c ${f3d_c_api_tests
 # add the executable
 add_executable(f3d_c_api_tests ${_f3d_c_api_driver_src})
 
+target_include_directories(f3d_c_api_tests PRIVATE $<BUILD_INTERFACE:${F3D_SOURCE_DIR}/library/private>)
 target_link_libraries(f3d_c_api_tests PRIVATE c_api)
 target_compile_definitions(f3d_c_api_tests PRIVATE F3D_TESTING_DATA_DIR="${F3D_SOURCE_DIR}/testing/data/")
 target_compile_definitions(f3d_c_api_tests PRIVATE F3D_TESTING_TEMP_DIR="${CMAKE_BINARY_DIR}/Testing/Temporary/")
+set_target_properties(f3d_c_api_tests PROPERTIES CXX_STANDARD 20)
 
 # Content validation (unsupported content detection) needs proper CanReadFile support from VTK streams
 if(VTK_VERSION VERSION_GREATER_EQUAL 9.6.20260128)
