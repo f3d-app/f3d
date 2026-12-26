@@ -40,11 +40,19 @@ Set the animation speed factor to slow, speed up or even invert animation.
 
 CLI: `--animation-speed-factor`.
 
-### `scene.animation.time` (_double_, optional, **on load**)
+### `scene.animation.mode` (_string_, default: `forward`, enum domain: `forward, backward, ping_pong`)
 
-Set the animation time to load.
+Set the animation mode to use.
+Valid options are: `forward`, `backward`, `ping_pong` (forward then backward).
 
-CLI: `--animation-time`.
+CLI: `--animation-mode`.
+
+### `scene.animation.number_of_loops` (_int_, optional)
+
+Set the number of time should the animation should loop when playing the animation.
+By default, play infinitely.
+
+CLI: `--animation-number-of-loops`.
 
 ### `scene.camera.index` (_int_, optional, **on load**, index domain: dynamic )
 
