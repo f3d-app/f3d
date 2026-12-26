@@ -41,11 +41,18 @@ public:
   unsigned int count() const override;
   std::string getName(std::optional<int> index = std::nullopt) const override;
   std::vector<std::string> getNames() const override;
-  animation& toggle(Direction direction = Direction::FORWARD) override;
-  animation& start(Direction direction = Direction::FORWARD) override;
+  animation& toggle(Direction direction) override;
+  animation& toggle() override;
+  animation& reset() override;
+  animation& start(Direction direction) override;
+  animation& start() override;
   animation& stop() override;
   bool isPlaying() override;
   animation::Direction getDirection() override;
+  animation& tick() override;
+  double getDeltaTime() const override;
+  animation& setDeltaTime(double deltaTime) override;
+  std::optional<double> getCurrentTime() const;
   ///@}
 
   /**
@@ -72,9 +79,9 @@ public:
 
   /**
    * Implementation only API
-   * Reset the animation to a no-animation state.
+   * Uninitialize the animation to a no-animation state.
    */
-  void Reset();
+  void Uninitialize();
 
   /**
    * Implementation only API
@@ -82,25 +89,6 @@ public:
    * This modifies the scene.animation.index option
    */
   void CycleAnimation();
-
-  /**
-   * Implementation only API
-   * Return the current animation time in seconds
-   */
-  double GetCurrentTime() const;
-
-  /**
-   * Implementation only API
-   *Set the animation in delta time in seconds
-   */
-  void SetDeltaTime(double deltaTime);
-
-  /**
-   * Implementation only API
-   * Advance animationTime of deltaTime and call loadAtTime accordingly
-   * Do nothing if IsPlaying is false
-   */
-  void Tick();
 
   /**
    * Implementation only API

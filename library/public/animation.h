@@ -65,6 +65,8 @@ public:
 
   /**
    * Enumeration of animation direction.
+   * Deprecated, do not use.
+   * TODO: How to properly deprecate ?
    */
   enum class Direction : std::uint8_t
   {
@@ -75,14 +77,26 @@ public:
   /**
    * Set the animation direction in the provided direction then
    * toggle (start if stopped or stop is started) the animation.
+   * Deprecated, do not use.
    */
-  virtual animation& toggle(Direction direction = Direction::FORWARD) = 0;
+  F3D_DEPRECATED virtual animation& toggle(Direction direction) = 0;
+
+  /**
+   * toggle (start if stopped or stop is started) the animation.
+   */
+  virtual animation& toggle() = 0;
 
   /**
    * Set the animation direction in the provided direction then
    * start the animation if not already started.
+   * Deprecated, do not use.
    */
-  virtual animation& start(Direction direction = Direction::FORWARD) = 0;
+  F3D_DEPRECATED virtual animation& start(Direction direction) = 0;
+
+  /**
+   * start the animation if not already started.
+   */
+  virtual animation& start() = 0;
 
   /**
    * Stop the animation if playing.
@@ -90,14 +104,44 @@ public:
   virtual animation& stop() = 0;
 
   /**
+   * Reset the animation to original state, as it was before starting it.
+   * Note that this does not trigger a render.
+   */
+  virtual animation& reset() = 0;
+
+  /**
+   * Advance the animation by the current deltaTime if the animation is playing
+   */
+  virtual animation& tick() = 0;
+
+  /**
    * Return if the animation is currently playing or not
    */
   [[nodiscard]] virtual bool isPlaying() = 0;
 
   /**
-   * Return the animation direction, default is Direction::FORWARD
+   * Return Direction::BACKWARD if the scene.animation.mode is "backward"
+   * else return Direction::FORWARD
+   * Deprecated, do not use
    */
-  [[nodiscard]] virtual animation::Direction getDirection() = 0;
+  [[nodiscard]] F3D_DEPRECATED virtual animation::Direction getDirection() = 0;
+
+  /**
+   * Get the current deltaTime used when advancing the animation or loading a frame
+   * 0 by default.
+   */
+  [[nodiscard]] virtual double getDeltaTime() const = 0;
+
+  /**
+   * Set the deltaTime to use when advancing the animation or loading a frame
+   * Note the interactor::start(deltaTime) and interactor::triggerEventLoop(deltaTime) also set this
+   */
+  virtual animation& setDeltaTime(double deltaTime) = 0;
+
+  /**
+   * Return the current animation time in seconds, if any
+   */
+  [[nodiscard]] std::optional<double> getCurrentTime() const;
 
 protected:
   //! @cond
