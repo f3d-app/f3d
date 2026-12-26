@@ -353,6 +353,7 @@ public:
    * Manually trigger the event loop.
    * Advances the internal timers of `deltaTime` seconds.
    * deltaTime should be strictly positive.
+   * Also calls setDeltaTime(deltaTime) on the animation.
    */
   virtual interactor& triggerEventLoop(double deltaTime) = 0;
 
@@ -395,6 +396,7 @@ public:
    * Start the interactor event loop.
    * The event loop will be triggered every deltaTime in seconds.
    * deltaTime should be strictly positive.
+   * Also calls setDeltaTime(deltaTime) on the animation.
    * Safe to call multiple times but will log an info in that case.
    */
   virtual interactor& start(double deltaTime = 1.0 / 30) = 0;

@@ -29,6 +29,13 @@ Press <kbd>Space</kbd> to play or pause the current animation.
 
 ## Export animation frames
 
+### How it works
+
+F3D can export multiple frames, at `--frame-rate` frames par second. It starts from time `0`, then keeps exporting frame advancing by `1/framerate` seconds between each frame until the end of the animation
+is reached. If it exceed the end time of animation, no final frame is saved.
+
+It respects all animations options specified above such as, but if `--animation-number-of-loops` is not set, it default to 1.
+
 ### Images sequence
 
 F3D can export multiple frames from an animation to image files. Include `{frame}` in the output filename template:
