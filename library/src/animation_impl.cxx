@@ -429,22 +429,32 @@ void animation_impl::Tick()
         return;
       }
 
-      // Handled ping pong by inverting direction and applying inverted deltaTime two times
+      // Handling ping pong by inverting direction and applying inverted diff two times
       if (this->Internals->Options.scene.animation.mode == "ping_pong")
       {
         this->Internals->CurrentAnimDir = -1 * this->Internals->CurrentAnimDir.value();
-        time -= 2 * actualDeltaTime;
-      }
 
-      // Check the module so that the resulting value is in range
-      auto modulo = [](double val, double mod)
+        if (time < this->Internals->TimeRange[0])
+        {
+          time += 2 * (this->Internals->TimeRange[0] - time);
+        }
+        else // if time > this->Internals->TimeRange[1]
+        {
+          time -= 2 * (time - this->Internals->TimeRange[1]);
+        }
+      }
+      else
       {
-        const double remainder = fmod(val, mod);
-        return remainder < 0 ? remainder + mod : remainder;
-      };
-      time = this->Internals->TimeRange[0] +
-        modulo(time - this->Internals->TimeRange[0],
-          this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
+        // Check the module so that the resulting value is in range
+        auto modulo = [](double val, double mod)
+        {
+          const double remainder = fmod(val, mod);
+          return remainder < 0 ? remainder + mod : remainder;
+        };
+        time = this->Internals->TimeRange[0] +
+          modulo(time - this->Internals->TimeRange[0],
+            this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
+      }
     }
 
     // Load the time value
