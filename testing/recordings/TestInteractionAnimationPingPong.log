@@ -8,6 +8,8 @@ KeyPressEvent -1330 781 2 0 0 space 0
 TimerEvent -1330 781 2 0 0 space 0
 KeyReleaseEvent -1330 781 2 0 0 space 0
 KeyReleaseEvent -1330 781 2 0 0 Control_L 0
+
+# Wait
 TimerEvent -1330 781 2 0 0 space 0
 TimerEvent -1330 781 2 0 0 space 0
 TimerEvent -1330 781 2 0 0 space 0

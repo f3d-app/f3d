@@ -276,7 +276,10 @@ animation& animation_impl::reset()
   this->Internals->CurrentTime = std::nullopt;
   this->Internals->CurrentAnimDir = std::nullopt;
   this->Internals->CurrentNumberOfLoop = 0;
+
+  // https://github.com/f3d-app/f3d/issues/3823
   this->LoadAtTime(this->Internals->TimeRange[0]);
+
   return *this;
 }
 
@@ -498,7 +501,6 @@ void animation_impl::JumpToTime(double timeValue, bool relative)
   const double time =
     this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
   const double target = relative ? time + timeValue : timeValue;
-  this->Internals->CurrentNumberOfLoop = 0;
   if (this->LoadAtTime(target))
   {
     this->Internals->Window.render();
@@ -544,9 +546,7 @@ void animation_impl::JumpToKeyFrame(int keyFrame, bool relative)
     }
   }
 
-  double time = this->Internals->AnimationTimeSteps->GetValue(nextKeyFrame);
-  this->Internals->CurrentNumberOfLoop = 0;
-  if (this->LoadAtTime(time))
+  if (this->LoadAtTime(this->Internals->AnimationTimeSteps->GetValue(nextKeyFrame)))
   {
     this->Internals->Window.render();
   }

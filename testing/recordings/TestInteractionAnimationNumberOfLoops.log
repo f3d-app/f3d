@@ -2,6 +2,7 @@
 ExposeEvent 0 289 0 0 0 0 0
 RenderEvent 0 289 0 0 0 0 0
 
+# Wait
 TimerEvent -1330 781 2 0 0 space 0
 TimerEvent -1330 781 2 0 0 space 0
 TimerEvent -1330 781 2 0 0 space 0
