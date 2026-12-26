@@ -379,11 +379,6 @@ void animation_impl::Tick()
   assert(this->Internals->DeltaTime > 0);
   if (this->Internals->Playing)
   {
-    // Initialize time
-    double time = this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value()
-      : this->Internals->Options.scene.animation.mode == "backward" ? this->Internals->TimeRange[1]
-                                                                    : this->Internals->TimeRange[0];
-
     // Check if animation mode has changed
     if (this->Internals->CurrentAnimMode != this->Internals->Options.scene.animation.mode)
     {
@@ -402,11 +397,27 @@ void animation_impl::Tick()
       }
     }
 
-    // Compute the deltaTime and apply it to current time
-    const double actualDeltaTime = this->Internals->DeltaTime *
-      this->Internals->Options.scene.animation.speed_factor *
-      this->Internals->CurrentAnimDir.value();
-    time += actualDeltaTime;
+    double actualDeltaTime = 0;
+    double time;
+    if (!this->Internals->CurrentTime.has_value())
+    {
+      // Initialize time
+      time = this->Internals->Options.scene.animation.mode == "backward"
+        ? this->Internals->TimeRange[1]
+        : this->Internals->TimeRange[0];
+    }
+    else
+    {
+      time = this->Internals->CurrentTime.value();
+
+      // Compute the deltaTime
+      actualDeltaTime = this->Internals->DeltaTime *
+        this->Internals->Options.scene.animation.speed_factor *
+        this->Internals->CurrentAnimDir.value();
+
+      // Apply delta to current time
+      time += actualDeltaTime;
+    }
 
     // Check if we are looping
     if (time < this->Internals->TimeRange[0] || time > this->Internals->TimeRange[1])
