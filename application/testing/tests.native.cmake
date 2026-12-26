@@ -20,6 +20,7 @@ f3d_test(NAME TestMHD DATA HeadMRVolume.mhd ARGS --coloring-mode=scivis --roughn
 f3d_test(NAME TestTIFF DATA f3d.tif ARGS --coloring-mode=direct --up=-Y)
 f3d_test(NAME TestPNG DATA world.png ARGS --camera-orthographic)
 f3d_test(NAME TestJPG DATA world.jpg ARGS --camera-orthographic)
+f3d_test(NAME Test16bit DATA 16bit.png ARGS --camera-orthographic)
 f3d_test(NAME TestBMP DATA albedo.bmp ARGS --camera-orthographic)
 f3d_test(NAME TestTGA DATA world.tga ARGS --camera-orthographic)
 f3d_test(NAME TestHDR DATA shanghai_bund_1k.hdr ARGS --camera-orthographic)
