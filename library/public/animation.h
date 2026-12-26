@@ -110,6 +110,11 @@ public:
   virtual animation& reset() = 0;
 
   /**
+   * Advance the animation by the current deltaTime if the animation is playing
+   */
+  virtual animation& tick() = 0;
+
+  /**
    * Return if the animation is currently playing or not
    */
   [[nodiscard]] virtual bool isPlaying() = 0;
@@ -120,6 +125,18 @@ public:
    * Deprecated, do not use
    */
   [[nodiscard]] F3D_DEPRECATED virtual animation::Direction getDirection() = 0;
+
+  /**
+   * Get the current deltaTime used when advancing the animation or loading a frame
+   * 0 by default.
+   */
+  [[nodiscard]] virtual double getDeltaTime() = 0;
+
+  /**
+   * Set the deltaTime to use when advancing the animation or loading a frame
+   * Note the interactor::start(deltaTime) and interactor::triggerEventLoop(deltaTime) also set this
+   */
+  virtual animation& setDeltaTime(double deltaTime) = 0;
 
 protected:
   //! @cond

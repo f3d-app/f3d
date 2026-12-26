@@ -298,6 +298,19 @@ animation::Direction animation_impl::getDirection()
 }
 
 //----------------------------------------------------------------------------
+double animation_impl::getDeltaTime()
+{
+  return this->Internals->DeltaTime;
+}
+
+//----------------------------------------------------------------------------
+animation& animation_impl::setDeltaTime(double deltaTime)
+{
+  this->Internals->DeltaTime = deltaTime;
+  return *this;
+}
+
+//----------------------------------------------------------------------------
 void animation_impl::SetImporter(vtkF3DMetaImporter* importer)
 {
   this->Internals->Importer = importer;
@@ -307,12 +320,6 @@ void animation_impl::SetImporter(vtkF3DMetaImporter* importer)
 void animation_impl::SetInteractor(interactor_impl* interactor)
 {
   this->Internals->Interactor = interactor;
-}
-
-//----------------------------------------------------------------------------
-void animation_impl::SetDeltaTime(double deltaTime)
-{
-  this->Internals->DeltaTime = deltaTime;
 }
 
 //----------------------------------------------------------------------------
@@ -374,7 +381,7 @@ void animation_impl::Uninitialize()
 }
 
 //----------------------------------------------------------------------------
-void animation_impl::Tick()
+animation& animation_impl::tick()
 {
   assert(this->Internals->DeltaTime > 0);
   if (this->Internals->Playing)
@@ -407,6 +414,7 @@ void animation_impl::Tick()
       this->Internals->Options.scene.animation.speed_factor *
       this->Internals->CurrentAnimDir.value();
     time += actualDeltaTime;
+    log::debug("Animation ticking at time: ", time);
 
     // Check if we are looping
     if (time < this->Internals->TimeRange[0] || time > this->Internals->TimeRange[1])
@@ -424,9 +432,10 @@ void animation_impl::Tick()
         this->Internals->CurrentNumberOfLoop >=
           this->Internals->Options.scene.animation.number_of_loops.value())
       {
+        log::debug("Number of loop: ", this->Internals->Options.scene.animation.number_of_loops.value(), " reached, reseting animation");
         this->reset();
         this->Internals->Window.render();
-        return;
+        return *this;
       }
 
       // Handled ping pong by inverting direction and applying inverted deltaTime two times
@@ -448,11 +457,13 @@ void animation_impl::Tick()
     }
 
     // Load the time value
+    log::debug("Loading time: ", time);
     if (this->LoadAtTime(time))
     {
       this->Internals->Window.render();
     }
   }
+  return *this;
 }
 
 //----------------------------------------------------------------------------

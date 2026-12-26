@@ -498,7 +498,7 @@ public:
   {
     std::stringstream cameraMetadata;
     {
-      const auto state = Engine->getWindow().getCamera().getState();
+      const auto state = this->Engine->getWindow().getCamera().getState();
       const auto vec3toJson = [](const std::array<double, 3>& v)
       {
         std::stringstream ss;
@@ -523,8 +523,8 @@ public:
   bool renderAndSave(f3d::window& window, const f3d::utils::string_template& outputTemplate,
     bool toStdout, std::optional<int> frame = std::nullopt)
   {
-    f3d::image img = window.renderToImage(AppOptions.NoBackground);
-    addOutputImageMetadata(img);
+    f3d::image img = window.renderToImage(this->AppOptions.NoBackground);
+    this->addOutputImageMetadata(img);
 
     if (toStdout)
     {
@@ -534,7 +534,7 @@ public:
     }
     else
     {
-      const fs::path outputPath = finalizeFilenameTemplate(outputTemplate, frame);
+      const fs::path outputPath = this->finalizeFilenameTemplate(outputTemplate, frame);
       try
       {
         img.save(outputPath);
@@ -545,6 +545,48 @@ public:
         return false;
       }
       f3d::log::debug("Output image saved to ", outputPath);
+    }
+    return true;
+  }
+
+  static bool saveAnimation(f3d::animation& anim, f3d::options& opt, double frameRate, auto saveFunc)
+  {
+    if (anim.count() == 0)
+    {
+      f3d::log::warn("No animation available, saving single frame");
+      if (!saveFunc(0))
+      {
+        return false;
+      }
+    }
+    else
+    {
+      // Setup nomber of loops if not set
+      bool resetNbLoop = false;
+      if (!opt.scene.animation.number_of_loops.has_value())
+      {
+        opt.scene.animation.number_of_loops = 1;
+        resetNbLoop = true;
+      }
+
+      // Animate and save each frame
+      anim.setDeltaTime(1.0 / frameRate);
+      anim.start();
+      size_t count = 0;
+      while(anim.tick().isPlaying())
+      {
+        if (!saveFunc(count))
+        {
+          return false;
+        }
+        count++;
+      }
+      f3d::log::info("Saved ", count, " animation frame(s)");
+
+      if (resetNbLoop)
+      {
+        opt.scene.animation.number_of_loops = std::nullopt;
+      }
     }
     return true;
   }
@@ -1994,40 +2036,16 @@ int F3DStarter::Start(int argc, char** argv)
 
       if (outputTemplate.hasVariable(std::regex("frame(:.*)?")))
       {
-        f3d::animation& anim = this->Internals->Engine->getScene().getAnimation();
-
-        const auto [minTime, maxTime] = anim.getTimeRange();
-
-        const double startTime = this->Internals->AppOptions.AnimationTime.value_or(minTime);
-        const double endTime = maxTime;
-        const double duration = endTime - startTime;
-        const int count = duration > 0
-          ? static_cast<int>(std::ceil(duration * this->Internals->AppOptions.FrameRate)) + 1
-          : 1;
-
-        if (count == 1)
+        auto& intern = this->Internals;
+        auto animScrenshotSave = [&intern, &window, &outputTemplate, &renderToStdout](int frame)
         {
-          f3d::log::warn("No animation available or animation has zero duration, outputting single "
-                         "frame");
-        }
+          return intern->renderAndSave(window, outputTemplate, renderToStdout, frame);
+        };
 
-        const double timeStep = 1.0 / this->Internals->AppOptions.FrameRate;
-
-        f3d::log::info(
-          "Saving ", count, " animation frame(s) from time ", startTime, " to ", endTime);
-
-        for (int frame = 0; frame < count; ++frame)
+        if (!F3DInternals::saveAnimation(this->Internals->Engine->getScene().getAnimation(), this->Internals->Engine->getOptions(), this->Internals->AppOptions.FrameRate, animScrenshotSave))
         {
-          const double currentTime = startTime + frame * timeStep;
-          anim.loadTime(currentTime);
-
-          if (!this->Internals->renderAndSave(window, outputTemplate, renderToStdout, frame))
-          {
-            return EXIT_FAILURE;
-          }
+          return EXIT_FAILURE;
         }
-
-        f3d::log::info("Saved ", count, " animation frame(s)");
       }
       else
       {
@@ -2104,32 +2122,10 @@ int F3DStarter::Start(int argc, char** argv)
           f3d::log::debug("Video packet received, size: ", packet->getPacketSize());
         });
 
-      f3d::animation& anim = this->Internals->Engine->getScene().getAnimation();
-      const auto [minTime, maxTime] = anim.getTimeRange();
 
-      const double startTime = this->Internals->AppOptions.AnimationTime.value_or(minTime);
-      const double endTime = maxTime;
-      const double duration = endTime - startTime;
-      const int count = duration > 0
-        ? static_cast<int>(std::ceil(duration * this->Internals->AppOptions.FrameRate)) + 1
-        : 1;
-
-      if (count == 1)
+      auto& intern = this->Internals;
+      auto animVideoSave = [&window, &encoder, &renderToStdout](int frame)
       {
-        f3d::log::warn("No animation available or animation has zero duration, outputting single "
-                       "frame");
-      }
-
-      const double timeStep = 1.0 / this->Internals->AppOptions.FrameRate;
-
-      f3d::log::info(
-        "Saving ", count, " animation frame(s) from time ", startTime, " to ", endTime);
-
-      for (int frame = 0; frame < count; ++frame)
-      {
-        const double currentTime = startTime + frame * timeStep;
-        anim.loadTime(currentTime);
-
         window.render();
 
         auto videoFrame = window.getVideoFrame();
@@ -2143,11 +2139,15 @@ int F3DStarter::Start(int argc, char** argv)
           std::this_thread::sleep_for(std::chrono::milliseconds(10));
           // LCOV_EXCL_STOP
         }
+        return true;
+      };
+
+      if (!F3DInternals::saveAnimation(this->Internals->Engine->getScene().getAnimation(), this->Internals->Engine->getOptions(), this->Internals->AppOptions.FrameRate, animVideoSave))
+      {
+        return EXIT_FAILURE;
       }
 
       encoder->flush();
-
-      f3d::log::info("Saved ", count, " animation frame(s)");
 
       if (this->Internals->FilesGroups.size() > 1)
       {
