@@ -276,21 +276,21 @@ int TestSDKCamera([[maybe_unused]] int argc, char* argv[])
   const std::vector<std::pair<double, double>> azimuths_elevations = { { 0, 0 }, { +12, +34 },
     { +12, -34 }, { -12, +34 }, { -12, -34 } };
 
-  for (const auto up : up_directions)
+  for (const auto upDir : up_directions)
   {
     for (auto [a, e] : azimuths_elevations)
     {
-      f3d::engine eng = f3d::engine::create(true);
-      f3d::window& win = eng.getWindow();
-      f3d::camera& cam = win.getCamera();
-      opt.scene.up_direction = up;
-      win.render();
+      f3d::engine loopEng = f3d::engine::create(true);
+      f3d::window& loopWin = loopEng.getWindow();
+      f3d::camera& loopCam = loopWin.getCamera();
+      opt.scene.up_direction = upDir;
+      loopWin.render();
 
-      cam.azimuth(a).elevation(e);
+      loopCam.azimuth(a).elevation(e);
       const std::string title = "after .azimuth(" + f3d::options::format(a) + ").elevation(" +
-        f3d::options::format(e) + ") with up = " + f3d::options::format(up);
-      test("azimuth " + title, cam.getWorldAzimuth(), approx(a, 1e-10));
-      test("elevation " + title, cam.getWorldElevation(), approx(e, 1e-10));
+        f3d::options::format(e) + ") with up = " + f3d::options::format(upDir);
+      test("azimuth " + title, loopCam.getWorldAzimuth(), approx(a, 1e-10));
+      test("elevation " + title, loopCam.getWorldElevation(), approx(e, 1e-10));
     }
   }
 
