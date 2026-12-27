@@ -299,9 +299,15 @@ animation::Direction animation_impl::getDirection()
 }
 
 //----------------------------------------------------------------------------
-double animation_impl::getDeltaTime() const
+void animation_impl::SetImporter(vtkF3DMetaImporter* importer)
 {
-  return this->Internals->DeltaTime;
+  this->Internals->Importer = importer;
+}
+
+//----------------------------------------------------------------------------
+void animation_impl::SetInteractor(interactor_impl* interactor)
+{
+  this->Internals->Interactor = interactor;
 }
 
 //----------------------------------------------------------------------------
@@ -312,15 +318,9 @@ animation& animation_impl::setDeltaTime(double deltaTime)
 }
 
 //----------------------------------------------------------------------------
-void animation_impl::SetImporter(vtkF3DMetaImporter* importer)
+double animation_impl::getDeltaTime() const
 {
-  this->Internals->Importer = importer;
-}
-
-//----------------------------------------------------------------------------
-void animation_impl::SetInteractor(interactor_impl* interactor)
-{
-  this->Internals->Interactor = interactor;
+  return this->Internals->DeltaTime;
 }
 
 //----------------------------------------------------------------------------
