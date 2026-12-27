@@ -2123,7 +2123,6 @@ int F3DStarter::Start(int argc, char** argv)
           f3d::log::debug("Video packet received, size: ", packet->getPacketSize());
         });
 
-      auto& intern = this->Internals;
       auto animVideoSave = [&window, &encoder, &renderToStdout](int frame)
       {
         window.render();

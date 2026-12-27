@@ -15,10 +15,6 @@ int TestSDKAnimationTick([[maybe_unused]] int argc, char* argv[])
   f3d::options& opt = eng.getOptions();
   f3d::scene& sce = eng.getScene();
   f3d::animation& anim = sce.getAnimation();
-  f3d::interactor& inter = eng.getInteractor();
-
-  //  f3d::log::setVerboseLevel(f3d::log::VerboseLevel::DEBUG); // All print should print except
-  //  QUIET
 
   // load an animated file
   sce.add(std::string(argv[1]) + "/data/soldier_animations.mdl");

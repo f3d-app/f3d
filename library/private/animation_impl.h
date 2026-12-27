@@ -52,7 +52,7 @@ public:
   animation& tick() override;
   double getDeltaTime() const override;
   animation& setDeltaTime(double deltaTime) override;
-  std::optional<double> getCurrentTime() const;
+  std::optional<double> getCurrentTime() const override;
   ///@}
 
   /**
