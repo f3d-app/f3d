@@ -107,6 +107,12 @@ extern "C"
     return self;
   }
 
+  JNIEXPORT jobject JAVA_BIND(Animation, start)(JNIEnv* env, jobject self)
+  {
+    GetEngine(env, self)->getScene().getAnimation().start();
+    return self;
+  }
+
   JNIEXPORT jobject JAVA_BIND(Animation, stop)(JNIEnv* env, jobject self)
   {
     GetEngine(env, self)->getScene().getAnimation().stop();
