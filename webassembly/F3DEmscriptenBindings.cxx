@@ -423,6 +423,8 @@ EMSCRIPTEN_BINDINGS(f3d)
   F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
 
   emscripten::class_<f3d::animation>("Animation")
+    .property("deltaTime", &f3d::camera::getDeltaTime, &f3d::animation::setDeltaTime)
+    .property("currentTime", &f3d::camera::getCurrentTime)
     .function("loadTime", &f3d::animation::loadTime, emscripten::return_value_policy::reference())
     .function(
       "getTimeRange", +[](f3d::animation& animation) -> emscripten::val
@@ -447,6 +449,7 @@ EMSCRIPTEN_BINDINGS(f3d)
       emscripten::return_value_policy::reference())
     .function("stop", &f3d::animation::stop, emscripten::return_value_policy::reference())
     .function("reset", &f3d::animation::reset, emscripten::return_value_policy::reference())
+    .function("tick", &f3d::animation::tick, emscripten::return_value_policy::reference())
     .function("isPlaying", &f3d::animation::isPlaying)
     // DEPRECATED
     .function(

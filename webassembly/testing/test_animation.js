@@ -82,6 +82,19 @@ const settings = {
       "animation should be playing backward",
     );
     anim.stop();
+    anim.reset();
+
+    utils.assert(
+      anim.deltaTime == 0
+      "animation delta time should be 0.0 by default",
+    );
+    anim.deltaTime = 0.1;
+    anim.start().tick().tick();
+    utils.assert(
+      anim.currentTime == 0.2
+      "animation current time should be 0.2 after two ticks",
+    );
+    anim.stop();
 
     // Must be at the end for the baseline
     anim.loadTime(0.5);
