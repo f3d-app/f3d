@@ -36,6 +36,8 @@ public class TestAnimation {
 
     // XXX: Only smoke tests for now
     anim.loadTime(0.5);
+    anim.setDeltaTime(0.1);
+    anim.getDeltaTime();
     anim.getTimeRange();
     anim.getKeyFrames();
     anim.count();
@@ -44,7 +46,9 @@ public class TestAnimation {
     anim.getNames();
     anim.toggle();
     anim.start();
+    anim.tick();
     anim.stop();
+    anim.getCurrentTime();
     anim.reset();
     anim.isPlaying();
 

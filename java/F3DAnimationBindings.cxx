@@ -124,6 +124,29 @@ extern "C"
     return GetEngine(env, self)->getScene().getAnimation().isPlaying();
   }
 
+  JNIEXPORT jdouble JAVA_BIND(Animation, getDeltaTime)(JNIEnv* env, jobject self)
+  {
+    return GetEngine(env, self)->getScene().getAnimation().getDeltaTime();
+  }
+
+  JNIEXPORT jobject JAVA_BIND(Animation, setDeltaTime)(JNIEnv* env, jobject self, jdouble deltaTime)
+  {
+    GetEngine(env, self)->getScene().getAnimation().setDeltaTime(deltaTime);
+    return self;
+  }
+
+  JNIEXPORT jdouble JAVA_BIND(Animation, getCurrentTime)(JNIEnv* env, jobject self)
+  {
+    std::optional<double> time = GetEngine(env, self)->getScene().getAnimation().getCurrentTime();
+    return time.has_value() ? time.value() : 0.0;
+  }
+
+  JNIEXPORT jobject JAVA_BIND(Animation, tick)(JNIEnv* env, jobject self)
+  {
+    GetEngine(env, self)->getScene().getAnimation().tick();
+    return self;
+  }
+
   // Hide deprecation warnings
   F3D_SILENT_WARNING_PUSH()
   F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")

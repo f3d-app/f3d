@@ -100,6 +100,35 @@ public class Animation {
     public native boolean isPlaying();
 
     /**
+     * Get the animation delta time.
+     *
+     * @return animation delta time
+     */
+    public native double getDeltaTime();
+
+    /**
+     * Set the animation delta time.
+     *
+     * @param deltaTime delta time value to set
+     * @return this animation for method chaining
+     */
+    public native Animation setDeltaTime(double deltaTime);
+
+    /**
+     * Tick animation once.
+     *
+     * @return this animation for method chaining
+     */
+    public native Animation tick();
+
+    /**
+     * Get the animation current time.
+     *
+     * @return animation current time or 0.0 if animation is not started
+     */
+    public native double getCurrentTime();
+
+    /**
      * Toggle animation state.
      *
      * @deprecated use toggle() instead.
