@@ -110,7 +110,7 @@ double camera_impl::getWorldAzimuth() const
   vtkRenderer* ren = this->Internals->VTKRenderer;
   const double* up = ren->GetEnvironmentUp();
 
-  double* dop = this->GetVTKCamera()->GetDirectionOfProjection();
+  const double* dop = this->GetVTKCamera()->GetDirectionOfProjection();
   double dopUp[3];
   vtkMath::ProjectVector(dop, up, dopUp);
 
@@ -123,7 +123,7 @@ double camera_impl::getWorldAzimuth() const
     return 0.0;
   }
 
-  double angleRad =
+  const double angleRad =
     vtkMath::SignedAngleBetweenVectors(ren->GetEnvironmentRight(), projectedView, up);
 
   return vtkMath::DegreesFromRadians(angleRad) - 90.0;
@@ -132,7 +132,7 @@ double camera_impl::getWorldAzimuth() const
 //----------------------------------------------------------------------------
 double camera_impl::getWorldElevation() const
 {
-  double* view = this->GetVTKCamera()->GetDirectionOfProjection();
+  const double* view = this->GetVTKCamera()->GetDirectionOfProjection();
 
   static constexpr double EPS = 128 * std::numeric_limits<double>::epsilon();
   if (vtkMath::Norm(view) < EPS)
