@@ -12,6 +12,7 @@
 #include "vtkF3DRenderer.h"
 
 #include <vtkDoubleArray.h>
+#include <vtkMathUtilities.h>
 #include <vtkRenderWindow.h>
 #include <vtkRendererCollection.h>
 #include <vtkVersion.h>
@@ -427,6 +428,16 @@ animation& animation_impl::tick()
     }
 
     log::debug("Animation ticking at time: ", time);
+
+    // Stick to time range to avoid issue with double computation
+    if (vtkMathUtilities::NearlyEqual(time, this->Internals->TimeRange[0]))
+    {
+      time = this->Internals->TimeRange[0];
+    }
+    if (vtkMathUtilities::NearlyEqual(time, this->Internals->TimeRange[1]))
+    {
+      time = this->Internals->TimeRange[1];
+    }
 
     // Check if we are looping
     if (time < this->Internals->TimeRange[0] || time > this->Internals->TimeRange[1])

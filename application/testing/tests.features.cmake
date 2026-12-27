@@ -647,6 +647,7 @@ f3d_test(NAME TestOutputFrameCountFrame2 DATA f3d.glb ARGS --reference=${CMAKE_B
 f3d_test(NAME TestOutputFrameCountNoAnimation DATA cow.vtp ARGS --output=${CMAKE_BINARY_DIR}/Testing/Temporary/static_{frame:4}.png REGEXP "No animation available" NO_BASELINE NO_OUTPUT)
 f3d_test(NAME TestOutputFrameCountInvalidFormat DATA BoxAnimated.gltf ARGS --output=${CMAKE_BINARY_DIR}/Testing/Temporary/invalid_{frame:abc}.png --frame-rate=0.25 REGEXP "ignoring invalid frame format" NO_BASELINE NO_OUTPUT)
 f3d_test(NAME TestOutputFrameCountStartTime DATA BoxAnimated.gltf ARGS --output=${CMAKE_BINARY_DIR}/Testing/Temporary/TestOutputFrameCountStartTime_{frame:4}.png --frame-rate=1 --animation-time=2.0 REGEXP "Saved 1 animation frame" NO_BASELINE NO_OUTPUT)
+f3d_test(NAME TestOutputFrameCountStick DATA soldier_animations.mdl ARGS --animation-indices=1 --output=${CMAKE_BINARY_DIR}/Testing/Temporary/TestOutputFrameCountStick_{frame:4}.png --frame-rate=2 REGEXP "Saved 3 animation frame" NO_BASELINE NO_OUTPUT)
 f3d_test(NAME TestCommandScriptScreenshotFrame SCRIPT DATA cow.vtp ARGS --screenshot-filename=${CMAKE_BINARY_DIR}/Testing/Temporary/screenshot_{frame}.png REGEXP "{frame} variable can only be used when outputting animation frames" NO_BASELINE)
 
 # Basic record and play test
