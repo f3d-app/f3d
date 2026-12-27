@@ -157,6 +157,34 @@ extern "C"
   F3D_EXPORT int f3d_animation_is_playing(f3d_animation_t* animation);
 
   /**
+   * @brief Set animation delta time.
+   *
+   * @param deltaTime delta time to set
+   */
+  F3D_EXPORT void f3d_animation_set_delta_time(f3d_animation_t* animation, double delta_time);
+
+  /**
+   * @brief Get animation delta time.
+   *
+   * @return delta time or 0 if animation is NULL
+   */
+  F3D_EXPORT double f3d_animation_get_delta_time(f3d_animation_t* animation);
+
+  /**
+   * @brief Get animation current time.
+   *
+   * @return current time or 0 if animation is not started or if it is NULL
+   */
+  F3D_EXPORT double f3d_animation_get_current_time(f3d_animation_t* animation);
+
+  /**
+   * @brief Tick the animation once.
+   *
+   * @param animation Animation handle.
+   */
+  F3D_EXPORT void f3d_animation_tick(f3d_animation_t* animation);
+
+  /**
    * @brief Get the current animation direction.
    *
    * Deprecated, do not use.
