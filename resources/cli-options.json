@@ -13,13 +13,13 @@
           "longName": "define",
           "shortName": "D",
           "helpText": "Define libf3d options",
-          "valueHelper": "<string_list>"
+          "valueHelper": "<option=value>"
         },
         {
           "longName": "reset",
           "shortName": "R",
           "helpText": "Reset libf3d options",
-          "valueHelper": "<string_list>"
+          "valueHelper": "<option>"
         },
         {
           "longName": "output",
