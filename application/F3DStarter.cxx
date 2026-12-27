@@ -549,7 +549,8 @@ public:
     return true;
   }
 
-  static bool saveAnimation(f3d::animation& anim, f3d::options& opt, double frameRate, auto saveFunc)
+  static bool saveAnimation(
+    f3d::animation& anim, f3d::options& opt, double frameRate, auto saveFunc)
   {
     if (anim.count() == 0)
     {
@@ -561,7 +562,7 @@ public:
     }
     else
     {
-      // Setup nomber of loops if not set
+      // Setup number of loops if not set
       bool resetNbLoop = false;
       if (!opt.scene.animation.number_of_loops.has_value())
       {
@@ -573,7 +574,7 @@ public:
       anim.setDeltaTime(1.0 / frameRate);
       anim.start();
       size_t count = 0;
-      while(anim.tick().isPlaying())
+      while (anim.tick().isPlaying())
       {
         if (!saveFunc(count))
         {
@@ -2038,11 +2039,11 @@ int F3DStarter::Start(int argc, char** argv)
       {
         auto& intern = this->Internals;
         auto animScrenshotSave = [&intern, &window, &outputTemplate, &renderToStdout](int frame)
-        {
-          return intern->renderAndSave(window, outputTemplate, renderToStdout, frame);
-        };
+        { return intern->renderAndSave(window, outputTemplate, renderToStdout, frame); };
 
-        if (!F3DInternals::saveAnimation(this->Internals->Engine->getScene().getAnimation(), this->Internals->Engine->getOptions(), this->Internals->AppOptions.FrameRate, animScrenshotSave))
+        if (!F3DInternals::saveAnimation(this->Internals->Engine->getScene().getAnimation(),
+              this->Internals->Engine->getOptions(), this->Internals->AppOptions.FrameRate,
+              animScrenshotSave))
         {
           return EXIT_FAILURE;
         }
@@ -2122,7 +2123,6 @@ int F3DStarter::Start(int argc, char** argv)
           f3d::log::debug("Video packet received, size: ", packet->getPacketSize());
         });
 
-
       auto& intern = this->Internals;
       auto animVideoSave = [&window, &encoder, &renderToStdout](int frame)
       {
@@ -2142,7 +2142,9 @@ int F3DStarter::Start(int argc, char** argv)
         return true;
       };
 
-      if (!F3DInternals::saveAnimation(this->Internals->Engine->getScene().getAnimation(), this->Internals->Engine->getOptions(), this->Internals->AppOptions.FrameRate, animVideoSave))
+      if (!F3DInternals::saveAnimation(this->Internals->Engine->getScene().getAnimation(),
+            this->Internals->Engine->getOptions(), this->Internals->AppOptions.FrameRate,
+            animVideoSave))
       {
         return EXIT_FAILURE;
       }

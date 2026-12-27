@@ -444,7 +444,9 @@ animation& animation_impl::tick()
         this->Internals->CurrentNumberOfLoop >=
           this->Internals->Options.scene.animation.number_of_loops.value())
       {
-        log::debug("Number of loop: ", this->Internals->Options.scene.animation.number_of_loops.value(), " reached, reseting animation");
+        log::debug(
+          "Number of loop: ", this->Internals->Options.scene.animation.number_of_loops.value(),
+          " reached, resetting animation");
         this->reset();
         this->Internals->Window.render();
         return *this;

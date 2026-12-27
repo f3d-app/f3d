@@ -926,7 +926,8 @@ PYBIND11_MODULE(pyf3d, module)
 
   animation
     .def_property(
-      "delta_time", [](f3d::animation& anim) { return anim.getDeltaTime(); }, &f3d::animation::setDeltaTime)
+      "delta_time", [](f3d::animation& anim) { return anim.getDeltaTime(); },
+      &f3d::animation::setDeltaTime)
     .def_property_readonly("current_time", &f3d::animation::getCurrentTime)
     .def("load_time", &f3d::animation::loadTime)
     .def("get_time_range", &f3d::animation::getTimeRange)
@@ -939,7 +940,8 @@ PYBIND11_MODULE(pyf3d, module)
     .def("start", py::overload_cast<>(&f3d::animation::start), "Start the animation")
     .def("stop", &f3d::animation::stop, "Stop the animation")
     .def("reset", &f3d::animation::reset, "Reset the animation to initial state")
-    .def("tick", &f3d::animation::tick, "Advance the animation by the current deltaTime if it is playing")
+    .def("tick", &f3d::animation::tick,
+      "Advance the animation by the current deltaTime if it is playing")
     .def("is_playing", &f3d::animation::isPlaying,
       "Returns True if the animation is currently playing");
 

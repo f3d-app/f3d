@@ -17,13 +17,14 @@ int TestSDKAnimationTick([[maybe_unused]] int argc, char* argv[])
   f3d::animation& anim = sce.getAnimation();
   f3d::interactor& inter = eng.getInteractor();
 
-//  f3d::log::setVerboseLevel(f3d::log::VerboseLevel::DEBUG); // All print should print except QUIET
+  //  f3d::log::setVerboseLevel(f3d::log::VerboseLevel::DEBUG); // All print should print except
+  //  QUIET
 
   // load an animated file
   sce.add(std::string(argv[1]) + "/data/soldier_animations.mdl");
 
   // configure the animation
-  opt.scene.animation.indices = {1};
+  opt.scene.animation.indices = { 1 };
   opt.scene.animation.speed_factor = 1.1;
   opt.scene.animation.number_of_loops = 2;
   anim.setDeltaTime(0.6);
@@ -48,7 +49,7 @@ int TestSDKAnimationTick([[maybe_unused]] int argc, char* argv[])
   test("currentTime after reset by end of loop", anim.getCurrentTime() == std::nullopt);
   test("isPlaying after reset by end of loop", !anim.isPlaying());
 
-  // Start backward 
+  // Start backward
   opt.scene.animation.mode = "backward";
   opt.scene.animation.speed_factor = 0.5;
   anim.setDeltaTime(0.4);
@@ -73,17 +74,20 @@ int TestSDKAnimationTick([[maybe_unused]] int argc, char* argv[])
   // Keep ticking to start ping ponging back
   // 0.95, 1.15 -> 0.85
   anim.tick().tick();
-  test("currentTime ping_pong after two ticks into ping ponging", anim.getCurrentTime().value(), approx(0.85));
+  test("currentTime ping_pong after two ticks into ping ponging", anim.getCurrentTime().value(),
+    approx(0.85));
 
   // Keep ticking into the second loop
-  // 0.65, 0.45, 0.25, 0.05, -0.15 -> 0.15, 0.35, 
+  // 0.65, 0.45, 0.25, 0.05, -0.15 -> 0.15, 0.35,
   anim.tick().tick().tick().tick().tick().tick();
-  test("currentTime ping_pong after some ticks into second loop", anim.getCurrentTime().value(), approx(0.35));
+  test("currentTime ping_pong after some ticks into second loop", anim.getCurrentTime().value(),
+    approx(0.35));
 
   // Keep tick into another ping pong
   // 0.55, 0.75, 0.95, 1,15 -> 0.85
   anim.tick().tick().tick().tick();
-  test("currentTime ping_pong after more ticks into ping ponging", anim.getCurrentTime().value(), approx(0.85));
+  test("currentTime ping_pong after more ticks into ping ponging", anim.getCurrentTime().value(),
+    approx(0.85));
 
   // manual stop
   anim.stop();
