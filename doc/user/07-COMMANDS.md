@@ -110,14 +110,6 @@ eg:
 - `jump_to_key_frame_relative -1` jump to previous key frame.
 - `jump_to_key_frame_relative 10` jump 10 key frames ahead.
 
-The jump_to_key_frame* commands are currently supported only by the following readers :
-
-- `vtkF3DGLTFImporter`
-- `vtkF3DQuakeMDLImporter`
-
-You can follow the issue below to track the progress of animation support for other readers:
-[F3D Issue – Improve Animation System #2637](https://github.com/f3d-app/f3d/issues/2637#:~:text=Access%20to%20timesteps)
-
 `jump_to_time`: A specific command to load an animation at a specific time, takes a time in seconds as argument.
 eg:
 
