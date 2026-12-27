@@ -53,12 +53,12 @@ def test_animation():
         "walk",
     ]
 
-    assert(engine.scene.animation.delta_time == 0.0)
+    assert engine.scene.animation.delta_time == 0.0
     engine.scene.animation.delta_time = 0.1
 
     # 0.5 + 0.1 + 0.1
     engine.scene.animation.start().tick().tick()
-    assert(engine.scene.animation.current_time == 0.7)
+    assert engine.scene.animation.current_time == 0.7
 
 
 def test_animation_start_stop():
