@@ -21,18 +21,18 @@ static void record(int flag, test_t* test, const char* label, const char* messag
   if (flag == F3D_TEST_PASS)
   {
     test->pass_count++;
-    printf("✔ %s\n", label);
+    printf("\u2714 %s\n", label);
   }
   else
   {
     test->fail_count++;
     if (message && message[0] != '\0')
     {
-      fprintf(stderr, "✘ %s: %s\n", label, message);
+      fprintf(stderr, "\u2718 %s: %s\n", label, message);
     }
     else
     {
-      fprintf(stderr, "✘ %s\n", label);
+      fprintf(stderr, "\u2718 %s\n", label);
     }
   }
 }
