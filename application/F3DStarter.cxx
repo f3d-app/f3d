@@ -1000,10 +1000,13 @@ public:
                   }
                   else
                   {
-                    const std::string str_value =
-                      F3DOptionsTools::ConvertToString(libf3dOptionValue);
-                    libOptions.setAsString(libf3dOptionName, str_value);
-                    log_option(keyForLog, str_value);
+                    apply_to_all(libf3dOptionValue,
+                      [&libOptions, &libf3dOptionName, &keyForLog, &log_option](
+                        const std::string& optionValue)
+                      {
+                        libOptions.setAsString(libf3dOptionName, optionValue);
+                        log_option(keyForLog, optionValue);
+                      });
                   }
                 }
                 catch (const f3d::options::parsing_exception& ex)
@@ -2606,7 +2609,7 @@ void F3DStarter::LoadFileGroupInternal(
 
     // Unwatch and erase paths that should not be watched anymore
     for (auto it = this->Internals->FolderWatchIds.begin();
-         it != this->Internals->FolderWatchIds.end();)
+      it != this->Internals->FolderWatchIds.end();)
     {
       const fs::path& path = it->first;
       const dmon_watch_id& dmonId = it->second;
@@ -3353,7 +3356,8 @@ void F3DStarter::AddCommands()
 
   interactor.addCommand(
     "load_next_file_group",
-    [this](const std::vector<std::string>& args) {
+    [this](const std::vector<std::string>& args)
+    {
       this->LoadRelativeFileGroup(
         +1, parse_optional_bool_flag(args, "load_next_file_group", false));
     },
