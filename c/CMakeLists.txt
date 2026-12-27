@@ -50,6 +50,8 @@ set_target_properties(c_api PROPERTIES
 target_link_libraries(c_api PRIVATE libf3d)
 
 target_include_directories(c_api
+  PRIVATE
+  $<BUILD_INTERFACE:${F3D_SOURCE_DIR}/library/private>
   PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
   $<BUILD_INTERFACE:${F3D_BINARY_DIR}/library/public>

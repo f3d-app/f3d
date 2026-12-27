@@ -13,6 +13,8 @@
 #include "video_encoder.h"
 #include "window.h"
 
+#include "macros.h"
+
 // This is needed to avoid compilation issues because the destructors are protected
 namespace emscripten::internal
 {
@@ -416,6 +418,10 @@ EMSCRIPTEN_BINDINGS(f3d)
     .value("FORWARD", f3d::animation::Direction::FORWARD)
     .value("BACKWARD", f3d::animation::Direction::BACKWARD);
 
+  // Hide deprecation warnings
+  F3D_SILENT_WARNING_PUSH()
+  F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
+
   emscripten::class_<f3d::animation>("Animation")
     .function("loadTime", &f3d::animation::loadTime, emscripten::return_value_policy::reference())
     .function(
@@ -437,19 +443,42 @@ EMSCRIPTEN_BINDINGS(f3d)
       "toggle", +[](f3d::animation& animation) -> f3d::animation& { return animation.toggle(); },
       emscripten::return_value_policy::reference())
     .function(
-      "toggle", +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
-      { return animation.toggle(direction.as<f3d::animation::Direction>()); },
-      emscripten::return_value_policy::reference())
-    .function(
       "start", +[](f3d::animation& animation) -> f3d::animation& { return animation.start(); },
       emscripten::return_value_policy::reference())
-    .function(
-      "start", +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
-      { return animation.start(direction.as<f3d::animation::Direction>()); },
-      emscripten::return_value_policy::reference())
     .function("stop", &f3d::animation::stop, emscripten::return_value_policy::reference())
+    .function("reset", &f3d::animation::reset, emscripten::return_value_policy::reference())
     .function("isPlaying", &f3d::animation::isPlaying)
-    .function("getDirection", &f3d::animation::getDirection);
+    // DEPRECATED
+    .function(
+      "toggle",
+      +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
+      {
+        f3d::log::print(f3d::log::VerboseLevel::WARN,
+          "toggle(direction) is deprecated, set the scene.animation.mode option then call "
+          "toggle instead");
+        return animation.toggle(direction.as<f3d::animation::Direction>());
+      },
+      emscripten::return_value_policy::reference())
+    .function(
+      "start",
+      +[](f3d::animation& animation, emscripten::val direction) -> f3d::animation&
+      {
+        f3d::log::print(f3d::log::VerboseLevel::WARN,
+          "start(direction) is deprecated, set the scene.animation.mode option then call "
+          "start instead");
+        return animation.start(direction.as<f3d::animation::Direction>());
+      },
+      emscripten::return_value_policy::reference())
+    .function(
+      "getDirection",
+      +[](f3d::animation& animation) -> f3d::animation::Direction
+      {
+        f3d::log::print(f3d::log::VerboseLevel::WARN,
+          "getDirection is deprecated, use the scene.animation.mode option instead");
+        return animation.getDirection();
+      });
+
+  F3D_SILENT_WARNING_POP()
 
   // f3d::scene
   emscripten::enum_<f3d::file_availability>("FileAvailability")

@@ -76,7 +76,7 @@ Supports `front`, `top`, `right`, `back`, `bottom`, `left`, `isometric` argument
 
 `toggle_animation`: A specific command to start/stop the animation. No argument.
 
-`toggle_animation_backward`: A specific command to start/stop the animation backward. No argument.
+`reset_animation`: A specific command to reset the animation to initial state. No argument.
 
 `jump_to_frame`: A specific command to load an animation at a specific frame, takes a frame index as argument.
 eg:

@@ -24,8 +24,6 @@ const settings = {
       "First KeyFrame should be 0.7999999999999999",
     );
 
-    anim.loadTime(0.5);
-
     utils.assert(anim.getName() == "stand", "getAnimationName returns name");
     utils.assert(anim.getName(1) == "dead", "getAnimationName returns name");
 
@@ -38,6 +36,20 @@ const settings = {
     // animations
     utils.assert(!anim.isPlaying(), "animation should not be playing");
 
+    anim.start();
+    utils.assert(anim.isPlaying(), "animation should be playing");
+    anim.stop();
+    utils.assert(!anim.isPlaying(), "animation should not be playing");
+
+    anim.toggle(Module.AnimationDirection.FORWARD);
+    utils.assert(anim.isPlaying(), "animation should be playing after toggle");
+    anim.reset();
+    utils.assert(
+      !anim.isPlaying(),
+      "animation should not be playing after reset",
+    );
+
+    // DEPRECATED
     anim.start(Module.AnimationDirection.FORWARD);
     utils.assert(
       anim.isPlaying() &&
@@ -70,6 +82,9 @@ const settings = {
       "animation should be playing backward",
     );
     anim.stop();
+
+    // Must be at the end for the baseline
+    anim.loadTime(0.5);
   },
 };
 
