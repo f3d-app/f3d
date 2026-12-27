@@ -34,7 +34,7 @@ Press <kbd>Space</kbd> to play or pause the current animation.
 F3D can export multiple frames, at `--frame-rate` frames par second. It starts from time `0`, then keeps exporting frame advancing by `1/framerate` seconds between each frame until the end of the animation
 is reached. If it exceed the end time of animation, no final frame is saved.
 
-It respects all animations options specified above such as, but if `--animation-number-of-loops` is not set, it default to 1.
+It respects all animations options specified above such as, but if `--animation-number-of-loops` is not set, it defaults to 1.
 
 ### Images sequence
 
@@ -79,14 +79,6 @@ It can be done more efficiently in one line using piping:
 ```bash
 f3d example.file --output-video=- | ffmpeg -f h264 -i - video.mp4
 ```
-
-### CLI Options support
-
-Exporting animation frames do not take into account the following options yet:
-
-- `--animation-speed-factor`
-- `--animation-mode`
-- `--animation-number-of-loops`
 
 ## Animation interactions
 
