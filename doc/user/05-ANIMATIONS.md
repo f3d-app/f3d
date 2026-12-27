@@ -133,7 +133,3 @@ F3D may warn when combining SINGLE and non SINGLE files, but it still tries to r
 ## Animation key frames
 
 Use the `jump_to_key_frame` command to load an animation at a specific key frame. See the [commands reference](07-COMMANDS.md) for more information and examples on how to use this command.
-
-This command is not supported by the `USD` reader yet.
-Follow the issue below to track the progress:
-[Add support for recovering keyframes/timesteps in vtkF3DUSDImporter](https://github.com/f3d-app/f3d/issues/2736)
