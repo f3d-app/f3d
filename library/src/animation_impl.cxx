@@ -519,9 +519,11 @@ animation& animation_impl::tick()
 }
 
 //----------------------------------------------------------------------------
-animation& animation_impl::loadFrame(int frame)
+animation& animation_impl::loadFrame(unsigned int frame)
 {
-  assert(this->Internals->DeltaTime > 0);
+  // Make sure time range is up to date
+  this->PrepareForAnimationIndices();
+
   this->loadTime(this->Internals->TimeRange[0] +
     frame * this->Internals->ComputeFrameDuration());
   return *this;
@@ -561,7 +563,7 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   }
 
   // Load target frame
-  this->loadFrame(targetFrame);
+  this->loadFrame(static_cast<unsigned int>(targetFrame));
 }
 
 //----------------------------------------------------------------------------
@@ -899,13 +901,16 @@ std::optional<double> animation_impl::getCurrentTime() const
 }
 
 //----------------------------------------------------------------------------
-unsigned int animation_impl::getNumberOfFrames() const
+unsigned int animation_impl::getNumberOfFrames()
 {
   double frameDuration = this->Internals->ComputeFrameDuration();
   if (frameDuration == 0)
   {
     return 0;
   }
+
+  // Make sure time range is up to date
+  this->PrepareForAnimationIndices();
 
   return (1 + static_cast<unsigned int>((this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration));
 }

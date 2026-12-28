@@ -36,7 +36,7 @@ public:
   animation_impl(options& options, window_impl& window);
   ~animation_impl() override;
   animation& loadTime(double timeValue) override;
-  animation& loadFrame(int frame) override;
+  animation& loadFrame(unsigned int frame) override;
   animation& loadKeyFrame(unsigned int keyFrame) override;
   std::pair<double, double> getTimeRange() override;
   std::vector<double> getKeyFrames() override;
@@ -55,7 +55,7 @@ public:
   double getDeltaTime() const override;
   animation& setDeltaTime(double deltaTime) override;
   std::optional<double> getCurrentTime() const override;
-  unsigned int getNumberOfFrames() const override;
+  unsigned int getNumberOfFrames() override;
   ///@}
 
   /**

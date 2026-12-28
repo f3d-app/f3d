@@ -30,7 +30,7 @@ public:
    * Compute the time corresponding to provided frame
    * based on DeltaTime and speed factor and load it.
    */
-  virtual animation& loadFrame(int frame) = 0;
+  virtual animation& loadFrame(unsigned int frame) = 0;
 
   /**
    * Recover the time associated with provided keyFrame, then load it
@@ -159,7 +159,7 @@ public:
   /**
    * Compute the number of frames based on DeltaTime and speed factor and returns it
    */
-  [[nodiscard]] virtual unsigned int getNumberOfFrames() const = 0;
+  [[nodiscard]] virtual unsigned int getNumberOfFrames() = 0;
 
 protected:
   //! @cond
