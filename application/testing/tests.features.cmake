@@ -563,6 +563,8 @@ f3d_test(NAME TestCommandScriptJumpToNextFrame SCRIPT DATA soldier_animations.md
 f3d_test(NAME TestCommandScriptJumpToFirstFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI) # jump_to_frame 0
 f3d_test(NAME TestCommandScriptJumpToLastFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI) # jump_to_frame -1
 f3d_test(NAME TestCommandScriptJumpToMiddleFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI) # jump_to_frame 20
+f3d_test(NAME TestCommandScriptJumpToAboveFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_frame 200
+f3d_test(NAME TestCommandScriptJumpToBelowFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_frame -200
 f3d_test(NAME TestCommandScriptJumpToPreviousKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame_relative -1
 f3d_test(NAME TestCommandScriptJumpToNextKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame_relative 1
 f3d_test(NAME TestCommandScriptJumpToFirstKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame 1
