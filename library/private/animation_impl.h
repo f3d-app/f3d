@@ -127,6 +127,12 @@ public:
    */
   void JumpToKeyFrame(int keyFrame, bool relative);
 
+  /**
+   * Implementation only API
+   * Helper to compute the number of frames based on DeltaTime and speed factpr
+   */
+  unsigned int GetNumberOfFrames() const;
+
 private:
   /**
    * Prepare time range and internal members for animation indices from options

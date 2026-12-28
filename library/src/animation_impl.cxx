@@ -82,7 +82,7 @@ public:
   double ComputeFrameDuration()
   {
     const double frameDuration =
-      (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
+      (this->DeltaTime * this->Options.scene.animation.speed_factor);
     return std::abs(frameDuration);
   }
 
@@ -519,12 +519,11 @@ animation& animation_impl::tick()
 }
 
 //----------------------------------------------------------------------------
-animation& animation_impl::loadFrame(int frame)
+void animation_impl::LoadFrame(int frame)
 {
   assert(this->Internals->DeltaTime > 0);
   this->loadTime(this->Internals->TimeRange[0] +
-    frame * (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor));
-  return *this;
+    frame * this->Internals->ComputeFrameDuration());
 }
 
 //----------------------------------------------------------------------------
@@ -533,9 +532,11 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   assert(this->Internals->DeltaTime > 0);
   this->PrepareForAnimationIndices();
 
-  // Compute duration of a single frame, taking speed factor into account
-  const double frameDuration =
-    (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
+  const double frameDuration = this->Internals->ComputeFrameDuration();
+  if (frameDuration == 0)
+  {
+    return;
+  }
 
   // Start from first frame
   int targetFrame = 0;
@@ -551,8 +552,7 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   targetFrame += frame;
 
   // Put targetFrame between [0, nFrames]
-  const int nFrames =
-    1 + ((this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration);
+  const unsigned int nFrames = this->GetNumberOfFrames();
   targetFrame = targetFrame % nFrames;
   if (targetFrame < 0)
   {
@@ -564,7 +564,7 @@ void animation_impl::JumpToFrame(int frame, bool relative)
 }
 
 //----------------------------------------------------------------------------
-animation& animation_impl::LoadKeyFrame(unsigned int keyFrame)
+void animation_impl::LoadKeyFrame(unsigned int keyFrame)
 {
   if (this->Internals->AnimationTimeSteps->GetNumberOfTuples() > 0)
   {
@@ -577,7 +577,6 @@ animation& animation_impl::LoadKeyFrame(unsigned int keyFrame)
 
     this->loadTime(this->Internals->AnimationTimeSteps->GetValue(keyFrame));
   }
-  return *this;
 }
 
 //----------------------------------------------------------------------------
@@ -898,9 +897,9 @@ std::optional<double> animation_impl::getCurrentTime() const
 }
 
 //----------------------------------------------------------------------------
-unsigned int animation_impl::getNumberOfFrames() const
+unsigned int animation_impl::GetNumberOfFrames() const
 {
-  double frameDuration = this->Internals->ComputeFrameDuration
+  double frameDuration = this->Internals->ComputeFrameDuration();
   if (frameDuration == 0)
   {
     return 0;
