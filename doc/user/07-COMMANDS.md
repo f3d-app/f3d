@@ -76,7 +76,7 @@ Supports `front`, `top`, `right`, `back`, `bottom`, `left`, `isometric` argument
 
 `toggle_animation`: A specific command to start/stop the animation. No argument.
 
-`toggle_animation_backward`: A specific command to start/stop the animation backward. No argument.
+`reset_animation`: A specific command to reset the animation to initial state. No argument.
 
 `jump_to_frame`: A specific command to load an animation at a specific frame, takes a frame index as argument.
 eg:
@@ -87,36 +87,38 @@ eg:
 - `jump_to_frame -1` jump to last frame.
 - `jump_to_frame -2` jump to second last frame.
 
+Jumping above the last frame or below the first frame loops over.
+Takes `scene.animation.speed_factor` into account, but does not takes `scene.animation.mode` or `scene.animation.number_of_loops` into account.
+
 `jump_to_frame_relative`: A specific command to move the animation by a number of frames relative to the current frame, takes a frame offset as argument.
 eg:
 
 - `jump_to_frame_relative 1` jump to next frame.
 - `jump_to_frame_relative -1` jump to previous frame.
 
+Jumping above the last frame or below the first frame loops over.
+Takes `scene.animation.speed_factor` into account, but does not takes `scene.animation.mode` or `scene.animation.number_of_loops` into account.
+
 `jump_to_key_frame`: A specific command to load an animation at a specific key frame, takes a key frame index as argument.
-When jumping to a key frame, libf3d adjusts the target key frame index to stay within the total number of available key frames, avoiding invalid key frame access.
 eg:
 
 - `jump_to_key_frame 0` jump to animation start frame.
 - `jump_to_key_frame 1` jump to key frame 1.
 - `jump_to_key_frame 10` jump to key frame 10.
 
+Jumping above the last key frame or below the first key frame loops over.
+If there is no key frames, does nothing.
+
 `jump_to_key_frame_relative`: A specific command to move the animation by a number of key frames relative to the current key frame, takes a key frame offset as argument.
-When jumping between key frames, libf3d adjusts the target key frame index to stay within the total number of available key frames, avoiding invalid key frame access.
 eg:
 
-- `jump_to_key_frame_relative 0` jump to closest key frame.
+- `jump_to_key_frame_relative 0` jump to closest below key frame.
 - `jump_to_key_frame_relative 1` jump to next key frame.
 - `jump_to_key_frame_relative -1` jump to previous key frame.
 - `jump_to_key_frame_relative 10` jump 10 key frames ahead.
 
-The jump_to_key_frame* commands are currently supported only by the following readers :
-
-- `vtkF3DGLTFImporter`
-- `vtkF3DQuakeMDLImporter`
-
-You can follow the issue below to track the progress of animation support for other readers:
-[F3D Issue – Improve Animation System #2637](https://github.com/f3d-app/f3d/issues/2637#:~:text=Access%20to%20timesteps)
+Jumping above the last key frame or below the first key frame loops over.
+If there is no key frames, does nothing.
 
 `jump_to_time`: A specific command to load an animation at a specific time, takes a time in seconds as argument.
 eg:
