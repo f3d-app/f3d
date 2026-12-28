@@ -558,33 +558,33 @@ f3d_test(NAME TestCommandScriptRemoveFileGroups SCRIPT DATA dragon.vtu NO_DATA_F
 f3d_test(NAME TestCommandScriptInvalidReaderOptions SCRIPT DATA dragon.vtu REGEXP "point to an inexistent option, ignoring" NO_BASELINE) # set_reader_option invalid value
 f3d_test(NAME TestCommandScriptHelp SCRIPT DATA dragon.vtu REGEX "set a libf3d option" NO_BASELINE) # help set
 f3d_test(NAME TestCommandScriptHelpInvalid SCRIPT DATA dragon.vtu REGEX "is not a recognized command" NO_BASELINE) # help invalid
-f3d_test(NAME TestCommandScriptJumpToPreviousFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToNextFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToFirstFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToLastFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToMiddleFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToPreviousKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToNextKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToFirstKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToAbsoluteKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptResetAnimation SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptSetResolution SCRIPT DATA dragon.vtu)
-f3d_test(NAME TestCommandScriptAnimationDeprecate SCRIPT DATA soldier_animations.mdl NO_BASELINE REGEX "toggle_animation_backward is deprecated")
-f3d_test(NAME TestCommandScriptSetResolutionInvalidArgument SCRIPT DATA dragon.vtu NO_BASELINE REGEX "Command: set_resolution arg: wrong number of argument")
+f3d_test(NAME TestCommandScriptJumpToPreviousFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI) # jump_to_frame_relative -1
+f3d_test(NAME TestCommandScriptJumpToNextFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # 4 * jump_to_frame_relative 1 
+f3d_test(NAME TestCommandScriptJumpToFirstFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI) # jump_to_frame 0
+f3d_test(NAME TestCommandScriptJumpToLastFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI) # jump_to_frame -1
+f3d_test(NAME TestCommandScriptJumpToMiddleFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.5 --animation-progress UI) # jump_to_frame 20
+f3d_test(NAME TestCommandScriptJumpToPreviousKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame_relative -1
+f3d_test(NAME TestCommandScriptJumpToNextKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame_relative 1
+f3d_test(NAME TestCommandScriptJumpToFirstKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame 1
+f3d_test(NAME TestCommandScriptJumpToAbsoluteKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame 4
+f3d_test(NAME TestCommandScriptResetAnimation SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame 4; reset_animation
+f3d_test(NAME TestCommandScriptSetResolution SCRIPT DATA dragon.vtu) # set_resolution 300,800
+f3d_test(NAME TestCommandScriptAnimationDeprecate SCRIPT DATA soldier_animations.mdl NO_BASELINE REGEX "toggle_animation_backward is deprecated") # toggle_animation_backward
+f3d_test(NAME TestCommandScriptSetResolutionInvalidArgument SCRIPT DATA dragon.vtu NO_BASELINE REGEX "Command: set_resolution arg: wrong number of argument") # set_resolution 120,300,120
 if (VTK_VERSION VERSION_GREATER_EQUAL 9.5.0 AND F3D_PLUGIN_BUILD_ASSIMP AND F3D_ASSIMP_VERSION VERSION_GREATER_EQUAL "6.0.1")
   # TODO: Update this test to NOT use assimp once generic importer supports timesteps properly (issue: https://github.com/f3d-app/f3d/issues/2733)
   f3d_test(NAME TestCommandScriptJumpToAbsoluteKeyFrameMultipleAnimations SCRIPT DATA punch.fbx soldier_animations.mdl ARGS --load-plugins=assimp --multi-file-mode=all --animation-indices=0,2 --animation-progress UI)
-endif()
-f3d_test(NAME TestCommandScriptJumpToClosestKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-time=0.14 --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToStartKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-time=0.4 --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToPositiveOutsideKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToNegativeOutsideKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI)
-f3d_test(NAME TestCommandScriptJumpToKeyFrameNoAnimation SCRIPT DATA cow.vtp)
-f3d_test(NAME TestCommandScriptJumpToTimeAbsolutePositive SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced UI)
-f3d_test(NAME TestCommandScriptJumpToTimeRelativeForward SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.55 --animation-progress=advanced UI)
-f3d_test(NAME TestCommandScriptJumpToTimeRelativeBackward SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.55 --animation-progress=advanced UI)
-f3d_test(NAME TestCommandScriptJumpToTimeBelowMin SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced UI)
-f3d_test(NAME TestCommandScriptJumpToTimeAboveMax SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced UI)
+endif() # jump_to_key_frame 14
+f3d_test(NAME TestCommandScriptJumpToClosestKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-time=0.14 --animation-indices=2 --animation-progress UI) # jump_to_key_frame_relative 0
+f3d_test(NAME TestCommandScriptJumpToStartKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-time=0.4 --animation-indices=2 --animation-progress UI) # jump_to_key_frame 0
+f3d_test(NAME TestCommandScriptJumpToPositiveOutsideKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame 17
+f3d_test(NAME TestCommandScriptJumpToNegativeOutsideKeyFrame SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress UI) # jump_to_key_frame -17
+f3d_test(NAME TestCommandScriptJumpToKeyFrameNoAnimation SCRIPT DATA cow.vtp) # jump_to_key_frame 17
+f3d_test(NAME TestCommandScriptJumpToTimeAbsolutePositive SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced UI) # jump_to_time 0.7
+f3d_test(NAME TestCommandScriptJumpToTimeRelativeForward SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.55 --animation-progress=advanced UI) # jump_to_time_relative 0.3
+f3d_test(NAME TestCommandScriptJumpToTimeRelativeBackward SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-time=0.55 --animation-progress=advanced UI) # jump_to_time_relative -0.3
+f3d_test(NAME TestCommandScriptJumpToTimeBelowMin SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced UI) # jump_to_time -1
+f3d_test(NAME TestCommandScriptJumpToTimeAboveMax SCRIPT DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced UI) # jump_to_time 5
 f3d_test(NAME TestCommandScriptSetCameraBack SCRIPT DATA dragon.vtu) # set_camera back
 f3d_test(NAME TestCommandScriptSetCameraBottom SCRIPT DATA dragon.vtu) # set_camera bottom
 f3d_test(NAME TestCommandScriptSetCameraLeft SCRIPT DATA dragon.vtu) # set_camera left
