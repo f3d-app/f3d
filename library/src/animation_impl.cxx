@@ -552,7 +552,7 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   targetFrame += frame;
 
   // Put targetFrame between [0, nFrames]
-  const unsigned int nFrames = this->GetNumberOfFrames();
+  const int nFrames = static_cast<int>(this->GetNumberOfFrames());
   targetFrame = targetFrame % nFrames;
   if (targetFrame < 0)
   {
