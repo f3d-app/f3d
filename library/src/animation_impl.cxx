@@ -492,7 +492,6 @@ animation& animation_impl::tick()
     }
 
     // Load the time value
-    log::debug("Loading time: ", time);
     if (this->LoadAtTime(time))
     {
       this->Internals->Window.render();
@@ -502,41 +501,48 @@ animation& animation_impl::tick()
 }
 
 //----------------------------------------------------------------------------
-void animation_impl::JumpToFrame(int frame, bool relative)
+void animation_impl::LoadFrame(int frame)
 {
-  this->PrepareForAnimationIndices();
-
   assert(this->Internals->DeltaTime > 0);
+
   const double frameDuration =
     (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
-  double time =
-    this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
-  const double currentFrame = (time - this->Internals->TimeRange[0]) / frameDuration;
+  this->loadTime(this->Internals->TimeRange[0] + frame * frameDuration);
+}
 
-  double nextFrame = 0;
+//----------------------------------------------------------------------------
+void animation_impl::JumpToFrame(int frame, bool relative)
+{
+  assert(this->Internals->DeltaTime > 0);
+  this->PrepareForAnimationIndices();
+
+  // Compute duration of a single frame, taking speed factor into account
+  const double frameDuration =
+    (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
+
+  // Start from first frame
+  int targetFrame = 0;
   if (relative)
   {
-    nextFrame = currentFrame + frame;
-  }
-  else if (frame >= 0)
-  {
-    nextFrame = frame;
-  }
-  else
-  {
-    nextFrame = (this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration;
+    // In relative, start from current frame
+    const double currentTime =
+      this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
+    targetFrame = static_cast<int>((currentTime - this->Internals->TimeRange[0])/ frameDuration);
   }
 
-  time = this->Internals->TimeRange[0] +
-    (nextFrame * this->Internals->DeltaTime *
-      this->Internals->Options.scene.animation.speed_factor);
-  if (this->LoadAtTime(time))
+  // Add the frame we target
+  targetFrame += frame;
+
+  // Put targetFrame between [0, nFrames]
+  const int nFrames = 1 + ((this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration);
+  targetFrame = targetFrame % nFrames;
+  if (targetFrame < 0)
   {
-    this->Internals->Window.render();
+    targetFrame += nFrames;
   }
 
-  // Reset nLoop
-  this->Internals->CurrentNumberOfLoop = 0;
+  // Load target frame
+  this->LoadFrame(targetFrame);
 }
 
 //----------------------------------------------------------------------------
@@ -642,6 +648,7 @@ bool animation_impl::LoadAtTime(double timeValue)
     }
     timeValue = this->Internals->TimeRange[1];
   }
+  log::debug("Loading time: ", timeValue);
   if (!this->Internals->Importer->UpdateAtTimeValue(timeValue))
   {
     log::error("Could not load time value: ", timeValue);

@@ -96,6 +96,9 @@ public:
    */
   bool LoadAtTime(double timeValue);
 
+
+  void LoadFrame(int frame);
+
   /**
    * Implementation only API
    * Load animation at provided frame value

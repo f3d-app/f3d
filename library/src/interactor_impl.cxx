@@ -1150,7 +1150,7 @@ interactor& interactor_impl::initCommands()
     {
       check_args(args, 1, "jump_to_time");
       const double time = options::parse<double>(args[0]);
-      this->Internals->Anim.JumpToTime(time, false);
+      this->Internals->Anim.loadTime(time);
     },
     command_documentation_t{ "jump_to_time time", "load the animation at a specific time" });
 
@@ -1159,8 +1159,10 @@ interactor& interactor_impl::initCommands()
     [&](const std::vector<std::string>& args)
     {
       check_args(args, 1, "jump_to_time_relative");
-      const double time = options::parse<double>(args[0]);
-      this->Internals->Anim.JumpToTime(time, true);
+      std::optional<double> currentTime = this->Internals->Anim.getCurrentTime();
+      const double deltaTime = options::parse<double>(args[0]);
+      const double time = currentTime.has_value() ? currentTime.value() + deltaTime : deltaTime;
+      this->Internals->Anim.loadTime(time);
     },
     command_documentation_t{ "jump_to_time_relative offset",
       "move the animation a number of seconds forward or backward" });
