@@ -109,8 +109,9 @@ void apply_to_all(F3DOptionsTools::OptionValue& option, Callable f)
     },
     option);
 }
-std::string HandleDefine(
-  f3d::options& libOptions, std::string& keyForLog, const std::string& optionValue, bool quiet)
+std::string HandleDefine(f3d::options& libOptions,
+  std::map<std::string, std::vector<float>>& shaderUniforms, std::string& keyForLog,
+  const std::string& optionValue, bool quiet)
 {
   keyForLog = optionValue;
   const std::string::size_type sepidx = optionValue.find_first_of('=');
@@ -121,11 +122,30 @@ std::string HandleDefine(
   }
   const auto key = optionValue.substr(0, sepidx);
   const auto value = optionValue.substr(sepidx + 1);
+  constexpr std::string_view shaderPrefix = "shader.";
   // Handle reader options
   std::vector<std::string> readerOptionNames = f3d::engine::getAllReaderOptionNames();
   if (std::ranges::find(readerOptionNames, key) != readerOptionNames.end())
   {
     f3d::engine::setReaderOption(key, value);
+  }
+  // Custom uniforms of the final shader
+  else if (key.starts_with(shaderPrefix))
+  {
+    const std::string uniformName = key.substr(shaderPrefix.size());
+    std::vector<double> components;
+    if (F3DOptionsTools::Parse(value, components) && !components.empty() && components.size() <= 4)
+    {
+      std::vector<float> fComponents(components.size());
+      std::ranges::transform(components, fComponents.begin(),
+        [](const double component) { return static_cast<float>(component); });
+      shaderUniforms[uniformName] = std::move(fComponents);
+    }
+    else if (!quiet)
+    {
+      const std::string valueString = F3DOptionsTools::ConvertToString(value);
+      f3d::log::warn("Could not parse '", valueString, "' as 1 to 4 floats for '", key, "'");
+    }
   }
   else
   {
@@ -934,29 +954,6 @@ public:
                 continue;
               }
 
-              // Custom uniforms of the final shader
-              constexpr std::string_view shaderPrefix = "shader.";
-              if (key.starts_with(shaderPrefix))
-              {
-                const std::string uniformName = key.substr(shaderPrefix.size());
-                std::vector<double> components;
-                if (F3DOptionsTools::Parse(value, components) && !components.empty() &&
-                  components.size() <= 4)
-                {
-                  std::vector<float> fComponents(components.size());
-                  std::ranges::transform(components, fComponents.begin(),
-                    [](const double component) { return static_cast<float>(component); });
-                  this->ShaderUniforms[uniformName] = std::move(fComponents);
-                }
-                else if (!quiet)
-                {
-                  const std::string valueString = F3DOptionsTools::ConvertToString(value);
-                  f3d::log::warn(
-                    "Could not parse '", valueString, "' as 1 to 4 floats for '", key, "'");
-                }
-                continue;
-              }
-
               // handle deprecated options
               if (key == "raytracing")
               {
@@ -994,9 +991,11 @@ public:
                   else if (libf3dOptionName == "define")
                   {
                     apply_to_all(libf3dOptionValue,
-                      [&libOptions, &keyForLog, &log_option, &quiet](const std::string& optionValue)
+                      [&libOptions, &shaderUniforms = this->ShaderUniforms, &keyForLog, &log_option,
+                        &quiet](const std::string& optionValue)
                       {
-                        auto value_str = HandleDefine(libOptions, keyForLog, optionValue, quiet);
+                        auto value_str =
+                          HandleDefine(libOptions, shaderUniforms, keyForLog, optionValue, quiet);
                         log_option(keyForLog, value_str);
                       });
                   }
