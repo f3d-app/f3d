@@ -496,7 +496,9 @@ animation& animation_impl::tick()
           const double remainder = fmod(val, mod);
           return remainder < 0 ? remainder + mod : remainder;
         };
-        time = this->Internals->TimeRange[0] + modulo(time - this->Internals->TimeRange[0], this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
+        time = this->Internals->TimeRange[0] +
+          modulo(time - this->Internals->TimeRange[0],
+            this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
       }
     }
 
@@ -513,7 +515,8 @@ animation& animation_impl::tick()
 void animation_impl::LoadFrame(int frame)
 {
   assert(this->Internals->DeltaTime > 0);
-  this->loadTime(this->Internals->TimeRange[0] + frame * (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor));
+  this->loadTime(this->Internals->TimeRange[0] +
+    frame * (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor));
 }
 
 //----------------------------------------------------------------------------
@@ -533,14 +536,15 @@ void animation_impl::JumpToFrame(int frame, bool relative)
     // In relative, start from current frame
     const double currentTime =
       this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
-    targetFrame = static_cast<int>((currentTime - this->Internals->TimeRange[0])/ frameDuration);
+    targetFrame = static_cast<int>((currentTime - this->Internals->TimeRange[0]) / frameDuration);
   }
 
   // Add the frame we target
   targetFrame += frame;
 
   // Put targetFrame between [0, nFrames]
-  const int nFrames = 1 + ((this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration);
+  const int nFrames =
+    1 + ((this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration);
   targetFrame = targetFrame % nFrames;
   if (targetFrame < 0)
   {
