@@ -79,6 +79,13 @@ public:
     return start + modulo(time - start, end - start);
   }
 
+  double ComputeFrameDuration()
+  {
+    const double frameDuration =
+      (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
+    return std::abs(frameDuration);
+  }
+
   options& Options;
   window_impl& Window;
   vtkF3DMetaImporter* Importer = nullptr;
@@ -512,11 +519,12 @@ animation& animation_impl::tick()
 }
 
 //----------------------------------------------------------------------------
-void animation_impl::LoadFrame(int frame)
+animation& animation_impl::loadFrame(int frame)
 {
   assert(this->Internals->DeltaTime > 0);
   this->loadTime(this->Internals->TimeRange[0] +
     frame * (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor));
+  return *this;
 }
 
 //----------------------------------------------------------------------------
@@ -556,21 +564,20 @@ void animation_impl::JumpToFrame(int frame, bool relative)
 }
 
 //----------------------------------------------------------------------------
-void animation_impl::LoadKeyFrame(unsigned int keyFrame)
+animation& animation_impl::LoadKeyFrame(unsigned int keyFrame)
 {
-  if (this->Internals->AnimationTimeSteps->GetNumberOfTuples() == 0)
+  if (this->Internals->AnimationTimeSteps->GetNumberOfTuples() > 0)
   {
-    return;
-  }
+    const vtkIdType nKeyFrames = this->Internals->AnimationTimeSteps->GetNumberOfTuples();
+    if (keyFrame >= nKeyFrames)
+    {
+      log::warn("Loading a key frame above the last key frame, loading last key frame instead");
+      keyFrame = nKeyFrames - 1;
+    }
 
-  const vtkIdType nKeyFrames = this->Internals->AnimationTimeSteps->GetNumberOfTuples();
-  if (keyFrame >= nKeyFrames)
-  {
-    log::warn("Loading a key frame above the last key frame, loading last key frame instead");
-    keyFrame = nKeyFrames - 1;
+    this->loadTime(this->Internals->AnimationTimeSteps->GetValue(keyFrame));
   }
-
-  this->loadTime(this->Internals->AnimationTimeSteps->GetValue(keyFrame));
+  return *this;
 }
 
 //----------------------------------------------------------------------------
@@ -888,5 +895,17 @@ void animation_impl::PrepareForAnimationIndices()
 std::optional<double> animation_impl::getCurrentTime() const
 {
   return this->Internals->CurrentTime;
+}
+
+//----------------------------------------------------------------------------
+unsigned int animation_impl::getNumberOfFrames() const
+{
+  double frameDuration = this->Internals->ComputeFrameDuration
+  if (frameDuration == 0)
+  {
+    return 0;
+  }
+
+  return (1 + static_cast<unsigned int>((this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration));
 }
 }
