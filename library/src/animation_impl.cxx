@@ -490,7 +490,13 @@ animation& animation_impl::tick()
       }
       else
       {
-        time = internals::ForceInRange(time, this->Internals->TimeRange[0], this->Internals->TimeRange[1]);
+        // Check the modulo so that the resulting value is in range
+        auto modulo = [](double val, double mod)
+        {
+          const double remainder = fmod(val, mod);
+          return remainder < 0 ? remainder + mod : remainder;
+        };
+        time = this->Internals->TimeRange[0] + modulo(time - this->Internals->TimeRange[0], this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
       }
     }
 
@@ -507,10 +513,7 @@ animation& animation_impl::tick()
 void animation_impl::LoadFrame(int frame)
 {
   assert(this->Internals->DeltaTime > 0);
-
-  double time = this->Internals->TimeRange[0] + frame * (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
-  //time = internals::ForceInRange(time, this->Internals->TimeRange[0], this->Internals->TimeRange[1]);
-  this->loadTime(time);
+  this->loadTime(this->Internals->TimeRange[0] + frame * (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor));
 }
 
 //----------------------------------------------------------------------------
