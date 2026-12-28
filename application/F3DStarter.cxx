@@ -950,7 +950,9 @@ public:
                 }
                 else if (!quiet)
                 {
-                  f3d::log::warn("Could not parse '", value, "' as 1 to 4 floats for '", key, "'");
+                  const std::string valueString = F3DOptionsTools::ConvertToString(value);
+                  f3d::log::warn(
+                    "Could not parse '", valueString, "' as 1 to 4 floats for '", key, "'");
                 }
                 continue;
               }
