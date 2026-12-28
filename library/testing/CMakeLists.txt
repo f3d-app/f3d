@@ -2,6 +2,7 @@ list(APPEND libf3dSDKTests_list
      TestPseudoUnitTest.cxx
      TestSDKAnimation.cxx
      TestSDKAnimationTick.cxx
+     TestSDKAnimationJump.cxx
      TestSDKAnimationDeprecated.cxx
      TestSDKCamera.cxx
      TestSDKCompareWithFile.cxx
