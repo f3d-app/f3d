@@ -96,31 +96,36 @@ public:
    */
   bool LoadAtTime(double timeValue);
 
-
+  /**
+   * Implementation only API
+   * Compute the time corresponding to provided frame
+   * based on DeltaTime and speed factor, then force it in the time range and load it.
+   */
   void LoadFrame(int frame);
-  void LoadKeyFrame(unsigned int frame);
+
+  /**
+   * Implementation only API
+   * Recover the time associated with provided keyFrame, then load it
+   * Loads the last key frame if the provided key frame is above max.
+   */
+  void LoadKeyFrame(unsigned int keyFrame);
 
   /**
    * Implementation only API
    * Load animation at provided frame value
-   * When relative is false frame -1 is equal to last frame
+   * based on current delta time and speed factor.
+   * Forces the resulting value in range [0, maxFrame].
+   * When relative, starts from current frame.
    */
   void JumpToFrame(int frame, bool relative);
 
   /**
    * Implementation only API
-   * Load animation at a specific key frame
-   * When relative is false key frame -1 is equal to last key frame
+   * Load animation at provided key frame value if any.
+   * Forces the resulting value in range [0, maxKeyFrame].
+   * When relative, starts from the closest lower key frame.
    */
   void JumpToKeyFrame(int keyFrame, bool relative);
-
-  /**
-   * Implementation only API
-   * Load animation at provided time value and render
-   * When relative is true, time is added to the current animation time
-   * When relative is false, a negative time is counted from the end of the animation
-   */
-  void JumpToTime(double timeValue, bool relative);
 
 private:
   /**
