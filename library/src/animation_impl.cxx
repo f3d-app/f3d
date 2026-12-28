@@ -68,6 +68,17 @@ public:
     this->CurrentAnimDir = std::nullopt;
   }
 
+  static double ForceInRange(double time, double start, double end)
+  {
+    // Check the module so that the resulting value is in range
+    auto modulo = [](double val, double mod)
+    {
+      const double remainder = fmod(val, mod);
+      return remainder < 0 ? remainder + mod : remainder;
+    };
+    return start + modulo(time - start, end - start);
+  }
+
   options& Options;
   window_impl& Window;
   vtkF3DMetaImporter* Importer = nullptr;
@@ -479,15 +490,7 @@ animation& animation_impl::tick()
       }
       else
       {
-        // Check the module so that the resulting value is in range
-        auto modulo = [](double val, double mod)
-        {
-          const double remainder = fmod(val, mod);
-          return remainder < 0 ? remainder + mod : remainder;
-        };
-        time = this->Internals->TimeRange[0] +
-          modulo(time - this->Internals->TimeRange[0],
-            this->Internals->TimeRange[1] - this->Internals->TimeRange[0]);
+        time = internals::ForceInRange(time, this->Internals->TimeRange[0], this->Internals->TimeRange[1]);
       }
     }
 
@@ -505,11 +508,9 @@ void animation_impl::LoadFrame(int frame)
 {
   assert(this->Internals->DeltaTime > 0);
 
-  const double frameDuration =
-    (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
-
-  // TODO use fmod here too
-  this->loadTime(this->Internals->TimeRange[0] + frame * frameDuration);
+  double time = this->Internals->TimeRange[0] + frame * (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
+  //time = internals::ForceInRange(time, this->Internals->TimeRange[0], this->Internals->TimeRange[1]);
+  this->loadTime(time);
 }
 
 //----------------------------------------------------------------------------
@@ -548,35 +549,17 @@ void animation_impl::JumpToFrame(int frame, bool relative)
 }
 
 //----------------------------------------------------------------------------
-void animation_impl::JumpToTime(double timeValue, bool relative)
-{
-  this->PrepareForAnimationIndices();
-
-  const double time =
-    this->Internals->CurrentTime.has_value() ? this->Internals->CurrentTime.value() : 0.0;
-  const double target = relative ? time + timeValue : timeValue;
-  if (this->LoadAtTime(target))
-  {
-    this->Internals->Window.render();
-  }
-
-  // Reset nLoop
-  this->Internals->CurrentNumberOfLoop = 0;
-}
-
-//----------------------------------------------------------------------------
 void animation_impl::LoadKeyFrame(unsigned int keyFrame)
 {
   if (this->Internals->AnimationTimeSteps->GetNumberOfTuples() == 0)
   {
-    // TODO warn ?
     return;
   }
 
   const vtkIdType nKeyFrames = this->Internals->AnimationTimeSteps->GetNumberOfTuples();
-  if (keyFrame > nKeyFrames)
+  if (keyFrame >= nKeyFrames)
   {
-    // TODO warn
+    log::warn("Loading a key frame above the last key frame, loading last key frame instead");
     keyFrame = nKeyFrames - 1;
   }
 
@@ -590,7 +573,6 @@ void animation_impl::JumpToKeyFrame(int keyFrame, bool relative)
 
   if (this->Internals->AnimationTimeSteps->GetNumberOfTuples() == 0)
   {
-    // TODO warn ?
     return;
   }
 
