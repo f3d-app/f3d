@@ -36,6 +36,8 @@ public class TestAnimation {
 
     // XXX: Only smoke tests for now
     anim.loadTime(0.5);
+    anim.setDeltaTime(0.1);
+    anim.getDeltaTime();
     anim.getTimeRange();
     anim.getKeyFrames();
     anim.count();
@@ -43,13 +45,18 @@ public class TestAnimation {
     anim.getName(0);
     anim.getNames();
     anim.toggle();
-    anim.toggle(Animation.Direction.FORWARD);
-    anim.toggle(Animation.Direction.BACKWARD);
     anim.start();
+    anim.tick();
+    anim.stop();
+    anim.getCurrentTime();
+    anim.reset();
+    anim.isPlaying();
+
+    // DEPRECATED
     anim.start(Animation.Direction.FORWARD);
     anim.start(Animation.Direction.BACKWARD);
-    anim.stop();
-    anim.isPlaying();
+    anim.toggle(Animation.Direction.FORWARD);
+    anim.toggle(Animation.Direction.BACKWARD);
     anim.getDirection();
 
     engine.close();

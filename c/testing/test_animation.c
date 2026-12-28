@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "macros.h"
+
 int test_animation()
 {
   f3d_engine_autoload_plugins();
@@ -90,14 +92,66 @@ int test_animation()
   }
   f3d_animation_destroy_string_array(names, count);
 
-  f3d_animation_toggle(anim, F3D_ANIMATION_FORWARD);
+  f3d_animation_toggle_animation(anim);
   int playing = f3d_animation_is_playing(anim);
   if (playing != 1)
   {
-    puts("[ERROR] Failed to recover expected playing value after toggle");
+    puts("[ERROR] Failed to recover expected playing value after toggle_animation");
     return 1;
   }
 
+  f3d_animation_stop(anim);
+  playing = f3d_animation_is_playing(anim);
+  if (playing != 0)
+  {
+    puts("[ERROR] Failed to recover expected playing value after stop");
+    return 1;
+  }
+
+  f3d_animation_start_animation(anim);
+  playing = f3d_animation_is_playing(anim);
+  if (playing != 1)
+  {
+    puts("[ERROR] Failed to recover expected playing value after start_animation");
+    return 1;
+  }
+
+  f3d_animation_reset(anim);
+  playing = f3d_animation_is_playing(anim);
+  if (playing != 0)
+  {
+    puts("[ERROR] Failed to recover expected playing value after reset");
+    return 1;
+  }
+
+  if (f3d_animation_get_current_time(anim) != 0)
+  {
+    puts("[ERROR] Unexpected current time value after reset");
+    return 1;
+  }
+  if (f3d_animation_get_delta_time(anim) != 0)
+  {
+    puts("[ERROR] Unexpected delta time value");
+    return 1;
+  }
+
+  f3d_animation_set_delta_time(anim, 0.1);
+  f3d_animation_start_animation(anim);
+  f3d_animation_tick(anim); // 0.0
+  f3d_animation_tick(anim); // 0.1
+  f3d_animation_tick(anim); // 0.2
+  if (f3d_animation_get_current_time(anim) != 0.2)
+  {
+    puts("[ERROR] Unexpected current time value");
+    return 1;
+  }
+  f3d_animation_reset(anim);
+
+// Hide deprecation warnings
+F3D_SILENT_WARNING_PUSH()
+F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
+
+  f3d_animation_toggle(anim, F3D_ANIMATION_FORWARD);
   f3d_animation_direction_t direction =
     f3d_animation_get_direction(anim);
   if (direction != 0)
@@ -125,10 +179,12 @@ int test_animation()
   direction = f3d_animation_get_direction(anim);
   if (direction != 1)
   {
-    puts("[ERROR] Failed to recover expected direction value after toggle backward");
+    puts("[ERROR] Failed to recover expected direction value after start backward");
     printf("%i", direction);
     return 1;
   }
+
+F3D_SILENT_WARNING_POP()
 
   f3d_engine_destroy(engine);
   return 0;

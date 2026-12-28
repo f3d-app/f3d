@@ -400,6 +400,7 @@ int TestSDKSceneFromMemoryZeroCopy([[maybe_unused]] int argc, char* argv[])
 
   // Start animation
   anim.start();
+  inter.triggerEventLoop(1.0); // trigger event loop once to display first frame
   inter.triggerEventLoop(1.0); // advance animation by 1 second
 
   eng.getOptions().model.scivis.array_name = "velocity";

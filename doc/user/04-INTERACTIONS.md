@@ -95,6 +95,7 @@ Use these other hotkeys and interactions:
 - <kbd>Esc</kbd>: toggle Console, or hide Console/Minimal console.
 - <kbd>:</kbd>: toggle Minimal console.
 - <kbd>Space</kbd>: play/pause animation if any.
+- <kbd>Ctrl</kbd>+<kbd>Space</kbd>: play/pause animation ping pong if any.
 - <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>: play/pause animation backward if any.
 - <kbd>Shift</kbd>+<kbd>V</kbd>: cycle Verbose level.
 - <kbd>&uarr;</kbd>: load previous file group, if any, and reset the camera.

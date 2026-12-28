@@ -104,16 +104,34 @@ extern "C"
    * @param animation Animation handle.
    * @param direction Animation direction.
    */
-  F3D_EXPORT void f3d_animation_toggle(
+  F3D_EXPORT void f3d_animation_toggle_animation(f3d_animation_t* animation);
+
+  /**
+   * @brief Toggle the animation.
+   *
+   * @param animation Animation handle.
+   * @param direction Animation direction.
+   * Deprecated, do not use.
+   */
+  F3D_DEPRECATED F3D_EXPORT void f3d_animation_toggle(
     f3d_animation_t* animation, f3d_animation_direction_t direction);
 
   /**
    * @brief Start the animation.
    *
    * @param animation Animation handle.
+   */
+  F3D_EXPORT void f3d_animation_start_animation(f3d_animation_t* animation);
+
+  /**
+   * @brief Start the animation.
+   *
+   * Deprecated, do not use.
+   *
+   * @param animation Animation handle.
    * @param direction Animation direction.
    */
-  F3D_EXPORT void f3d_animation_start(
+  F3D_DEPRECATED F3D_EXPORT void f3d_animation_start(
     f3d_animation_t* animation, f3d_animation_direction_t direction);
 
   /**
@@ -124,6 +142,13 @@ extern "C"
   F3D_EXPORT void f3d_animation_stop(f3d_animation_t* animation);
 
   /**
+   * @brief Reset the animation to initial state.
+   *
+   * @param animation Animation handle.
+   */
+  F3D_EXPORT void f3d_animation_reset(f3d_animation_t* animation);
+
+  /**
    * @brief Check if animation is currently playing.
    *
    * @param animation Animation handle.
@@ -132,12 +157,43 @@ extern "C"
   F3D_EXPORT int f3d_animation_is_playing(f3d_animation_t* animation);
 
   /**
+   * @brief Set animation delta time.
+   *
+   * @param deltaTime delta time to set
+   */
+  F3D_EXPORT void f3d_animation_set_delta_time(f3d_animation_t* animation, double delta_time);
+
+  /**
+   * @brief Get animation delta time.
+   *
+   * @return delta time or 0 if animation is NULL
+   */
+  F3D_EXPORT double f3d_animation_get_delta_time(f3d_animation_t* animation);
+
+  /**
+   * @brief Get animation current time.
+   *
+   * @return current time or 0 if animation is not started or if it is NULL
+   */
+  F3D_EXPORT double f3d_animation_get_current_time(f3d_animation_t* animation);
+
+  /**
+   * @brief Tick the animation once.
+   *
+   * @param animation Animation handle.
+   */
+  F3D_EXPORT void f3d_animation_tick(f3d_animation_t* animation);
+
+  /**
    * @brief Get the current animation direction.
+   *
+   * Deprecated, do not use.
    *
    * @param animation Animation handle.
    * @return Current animation direction.
    */
-  F3D_EXPORT f3d_animation_direction_t f3d_animation_get_direction(f3d_animation_t* animation);
+  F3D_DEPRECATED F3D_EXPORT f3d_animation_direction_t f3d_animation_get_direction(
+    f3d_animation_t* animation);
   ///@}
 
   /**

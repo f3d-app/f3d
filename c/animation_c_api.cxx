@@ -1,6 +1,7 @@
 #include "animation_c_api.h"
 
 #include "animation.h"
+#include "macros.h"
 
 #include <cstring>
 
@@ -132,6 +133,119 @@ char** f3d_animation_get_names(const f3d_animation_t* animation, int* count)
 }
 
 //----------------------------------------------------------------------------
+void f3d_animation_toggle_animation(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->toggle();
+}
+
+//----------------------------------------------------------------------------
+void f3d_animation_start_animation(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->start();
+}
+
+//----------------------------------------------------------------------------
+void f3d_animation_stop(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->stop();
+}
+
+//----------------------------------------------------------------------------
+void f3d_animation_reset(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->reset();
+}
+
+//----------------------------------------------------------------------------
+int f3d_animation_is_playing(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return 0;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  return cpp_animation->isPlaying() ? 1 : 0;
+}
+
+//----------------------------------------------------------------------------
+void f3d_animation_set_delta_time(f3d_animation_t* animation, double delta_time)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->setDeltaTime(delta_time);
+}
+
+//----------------------------------------------------------------------------
+double f3d_animation_get_delta_time(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return 0.0;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  return cpp_animation->getDeltaTime();
+}
+
+//----------------------------------------------------------------------------
+double f3d_animation_get_current_time(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return 0.0;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  std::optional<double> time = cpp_animation->getCurrentTime();
+  return time.has_value() ? time.value() : 0.0;
+}
+
+//----------------------------------------------------------------------------
+void f3d_animation_tick(f3d_animation_t* animation)
+{
+  if (!animation)
+  {
+    return;
+  }
+
+  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
+  cpp_animation->tick();
+}
+
+// Hide deprecation warnings
+F3D_SILENT_WARNING_PUSH()
+F3D_SILENT_WARNING_DECL(4996, "deprecated-declarations")
+
+//----------------------------------------------------------------------------
 void f3d_animation_toggle(f3d_animation_t* animation, f3d_animation_direction_t direction)
 {
   if (!animation)
@@ -158,30 +272,6 @@ void f3d_animation_start(f3d_animation_t* animation, f3d_animation_direction_t d
 }
 
 //----------------------------------------------------------------------------
-void f3d_animation_stop(f3d_animation_t* animation)
-{
-  if (!animation)
-  {
-    return;
-  }
-
-  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
-  cpp_animation->stop();
-}
-
-//----------------------------------------------------------------------------
-int f3d_animation_is_playing(f3d_animation_t* animation)
-{
-  if (!animation)
-  {
-    return 0;
-  }
-
-  f3d::animation* cpp_animation = reinterpret_cast<f3d::animation*>(animation);
-  return cpp_animation->isPlaying() ? 1 : 0;
-}
-
-//----------------------------------------------------------------------------
 f3d_animation_direction_t f3d_animation_get_direction(f3d_animation_t* animation)
 {
   if (!animation)
@@ -193,6 +283,8 @@ f3d_animation_direction_t f3d_animation_get_direction(f3d_animation_t* animation
   const f3d::animation::Direction cpp_direction = cpp_animation->getDirection();
   return static_cast<f3d_animation_direction_t>(cpp_direction);
 }
+
+F3D_SILENT_WARNING_POP()
 
 //----------------------------------------------------------------------------
 void f3d_animation_destroy_string(const char* str)
