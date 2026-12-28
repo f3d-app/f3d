@@ -507,6 +507,8 @@ void animation_impl::LoadFrame(int frame)
 
   const double frameDuration =
     (this->Internals->DeltaTime * this->Internals->Options.scene.animation.speed_factor);
+
+  // TODO use fmod here too
   this->loadTime(this->Internals->TimeRange[0] + frame * frameDuration);
 }
 
@@ -563,48 +565,61 @@ void animation_impl::JumpToTime(double timeValue, bool relative)
 }
 
 //----------------------------------------------------------------------------
+void animation_impl::LoadKeyFrame(unsigned int keyFrame)
+{
+  if (this->Internals->AnimationTimeSteps->GetNumberOfTuples() == 0)
+  {
+    // TODO warn ?
+    return;
+  }
+
+  const vtkIdType nKeyFrames = this->Internals->AnimationTimeSteps->GetNumberOfTuples();
+  if (keyFrame > nKeyFrames)
+  {
+    // TODO warn
+    keyFrame = nKeyFrames - 1;
+  }
+
+  this->loadTime(this->Internals->AnimationTimeSteps->GetValue(keyFrame));
+}
+
+//----------------------------------------------------------------------------
 void animation_impl::JumpToKeyFrame(int keyFrame, bool relative)
 {
   this->PrepareForAnimationIndices();
 
   if (this->Internals->AnimationTimeSteps->GetNumberOfTuples() == 0)
   {
+    // TODO warn ?
     return;
   }
 
-  const int timeStepsAvailable = this->Internals->AnimationTimeSteps->GetNumberOfTuples();
+  const vtkIdType nKeyFrames = this->Internals->AnimationTimeSteps->GetNumberOfTuples();
 
-  auto it = this->Internals->CurrentTime.has_value()
-    ? std::lower_bound(this->Internals->AnimationTimeSteps->Begin(),
-        this->Internals->AnimationTimeSteps->End(), this->Internals->CurrentTime.value())
-    : this->Internals->AnimationTimeSteps->Begin();
-  const int closestKeyFrame = (it != this->Internals->AnimationTimeSteps->End())
-    ? static_cast<int>(std::distance(this->Internals->AnimationTimeSteps->Begin(), it))
-    : timeStepsAvailable - 1;
-
-  int nextKeyFrame = closestKeyFrame;
+  int targetKeyFrame = 0;
   if (relative)
   {
-    nextKeyFrame += keyFrame;
-    nextKeyFrame = ((nextKeyFrame % timeStepsAvailable) + timeStepsAvailable) % timeStepsAvailable;
-  }
-  else
-  {
-    nextKeyFrame = keyFrame > 0 ? std::min(keyFrame, timeStepsAvailable - 1) : 0;
-    if (0 > keyFrame || keyFrame > timeStepsAvailable)
-    {
-      log::warn("Key frame index ", keyFrame, " is outside of range [0-", timeStepsAvailable - 1,
-        "], converting to ", nextKeyFrame, " instead.");
-    }
+    auto it = this->Internals->CurrentTime.has_value()
+      ? std::lower_bound(this->Internals->AnimationTimeSteps->Begin(),
+          this->Internals->AnimationTimeSteps->End(), this->Internals->CurrentTime.value())
+      : this->Internals->AnimationTimeSteps->Begin();
+    const int closestKeyFrame = (it != this->Internals->AnimationTimeSteps->End())
+      ? static_cast<int>(std::distance(this->Internals->AnimationTimeSteps->Begin(), it))
+      : nKeyFrames - 1;
+
+    targetKeyFrame = closestKeyFrame;
   }
 
-  if (this->LoadAtTime(this->Internals->AnimationTimeSteps->GetValue(nextKeyFrame)))
+  targetKeyFrame += keyFrame;
+
+  // Put targetKeyFrame between [0, nKeyFrames]
+  targetKeyFrame = targetKeyFrame % nKeyFrames;
+  if (targetKeyFrame < 0)
   {
-    this->Internals->Window.render();
+    targetKeyFrame += nKeyFrames;
   }
 
-  // Reset nLoop
-  this->Internals->CurrentNumberOfLoop = 0;
+  this->LoadKeyFrame(targetKeyFrame);
 }
 
 //----------------------------------------------------------------------------
@@ -874,7 +889,7 @@ void animation_impl::PrepareForAnimationIndices()
 
     assert(this->Internals->TimeRange[0] <= this->Internals->TimeRange[1]);
     log::debug("Current animation time range is: [", this->Internals->TimeRange[0], ", ",
-      this->Internals->TimeRange[1], "].");
+      this->Internals->TimeRange[1], "] over ", nbAccumulatedTimeSteps, " key frames");
   }
 
   log::debug("");

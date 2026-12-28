@@ -98,6 +98,7 @@ public:
 
 
   void LoadFrame(int frame);
+  void LoadKeyFrame(unsigned int frame);
 
   /**
    * Implementation only API
