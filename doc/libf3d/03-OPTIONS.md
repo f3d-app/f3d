@@ -37,6 +37,7 @@ CLI: `--animation-indices`.
 ### `scene.animation.speed_factor` (_ratio_, default: `1`, range domain: `[0, 2]`, increment: `0.1` )
 
 Set the animation speed factor to slow, speed up or even invert animation.
+Impacts interactive animations and `jump_to_frame*` commands.
 
 CLI: `--animation-speed-factor`.
 
@@ -44,6 +45,7 @@ CLI: `--animation-speed-factor`.
 
 Set the animation mode to use.
 Valid options are: `forward`, `backward`, `ping_pong` (forward then backward).
+Disregarded by interactive animation control, use with `animation::start` and `animation::toggle` API.
 
 CLI: `--animation-mode`.
 

@@ -378,15 +378,17 @@ The default scene always has at most one animation.
 ### `--animation-speed-factor=<ratio>` (_ratio_, default: `1`)
 
 Set the animation speed factor to slow, speed up or even invert animation time.
+Impacts interactive animations, exporting frames using `--output*` CLI options and `jump_to_frame*` commands.
 
 ### `--animation-mode` (_string_, default: `forward`)
 
 Set the animation mode to use (`forward`, `backward`, `ping_pong`: forward then backward).
-Disregarded by interactive animation control, use with `--animation-autoplay`.
+Disregarded by interactive animation control, use with `--animation-autoplay` or with `--output*`
 
 ### `--animation-number-of-loops` (_int_)
 
-Set the number of loops the animation should do when playing it interactively.
+Set the number of loops the animation should do when playing it interactively
+or when exporting frames with `--output*`.
 
 ### `--animation-time=<time>` (_double_)
 

@@ -87,6 +87,9 @@ eg:
 - `jump_to_frame -1` jump to last frame.
 - `jump_to_frame -2` jump to second last frame.
 
+Jumping above the last frame loop over to the first frame.
+Takes `scene.animation.speed_factor` into account, but does not takes `scene.animation.mode` or `scene.animation.number_of_loops` into account.
+
 `jump_to_frame_relative`: A specific command to move the animation by a number of frames relative to the current frame, takes a frame offset as argument.
 eg:
 
