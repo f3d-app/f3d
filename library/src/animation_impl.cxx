@@ -81,8 +81,7 @@ public:
 
   double ComputeFrameDuration()
   {
-    const double frameDuration =
-      (this->DeltaTime * this->Options.scene.animation.speed_factor);
+    const double frameDuration = (this->DeltaTime * this->Options.scene.animation.speed_factor);
     return std::abs(frameDuration);
   }
 
@@ -522,8 +521,7 @@ animation& animation_impl::tick()
 void animation_impl::LoadFrame(int frame)
 {
   assert(this->Internals->DeltaTime > 0);
-  this->loadTime(this->Internals->TimeRange[0] +
-    frame * this->Internals->ComputeFrameDuration());
+  this->loadTime(this->Internals->TimeRange[0] + frame * this->Internals->ComputeFrameDuration());
 }
 
 //----------------------------------------------------------------------------
@@ -905,6 +903,8 @@ unsigned int animation_impl::GetNumberOfFrames() const
     return 0;
   }
 
-  return (1 + static_cast<unsigned int>((this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration));
+  return (1 +
+    static_cast<unsigned int>(
+      (this->Internals->TimeRange[1] - this->Internals->TimeRange[0]) / frameDuration));
 }
 }
