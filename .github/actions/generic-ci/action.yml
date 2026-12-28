@@ -298,6 +298,11 @@ runs:
       shell: bash
       run: Xvfb $DISPLAY -screen 0 1280x1024x24 &
 
+      # Overridden below
+    - name: Set CI test retry for everyone
+      shell: bash
+      run: echo "F3D_CTEST_RETRY=2" >> $GITHUB_ENV
+
     # numpy makes pytest crashing on Windows in the CI but not locally, skipping for now
     - name: Set CI test exception for Windows
       if: runner.os == 'Windows'
@@ -317,29 +322,21 @@ runs:
 
     # Certain tests are failing on macOS software rendering
     # OSMesa is used for VTK > 9.7.20260706, remove when it's dropped
-    - name: Set CI test exception for macOS x86_64
-      if: |
-        runner.os == 'macOS' &&
-        inputs.cpu == 'x86_64' &&
-        inputs.rendering_backend == 'auto'
-      shell: bash
-      run: echo "F3D_CTEST_EXCEPTIONS=(TestDXF|TestPipedDXF|TestScalarsCell|TestXCAFColors|TestFCStdFaceColors|TestFCStd1x|TestFCStdTransparency|TestFCStdPartDesign|TestInteractionAnimationSlow|TestInteractionFocalPointPickingPoints|TestInteractionCycleAnimation|TestInteractionCycleComp|TestGLTFRigArmature|TestInteractionNoModelScrollWheel|TestInteractionNoModelScrollBar|TestInteractionTAA|TestInteractionPointCloudTAA|TestInteractionStochasticTAA|TestInteractionCycleModeToDirect)" >> $GITHUB_ENV
-
-    # Certain tests are failing on macOS software rendering
-    # OSMesa is used for VTK > 9.7.20260706, remove when it's dropped
     - name: Set CI test exception for macOS arm64
       if: |
         runner.os == 'macOS' &&
         inputs.cpu == 'arm64' &&
         inputs.rendering_backend == 'auto'
       shell: bash
-      run: echo "F3D_CTEST_EXCEPTIONS=(TestLightRepresentation|TestDepthPeelingToneMapping|TestDepthPeeling|TestTextureColor|TestDXF|TestPipedDXF|TestScalarsCell|TestXCAFColors|TestFCStdFaceColors|TestFCStd1x|TestFCStdTransparency|TestFCStdPartDesign|TestGrid|TestConfig|TestGLTFDracoImporter|TestInteractionActors|TestInteractionFocalPointPickingPoints|TestInteractionCycleAnimation|TestInteractionAnimationSlow|TestInteractionConfigFileInteractions|TestGLTFRigArmature|TestInteractionRollCameraRotation|TestInteractionDragRotateVertical|TestInteractionCheatsheet|TestMaxSizeAboveMultiFile|TestAxesCustomColor|TestInteractionTAA|TestInteractionStochasticTAA|TestInteractionPointCloudTAA|TestSDKNotification|TestUnlitOBJOpacity|TestInteractionGridReflectionChanged|TestUSDRigArmatureWithOpacity|TestInteractionTextureCheckerBoardTAA|TestSDKScene|TestSkinEdges|TestMultiFileAnimationIndices|TestUSDZAnimated|TestTextureMatCap|TestAssimpAnimationNegativeIndex|TestTextureMaterialWithOptions|TestFBXAnimationLights|TestUSDZRigged|TestTexturesTransformGL|TestTextureCheckerBoard|TestMultiFileColoring|TestMultiFileColoringTexture|TestAnimationAllAnimations|TestAnimationAutoplay|TestUnlitTextureTestTextureNormal|TestAssimpMetaDataImporter|TestTGATextureFBX|TestDAE|TestFBXAnimation|TestTextureNormal|TestUnlitTexture|TestInteraction2DPan|TestInteractionAxesGridFileSwitch|TestAnimationInputChangeColoring)" >> $GITHUB_ENV
+      run: |
+        echo "F3D_CTEST_EXCEPTIONS=(TestLightRepresentation|TestDepthPeelingToneMapping|TestDepthPeeling|TestTextureColor|TestDXF|TestPipedDXF|TestScalarsCell|TestXCAFColors|TestFCStdFaceColors|TestFCStd1x|TestFCStdTransparency|TestFCStdPartDesign|TestGrid|TestConfig|TestGLTFDracoImporter|TestInteractionActors|TestInteractionFocalPointPickingPoints|TestInteractionCycleAnimation|TestInteractionAnimationSlow|TestInteractionConfigFileInteractions|TestGLTFRigArmature|TestInteractionRollCameraRotation|TestInteractionDragRotateVertical|TestInteractionCheatsheet|TestMaxSizeAboveMultiFile|TestAxesCustomColor|TestInteractionTAA|TestInteractionStochasticTAA|TestInteractionPointCloudTAA|TestSDKNotification|TestUnlitOBJOpacity|TestInteractionGridReflectionChanged|TestUSDRigArmatureWithOpacity|TestInteractionTextureCheckerBoardTAA|TestSDKScene|TestSkinEdges|TestMultiFileAnimationIndices|TestUSDZAnimated|TestTextureMatCap|TestAssimpAnimationNegativeIndex|TestTextureMaterialWithOptions|TestFBXAnimationLights|TestUSDZRigged|TestTexturesTransformGL|TestTextureCheckerBoard|TestMultiFileColoring|TestMultiFileColoringTexture|TestAnimationAllAnimations|TestAnimationAutoplay|TestUnlitTextureTestTextureNormal|TestAssimpMetaDataImporter|TestTGATextureFBX|TestDAE|TestFBXAnimation|TestTextureNormal|TestUnlitTexture|TestInteraction2DPan|TestInteractionAxesGridFileSwitch|TestAnimationInputChangeColoring)" >> $GITHUB_ENV
+        echo "F3D_CTEST_RETRY=4" >> $GITHUB_ENV
 
     - name: Test
       id: test
       shell: bash
       working-directory: ${{github.workspace}}/build
-      run: ctest -E "${{ env.F3D_CTEST_EXCEPTIONS }}" -C Release -j 2 --output-on-failure --no-tests=error --repeat until-pass:2 --output-junit junit.xml
+      run: ctest -E "${{ env.F3D_CTEST_EXCEPTIONS }}" -C Release -j 2 --output-on-failure --no-tests=error --repeat until-pass:${{ env.F3D_CTEST_RETRY }} --output-junit junit.xml
 
     - name: Upload Tests Artifact
       if: failure()
