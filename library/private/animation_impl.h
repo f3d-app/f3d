@@ -99,7 +99,7 @@ public:
   /**
    * Implementation only API
    * Compute the time corresponding to provided frame
-   * based on DeltaTime and speed factor, then force it in the time range and load it.
+   * based on DeltaTime and speed factor.
    */
   void LoadFrame(int frame);
 
