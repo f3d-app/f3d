@@ -27,6 +27,18 @@ public:
   virtual animation& loadTime(double timeValue) = 0;
 
   /**
+   * Compute the time corresponding to provided frame
+   * based on DeltaTime and speed factor and load it.
+   */
+  virtual animation& loadFrame(int frame) = 0;
+
+  /**
+   * Recover the time associated with provided keyFrame, then load it
+   * Loads the last key frame if the provided key frame is above max.
+   */
+  virtual animation& loadKeyFrame(unsigned int keyFrame) = 0;
+
+  /**
    * Get animation time range of currently added files in the scene.
    * Returns [0, 0] if there is no animations.
    */
@@ -142,6 +154,12 @@ public:
    * Return the current animation time in seconds, if any
    */
   [[nodiscard]] virtual std::optional<double> getCurrentTime() const = 0;
+
+
+  /**
+   * Compute the number of frames based on DeltaTime and speed factor and returns it
+   */
+  [[nodiscard]] virtual unsigned int getNumberOfFrames() const = 0;
 
 protected:
   //! @cond

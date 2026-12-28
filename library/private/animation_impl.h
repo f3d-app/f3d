@@ -36,6 +36,8 @@ public:
   animation_impl(options& options, window_impl& window);
   ~animation_impl() override;
   animation& loadTime(double timeValue) override;
+  animation& loadFrame(int frame) override;
+  animation& loadKeyFrame(unsigned int keyFrame) override;
   std::pair<double, double> getTimeRange() override;
   std::vector<double> getKeyFrames() override;
   unsigned int count() const override;
@@ -53,6 +55,7 @@ public:
   double getDeltaTime() const override;
   animation& setDeltaTime(double deltaTime) override;
   std::optional<double> getCurrentTime() const override;
+  unsigned int getNumberOfFrames() const override;
   ///@}
 
   /**
@@ -98,20 +101,6 @@ public:
 
   /**
    * Implementation only API
-   * Compute the time corresponding to provided frame
-   * based on DeltaTime and speed factor.
-   */
-  void LoadFrame(int frame);
-
-  /**
-   * Implementation only API
-   * Recover the time associated with provided keyFrame, then load it
-   * Loads the last key frame if the provided key frame is above max.
-   */
-  void LoadKeyFrame(unsigned int keyFrame);
-
-  /**
-   * Implementation only API
    * Load animation at provided frame value
    * based on current delta time and speed factor.
    * Forces the resulting value in range [0, maxFrame].
@@ -126,12 +115,6 @@ public:
    * When relative, starts from the closest lower key frame.
    */
   void JumpToKeyFrame(int keyFrame, bool relative);
-
-  /**
-   * Implementation only API
-   * Helper to compute the number of frames based on DeltaTime and speed factpr
-   */
-  unsigned int GetNumberOfFrames() const;
 
 private:
   /**

@@ -519,11 +519,12 @@ animation& animation_impl::tick()
 }
 
 //----------------------------------------------------------------------------
-void animation_impl::LoadFrame(int frame)
+animation& animation_impl::loadFrame(int frame)
 {
   assert(this->Internals->DeltaTime > 0);
   this->loadTime(this->Internals->TimeRange[0] +
     frame * this->Internals->ComputeFrameDuration());
+  return *this;
 }
 
 //----------------------------------------------------------------------------
@@ -552,7 +553,7 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   targetFrame += frame;
 
   // Put targetFrame between [0, nFrames]
-  const int nFrames = static_cast<int>(this->GetNumberOfFrames());
+  const int nFrames = static_cast<int>(this->getNumberOfFrames());
   targetFrame = targetFrame % nFrames;
   if (targetFrame < 0)
   {
@@ -560,11 +561,11 @@ void animation_impl::JumpToFrame(int frame, bool relative)
   }
 
   // Load target frame
-  this->LoadFrame(targetFrame);
+  this->loadFrame(targetFrame);
 }
 
 //----------------------------------------------------------------------------
-void animation_impl::LoadKeyFrame(unsigned int keyFrame)
+animation& animation_impl::loadKeyFrame(unsigned int keyFrame)
 {
   if (this->Internals->AnimationTimeSteps->GetNumberOfTuples() > 0)
   {
@@ -577,6 +578,7 @@ void animation_impl::LoadKeyFrame(unsigned int keyFrame)
 
     this->loadTime(this->Internals->AnimationTimeSteps->GetValue(keyFrame));
   }
+  return *this;
 }
 
 //----------------------------------------------------------------------------
@@ -614,7 +616,7 @@ void animation_impl::JumpToKeyFrame(int keyFrame, bool relative)
     targetKeyFrame += nKeyFrames;
   }
 
-  this->LoadKeyFrame(targetKeyFrame);
+  this->loadKeyFrame(targetKeyFrame);
 }
 
 //----------------------------------------------------------------------------
@@ -897,7 +899,7 @@ std::optional<double> animation_impl::getCurrentTime() const
 }
 
 //----------------------------------------------------------------------------
-unsigned int animation_impl::GetNumberOfFrames() const
+unsigned int animation_impl::getNumberOfFrames() const
 {
   double frameDuration = this->Internals->ComputeFrameDuration();
   if (frameDuration == 0)
