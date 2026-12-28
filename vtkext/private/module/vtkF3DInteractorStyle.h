@@ -43,6 +43,22 @@ public:
   void OnRightButtonUp() override;
   ///@}
 
+  ///@{
+  /**
+   * Defer mouse wheel rendering when DeferWheelRender is on.
+   */
+  void OnMouseWheelForward() override;
+  void OnMouseWheelBackward() override;
+  ///@}
+
+  ///@{
+  /**
+   * Defer wheel renders to the event loop.
+   */
+  vtkSetMacro(DeferWheelRender, bool);
+  vtkGetMacro(DeferWheelRender, bool);
+  ///@}
+
   /**
    * Handle key presses
    */
@@ -136,6 +152,8 @@ protected:
   void InterpolateTemporaryUp(const double factorDelta, const double* target, double* output);
 
 private:
+  void OnMouseWheel(bool forward);
+
   /**
    * Temporary up vector to support rolled camera interaction
    */
@@ -148,6 +166,7 @@ private:
 
   int InteractionMode = DEFAULT;
   bool CameraMovementDisabled = false;
+  bool DeferWheelRender = false;
 };
 
 #endif

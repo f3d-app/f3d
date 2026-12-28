@@ -2,6 +2,7 @@ set(test_sources
   TestF3DCachedTexturesPrint.cxx
   TestF3DGenericImporter.cxx
   TestF3DInteractorEventRecorder.cxx
+  TestF3DInteractorStyle.cxx
   TestF3DLog.cxx
   TestF3DMetaImporterMultiColoring.cxx
   TestF3DMetaImporterAnimation.cxx

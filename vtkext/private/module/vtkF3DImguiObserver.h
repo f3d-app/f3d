@@ -39,8 +39,7 @@ private:
   bool MouseLeftRelease(vtkObject* caller, unsigned long, void*);
   bool MouseRightPress(vtkObject* caller, unsigned long, void*);
   bool MouseRightRelease(vtkObject* caller, unsigned long, void*);
-  bool MouseWheelForward(vtkObject* caller, unsigned long, void*);
-  bool MouseWheelBackward(vtkObject* caller, unsigned long, void*);
+  bool MouseWheel(vtkObject* caller, unsigned long event, void*);
   bool KeyPress(vtkObject* caller, unsigned long, void*);
   bool KeyRelease(vtkObject* caller, unsigned long, void*);
   bool Char(vtkObject* caller, unsigned long, void*);
