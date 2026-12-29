@@ -270,7 +270,7 @@ int TestSDKCamera([[maybe_unused]] int argc, char* argv[])
   cam.setViewUp({ 0., 1., 0 });
   test("Azimuth (Y-up): environment forward (+X)", cam.getWorldAzimuth(), approx(-90.0));
 
-  std::vector<f3d::direction_t> up_directions = { { 0, 0, +1 }, { 0, +1, 0 }, { +1, 0, 0 },
+  const std::vector<f3d::direction_t> up_directions = { { 0, 0, +1 }, { 0, +1, 0 }, { +1, 0, 0 },
     { 0, 0, -1 }, { 0, -1, 0 }, { -1, 0, 0 }, { -1, +2, +3 }, { +4, -5, -6 } };
 
   const std::vector<std::pair<double, double>> azimuths_elevations = { { 0, 0 }, { +12, +34 },
