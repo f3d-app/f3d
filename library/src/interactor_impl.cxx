@@ -148,6 +148,16 @@ public:
     middleButtonReleaseCallback->SetCallback(OnMiddleButtonRelease);
     this->Style->AddObserver(vtkCommand::MiddleButtonReleaseEvent, middleButtonReleaseCallback);
 
+    vtkNew<vtkCallbackCommand> leftButtonPressCallback;
+    leftButtonPressCallback->SetClientData(this);
+    leftButtonPressCallback->SetCallback(OnLeftButtonPress);
+    this->Style->AddObserver(vtkCommand::LeftButtonPressEvent, leftButtonPressCallback);
+
+    vtkNew<vtkCallbackCommand> leftButtonReleaseCallback;
+    leftButtonReleaseCallback->SetClientData(this);
+    leftButtonReleaseCallback->SetCallback(OnLeftButtonRelease);
+    this->Style->AddObserver(vtkCommand::LeftButtonReleaseEvent, leftButtonReleaseCallback);
+
     this->Recorder = vtkSmartPointer<vtkF3DInteractorEventRecorder>::New();
     this->Recorder->SetInteractor(this->VTKInteractor);
   }
@@ -373,26 +383,62 @@ public:
 
     const int* middleButtonUpPosition = self->VTKInteractor->GetEventPosition();
 
-    const int xDelta = middleButtonUpPosition[0] - self->MiddleButtonDownPosition[0];
-    const int yDelta = middleButtonUpPosition[1] - self->MiddleButtonDownPosition[1];
-    const int sqPosDelta = xDelta * xDelta + yDelta * yDelta;
-    if (sqPosDelta < self->DragDistanceTol * self->DragDistanceTol)
+    self->PickFocalPoint(self->MiddleButtonDownPosition, middleButtonUpPosition,
+      !self->Style->GetInteractor()->GetShiftKey());
+
+    self->Style->OnMiddleButtonUp();
+  }
+
+  //----------------------------------------------------------------------------
+  static void OnLeftButtonPress(vtkObject*, unsigned long, void* clientData, void*)
+  {
+    internals* self = static_cast<internals*>(clientData);
+
+    self->VTKInteractor->GetEventPosition(self->LeftButtonDownPosition);
+    self->LeftButtonShiftDown = self->Style->GetInteractor()->GetShiftKey() != 0;
+
+    self->Style->OnLeftButtonDown();
+  }
+
+  //----------------------------------------------------------------------------
+  static void OnLeftButtonRelease(vtkObject*, unsigned long, void* clientData, void*)
+  {
+    internals* self = static_cast<internals*>(clientData);
+
+    if (self->LeftButtonShiftDown && self->Style->GetInteractor()->GetShiftKey())
     {
-      const int x = self->MiddleButtonDownPosition[0];
-      const int y = self->MiddleButtonDownPosition[1];
+      const int* leftButtonUpPosition = self->VTKInteractor->GetEventPosition();
+      self->PickFocalPoint(self->LeftButtonDownPosition, leftButtonUpPosition,
+        !self->Style->GetInteractor()->GetControlKey());
+    }
+    self->LeftButtonShiftDown = false;
+
+    self->Style->OnLeftButtonUp();
+  }
+
+  //----------------------------------------------------------------------------
+  void PickFocalPoint(const int downPos[2], const int upPos[2], bool keepCameraPlane)
+  {
+    const int xDelta = upPos[0] - downPos[0];
+    const int yDelta = upPos[1] - downPos[1];
+    const int sqPosDelta = xDelta * xDelta + yDelta * yDelta;
+    if (sqPosDelta < this->DragDistanceTol * this->DragDistanceTol)
+    {
+      const int x = downPos[0];
+      const int y = downPos[1];
       vtkRenderer* renderer =
-        self->VTKInteractor->GetRenderWindow()->GetRenderers()->GetFirstRenderer();
+        this->VTKInteractor->GetRenderWindow()->GetRenderers()->GetFirstRenderer();
 
       bool pickSuccessful = false;
       double picked[3];
-      if (self->CellPicker->Pick(x, y, 0, renderer))
+      if (this->CellPicker->Pick(x, y, 0, renderer))
       {
-        self->CellPicker->GetPickPosition(picked);
+        this->CellPicker->GetPickPosition(picked);
         pickSuccessful = true;
       }
-      else if (self->PointPicker->Pick(x, y, 0, renderer))
+      else if (this->PointPicker->Pick(x, y, 0, renderer))
       {
-        self->PointPicker->GetPickPosition(picked);
+        this->PointPicker->GetPickPosition(picked);
         pickSuccessful = true;
       }
 
@@ -404,7 +450,7 @@ public:
          *     .--.-----------------.picked
          * pos1    pos2
          */
-        const camera_state_t state = self->Window.getCamera().getState();
+        const camera_state_t state = this->Window.getCamera().getState();
 
         double focV[3];
         vtkMath::Subtract(picked, state.focalPoint.data(), focV); /* foc -> picked */
@@ -412,7 +458,8 @@ public:
         double posV[3];
         vtkMath::Subtract(
           picked, state.focalPoint.data(), posV); /* pos -> pos1, parallel to focV */
-        if (!self->Style->GetInteractor()->GetShiftKey())
+
+        if (keepCameraPlane)
         {
           double v[3];
           vtkMath::Subtract(state.focalPoint.data(), state.position.data(), v); /* pos -> foc */
@@ -435,20 +482,19 @@ public:
             state.viewUp, state.viewAngle };
         };
 
-        self->AnimateCameraTransition(interpolateCameraState);
+        this->AnimateCameraTransition(interpolateCameraState);
 
-        self->Style->InvokeEvent(vtkCommand::InteractionEvent, nullptr);
+        this->Style->InvokeEvent(vtkCommand::InteractionEvent, nullptr);
       }
     }
-
-    self->Style->OnMiddleButtonUp();
   }
 
   /**
    * Run a camera transition animation based on a camera state interpolation function.
    * The provided function will be called with an interpolation parameter
    * varying from `0.` for the initial state to `1.` for the final state;
-   * it shall return an appropriate linearly interpolated `camera_state_t` for any value in between.
+   * it shall return an appropriate linearly interpolated `camera_state_t` for any value in
+   * between.
    */
   template<class CameraStateInterpolator>
   void AnimateCameraTransition(CameraStateInterpolator interpolateCameraState)
@@ -706,6 +752,8 @@ public:
   vtkNew<vtkPointPicker> PointPicker;
 
   int MiddleButtonDownPosition[2] = { 0, 0 };
+  int LeftButtonDownPosition[2] = { 0, 0 };
+  bool LeftButtonShiftDown = false;
 
   int DragDistanceTol = 3;      /* px */
   int TransitionDuration = 100; /* ms */
