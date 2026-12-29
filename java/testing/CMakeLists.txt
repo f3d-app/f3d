@@ -25,6 +25,13 @@ if(VTK_VERSION VERSION_GREATER_EQUAL 9.6.20260128)
     )
 endif()
 
+# Image clipboard SIGBUS in clip on the macOS CI, see #3791
+if(F3D_MODULE_CLIP AND NOT APPLE AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
+  list(APPEND javaf3dTests_list
+    ${CMAKE_CURRENT_SOURCE_DIR}/TestImageClipboard.java
+    )
+endif()
+
 set(java_test_args "-ea") # enable assertions
 
 # Content validation needs proper CanReadFile support

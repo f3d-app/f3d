@@ -491,8 +491,7 @@ public:
       }
     }
 
-    vtkRenderWindow* renWin = this->Window.GetRenderWindow();
-    vtkF3DRenderer* ren = vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+    vtkF3DRenderer* ren = this->Window.GetRenderer();
 
     ren->AddNotification(desc, value, bind, duration);
   }
@@ -574,9 +573,6 @@ public:
       }
     }
 
-    // Update the dynamic options of the animation so check if the cheatsheet needs an
-    // update.
-    this->Anim.UpdateDynamicOptions();
     // Always render after interaction
     this->Window.render();
   }
@@ -663,12 +659,10 @@ public:
       this->CommandBuffer.reset();
     }
 
-    this->Anim.UpdateDynamicOptions();
     this->Anim.SetDeltaTime(deltaTime);
     this->Anim.Tick();
 
-    vtkRenderWindow* renWin = this->Window.GetRenderWindow();
-    vtkF3DRenderer* ren = vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+    vtkF3DRenderer* ren = this->Window.GetRenderer();
     ren->SetUIDeltaTime(deltaTime);
     ren->SetTotalTime(ren->GetTotalTime() + deltaTime);
 
@@ -1056,9 +1050,7 @@ interactor& interactor_impl::initCommands()
     {
       check_args(args, 1, "cycle_coloring");
       const std::string_view type = args[0];
-      vtkRenderWindow* renWin = this->Internals->Window.GetRenderWindow();
-      vtkF3DRenderer* ren =
-        vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+      vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
       if (type == "mode")
       {
         ren->CycleModeForColoring();
@@ -1098,6 +1090,35 @@ interactor& interactor_impl::initCommands()
         this->Internals->Window.getCamera().getViewUp().data());
     },
     command_documentation_t{ "roll_camera value", "roll the camera on its side" });
+
+  this->addCommand(
+    "zoom_camera",
+    [&](const std::vector<std::string>& args)
+    {
+      check_args(args, 1, "zoom_camera");
+      this->Internals->Window.getCamera().zoom(options::parse<double>(args[0]));
+    },
+    command_documentation_t{ "zoom_camera value", "apply zoom to view" });
+
+  this->addCommand(
+    "set_camera_look_at",
+    [&](const std::vector<std::string>& args)
+    {
+      if (this->Internals->Options.interactor.style == "2d")
+      {
+        return;
+      }
+      check_args(args, 3, "set_camera_look_at");
+
+      this->Internals->Window.getCamera().setPosition(options::parse<point3_t>(args[0]));
+      this->Internals->Window.getCamera().setFocalPoint(options::parse<point3_t>(args[1]));
+      this->Internals->Window.getCamera().setViewUp(options::parse<direction_t>(args[2]));
+
+      this->Internals->Style->SetTemporaryUp(
+        this->Internals->Window.getCamera().getViewUp().data());
+    },
+    command_documentation_t{ "set_camera_look_at position focal_point up",
+      "set camera at given position looking at focal point using provided up direction" });
 
   this->addCommand(
     "jump_to_frame",
@@ -1283,6 +1304,21 @@ interactor& interactor_impl::initCommands()
     command_documentation_t{ "reset_camera", "reset the camera to its original location" });
 
   this->addCommand(
+    "set_resolution",
+    [&](const std::vector<std::string>& args)
+    {
+      check_args(args, 1, "set_resolution");
+      const std::vector<int> resolution = options::parse<std::vector<int>>(args[0]);
+      if (resolution.size() != 2)
+      {
+        throw interactor::invalid_args_exception(
+          std::string("Command: set_resolution arg: wrong number of argument"));
+      }
+      this->Internals->Window.setSize(resolution[0], resolution[1]);
+    },
+    command_documentation_t{ "set_resolution", "set a new window resolution" });
+
+  this->addCommand(
     "jump_to_key_frame",
     [&](const std::vector<std::string>& args)
     {
@@ -1354,10 +1390,7 @@ interactor& interactor_impl::initCommands()
 
       log::setVerboseLevel(newLevel);
 
-      vtkRenderWindow* renWin = this->Internals->Window.GetRenderWindow();
-      vtkF3DRenderer* ren =
-        vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
-      assert(ren);
+      vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
       ren->SetCheatSheetConfigured(false);
 
       log::info("Verbose level changed to: ", this->Internals->VerboseLevelToString(newLevel));
@@ -1418,8 +1451,7 @@ interactor& interactor_impl::initCommands()
         f3d::engine::state::fromString(content).toClipboard();
         log::info("Statefile copied to the clipboard");
       }
-      // Cannot test clipboard failure in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Cannot test clipboard failure in the CI
       catch (const f3d::engine::statefile_exception& ex)
       {
         log::error(ex.what());
@@ -1441,8 +1473,7 @@ interactor& interactor_impl::initCommands()
           this->Internals->Scene, this->Internals->Window, this->Internals->Options, st.toString());
         log::info("Statefile loaded from the clipboard");
       }
-      // Cannot test clipboard failure in the CI
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Cannot test clipboard failure in the CI
       catch (const f3d::engine::statefile_exception& ex)
       {
         log::error(ex.what());
@@ -1560,6 +1591,10 @@ bool interactor_impl::triggerCommand(std::string_view command, bool keepComments
     if (callbackIt != this->Internals->Commands.end())
     {
       callbackIt->second.Callback({ tokens.begin() + 1, tokens.end() });
+
+      vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
+      ren->SetCheatSheetConfigured(false);
+
       return true;
     }
     else
@@ -1631,16 +1666,14 @@ interactor& interactor_impl::initBindings()
   // "Cycle array to color with" , "arrayName"
   auto docArray = [&]()
   {
-    vtkRenderWindow* renWin = this->Internals->Window.GetRenderWindow();
-    vtkF3DRenderer* ren = vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+    vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
     return std::pair("Color array", shortName(ren->ArrayToString(), 15));
   };
 
   // "Cycle component to color with" , "component"
   auto docComp = [&]()
   {
-    vtkRenderWindow* renWin = this->Internals->Window.GetRenderWindow();
-    vtkF3DRenderer* ren = vtkF3DRenderer::SafeDownCast(renWin->GetRenderers()->GetFirstRenderer());
+    vtkF3DRenderer* ren = this->Internals->Window.GetRenderer();
     return std::pair("Color component", ren->ComponentToString());
   };
 
@@ -2119,8 +2152,7 @@ interactor& interactor_impl::requestStop()
 }
 
 //----------------------------------------------------------------------------
-// OpenXR not tested yet
-// LCOV_EXCL_START
+// LCOV_EXCL_START OpenXR not tested yet
 void interactor_impl::SetXRResourcesDirectory(const std::string& actionsManifestDirectory)
 {
 #if F3D_MODULE_OPENXR

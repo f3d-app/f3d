@@ -173,6 +173,7 @@ public:
   void SetGridAbsolute(bool absolute);
   void SetGridUnitSquare(const std::optional<double>& unitSquare);
   void SetGridSubdivisions(int subdivisions);
+  void SetGridScale(double scale);
   void SetGridColor(const std::vector<double>& color);
   void SetGridOpacity(const double strength);
   void SetGridReflection(const double strength);
@@ -215,6 +216,7 @@ public:
   void SetRaytracingSamples(int samples);
   void SetBackfaceType(const std::optional<std::string>& backfaceType);
   void SetFinalShader(const std::optional<std::string>& finalShader);
+  void SetFinalShaderUniforms(const std::map<std::string, std::vector<float>>& uniforms);
   ///@}
 
   /**
@@ -232,6 +234,14 @@ public:
 
   ///@{
   /**
+   * Set/Get SRGBBlending
+   */
+  void SetSRGBBlending(bool use);
+  vtkGetMacro(SRGBBlending, bool);
+  ///@}
+
+  ///@{
+  /**
    * Set/Get RotationAxis
    */
   void SetRotationAxis(const std::optional<std::array<double, 3>>& axis);
@@ -240,7 +250,7 @@ public:
 
   /**
    * Set the interaction style from a string.
-   * Accepted values: "default", "trackball", "2d".
+   * Accepted values: "default", "trackball", "2d", "rotate_only".
    */
   void SetInteractionStyle(const std::string& style);
 
@@ -707,10 +717,8 @@ public:
    * - Y plane: width * height bytes
    * - U plane: (width / 2) * (height / 2) bytes
    * - V plane: (width / 2) * (height / 2) bytes
-   *
-   * Returns true if the frame was captured successfully, false otherwise.
    */
-  bool CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane);
+  void CaptureVideoFrame(std::byte* yPlane, std::byte* uPlane, std::byte* vPlane);
 
   /**
    * Set XR mode
@@ -966,6 +974,7 @@ private:
   std::optional<double> LineWidth;
   std::optional<double> GridUnitSquare;
   int GridSubdivisions = 10;
+  double GridScale = 1.0;
   double GridColor[3] = { 0.0, 0.0, 0.0 };
   double GridOpacity = 1.0;
   double GridReflection = 0.0;
@@ -1006,6 +1015,7 @@ private:
 
   std::optional<std::string> BackfaceType;
   std::optional<std::string> FinalShader;
+  std::map<std::string, std::vector<float>> FinalShaderUniforms;
 
   vtkF3DMetaImporter* Importer = nullptr;
   vtkMTimeType ImporterTimeStamp = 0;
@@ -1071,6 +1081,8 @@ private:
   double PointSpritesSize = 10;
   bool PointSpritesAbsoluteScale = false;
   bool PointSpritesUseInstancing = false;
+
+  bool SRGBBlending = false;
 
   std::optional<bool> Unlit;
 

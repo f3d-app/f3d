@@ -21,13 +21,17 @@ Instead of showing a render view and render to it, _render directly into a video
 
 ### `--no-background` (_bool_, default: `false`)
 
-Use with --output to output a png file with a transparent background.
+Use with `--output` or when taking a screenshot so the image has a transparent background. Minimal screenshots always use a transparent background.
 
 ### `--no-cache` (_bool_, default: `false`)
 
 No [cache](#caches) is used (both reading and writing).
 Cache is currently used to save and restore last window size and position.
 It's also used to save and restore HDRI related information.
+
+### `--offscreen` (_bool_, default: `false`)
+
+Run application without showing the render view. Useful with [--command-script](#--command-script).
 
 ### `-h`, `--help`
 
@@ -114,15 +118,15 @@ Frame rate used to refresh animation and other repeated tasks (watch, UI). Does 
 
 ### `--load-plugins=<paths or names>` (_string_)
 
-List of plugins to load separated with a comma. Official plugins are `alembic`, `assimp`, `draco`, `hdf`, `occt`, `pdal`, `usd`, `vdb`, `webifc`. See the [plugin documentation](13-PLUGINS.md) for more info.
+List of plugins to load separated with a comma. Official plugins are `alembic`, `assimp`, `draco`, `hdf`, `occt`, `pdal`, `usd`, `vdb`, `webifc`. See the [plugin documentation](13-PLUGINS_AND_MODULES.md) for more info.
 
 ### `--plugins-path=<path>` (_string_)
 
-Supplementary path to specify where to load plugins from, on top of [default paths](13-PLUGINS.md#supported-plugins).
+Supplementary path to specify where to load plugins from, on top of [default paths](13-PLUGINS_AND_MODULES.md#supported-plugins).
 
 ### `--scan-plugins`
 
-Scan standard directories for plugins and display their names. Results may be incomplete. See the [plugin documentation](13-PLUGINS.md) for more info.
+Scan standard directories for plugins and display their names. Results may be incomplete. See the [plugin documentation](13-PLUGINS_AND_MODULES.md) for more info.
 
 ### `--screenshot-filename=<png file>` (_string_, default: `{app}/{model}_{n}.png`)
 
@@ -155,7 +159,7 @@ If not specified, the library is selected from the value of the `ANARI_LIBRARY` 
 
 ### `-D`, `--define=<libf3d.option=value>` (_special_)
 
-A repeatable option to set [libf3d](../libf3d/03-OPTIONS.md) and [reader](02-SUPPORTED_FORMATS.md#reader-options) option manually. May trigger unexpected behavior.
+A repeatable option to set [libf3d](../libf3d/03-OPTIONS.md), [shader](11-FINAL_SHADER.md#custom-uniforms) and [reader](02-SUPPORTED_FORMATS.md#reader-options) option manually. May trigger unexpected behavior.
 
 ### `-R`, `--reset=<libf3d.option>` (_special_)
 
@@ -269,6 +273,16 @@ Set the number of subdivisions for the grid.
 | -------------------------------------------------------------------- | -------------------------------------------------------- |
 | ![grid subdivisions default](./images/grid_subdivisions_default.png) | ![grid subdivisions 4](./images/grid_subdivisions_4.png) |
 
+### `--grid-scale=<scale>` (_double_, default: `1.0`)
+
+Set a multiplier for the grid scale
+
+#### compare
+
+| 10 (default)                                       | 4                                            |
+| -------------------------------------------------- | -------------------------------------------- |
+| ![grid scale default](./images/grid_scale_1_0.png) | ![grid scale 5](./images/grid_scale_5_0.png) |
+
 ### `--grid-color=<color>` (_color_, default: `0,0,0`)
 
 Set the color grid lines.
@@ -343,9 +357,9 @@ Show armature if present.
 
 Select the scene camera to use when available in the file. Automatically computed by default.
 
-### `-k`, `--interaction-style=<default|trackball|2d>` (_string_, default: `default`)
+### `-k`, `--interaction-style=<default|trackball|2d|rotate_only>` (_string_, default: `default`)
 
-Set the interaction style. `default` uses standard 3D interaction, `trackball` enables trackball interaction, `2d` enables 2D interaction mode (pan/zoom only, no rotation). In `2d` mode, the default camera zoom factor is `1.0` (no padding) instead of `0.9`.
+Set the interaction style. `default` uses standard 3D interaction, `trackball` enables trackball interaction, `2d` enables 2D interaction mode (pan/zoom only, no rotation), `rotate_only` enables rotate only mode (no spin, pan, or dolly). In `2d` mode, the default camera zoom factor is `1.0` (no padding) instead of `0.9`.
 
 ### `--invert-zoom` (_bool_, default: `false`)
 
@@ -1084,15 +1098,25 @@ Enable neutral _Tone Mapping_. This technique maps colors properly to the monito
 | ----------------------------------------------------------------------- | ------------------------------------------------ |
 | ![Damaged Helmet baseline render](./images/damaged_helmet_baseline.png) | ![tone mapping on](./images/tone_mapping_on.png) |
 
+### `--srgb-blending` (_bool_, default: `false`)
+
+Blend colors in _sRGB_ color space instead of linear color space. Blending in linear color space is physically correct, while sRGB blending might be desirable for specific assets like gaussian splatting.
+
 ### `--final-shader` (_string_)
 
 Add a final shader to the output image. See the [final shader documentation](11-FINAL_SHADER.md) for more details.
+Ignored if `--final-shader-file` option is specified.
 
 #### compare
 
 | OFF                                                                     | ON (grayscale shader)                                |
 | ----------------------------------------------------------------------- | ---------------------------------------------------- |
 | ![Damaged Helmet baseline render](./images/damaged_helmet_baseline.png) | ![final shader gray](./images/final_shader_gray.png) |
+
+### `--final-shader-file=<name>` (_string_)
+
+Set a _final shader file_ to add to the output image. See the [final shader documentation](11-FINAL_SHADER.md) for more details.
+Takes precedence over `--final-shader`.
 
 ### `--display-depth` (_bool_, default: `false`)
 

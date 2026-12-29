@@ -7,6 +7,8 @@
 #ifndef F3DStarter_h
 #define F3DStarter_h
 
+#include <image.h>
+
 #include <filesystem>
 #include <map>
 #include <memory>
@@ -59,6 +61,13 @@ public:
    * Trigger a render immediately (must be called by the main thread)
    */
   void Render();
+
+  /**
+   * Render the window to an image.
+   * If `minimal` is true, render with a transparent background, no grid, and no overlays.
+   * Restores the previous options before returning.
+   */
+  f3d::image TakeScreenshot(bool minimal);
 
   /**
    * Trigger a render and save a screenshot to disk according to a filename template.

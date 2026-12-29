@@ -68,8 +68,7 @@ void vtkF3DConsoleOutputWindow::DisplayProgress(const char* str)
     case vtkOutputWindow::StreamType::StdError:
       std::cerr.flush();
       break;
-    // Other value that cannot be hit
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Other value that cannot be hit
     default:
       break;
       // LCOV_EXCL_STOP

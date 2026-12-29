@@ -50,3 +50,27 @@ vtkF3DGLXRenderWindow* vtkF3DGLXRenderWindow::New()
 
   VTK_STANDARD_NEW_BODY(vtkF3DGLXRenderWindow);
 }
+
+//------------------------------------------------------------------------------
+void vtkF3DGLXRenderWindow::CreateAWindow()
+{
+  this->vtkXOpenGLRenderWindow::CreateAWindow();
+
+#if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 5, 20251009)
+
+  char classStr[4] = "F3D";
+  char nameStr[4] = "f3d";
+  XClassHint xch;
+  xch.res_class = classStr;
+  xch.res_name = nameStr;
+  vtkXSetClassHint(this->DisplayId, this->WindowId, &xch);
+
+  if (this->Mapped)
+  {
+    vtkXUnmapWindow(this->DisplayId, this->WindowId);
+    vtkXMapWindow(this->DisplayId, this->WindowId);
+  }
+
+  vtkXFlush(this->DisplayId);
+#endif
+}

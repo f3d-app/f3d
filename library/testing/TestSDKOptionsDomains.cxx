@@ -259,7 +259,7 @@ int TestSDKOptionsDomains([[maybe_unused]] int argc, [[maybe_unused]] char* argv
   test("ui.scale max", opt.domains.ui.scale.max, f3d::ratio_t(10));
   test("ui.scale increment", opt.domains.ui.scale.increment, f3d::ratio_t(0.1));
 
-  test("interactor.style enum", opt.domains.interactor.style.enumeration, {"default", "trackball", "2d"});
+  test("interactor.style enum", opt.domains.interactor.style.enumeration, {"default", "trackball", "2d", "rotate_only"});
   test("model.point_sprites.type enum", opt.domains.model.point_sprites.type.enumeration, {"none", "sphere", "gaussian", "circle", "stddev", "bound","cross"});
   test("render.backface_type enum", opt.domains.render.backface_type.enumeration, {"visible", "hidden"});
   test("render.effect.antialiasing.mode enum", opt.domains.render.effect.antialiasing.mode.enumeration, {"none", "fxaa", "ssaa", "taa"});

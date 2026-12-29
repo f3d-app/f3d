@@ -693,8 +693,7 @@ public:
     {
       BRepTools::Read(shape, stream, builder);
     }
-    // Unreachable in testing: OCCT only raises on range checked builds
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Unreachable in testing: OCCT only raises on range checked builds
     catch (const Standard_Failure&)
     {
       return std::nullopt;
@@ -761,6 +760,7 @@ public:
     const int node =
       assembly->AddNode(vtkDataAssembly::MakeValidNodeName(obj.Label.c_str()).c_str(), parent);
     assembly->SetAttribute(node, "label", obj.Label.c_str());
+    assembly->SetAttribute(node, "f3d_visible", this->IsEffectivelyVisible(obj) ? 1 : 0);
     nodes[name] = node;
     return node;
   }
@@ -776,10 +776,6 @@ public:
     for (const std::string& name : this->ObjectOrder)
     {
       const FCObject& obj = this->Objects[name];
-      if (!this->IsEffectivelyVisible(obj))
-      {
-        continue;
-      }
       if (this->IsRedundantContainerShape(obj))
       {
         continue;
@@ -893,8 +889,7 @@ public:
       {
         polydata = this->CreatePolyData(placedShape, *shapeOwner);
       }
-      // Unreachable in testing: needs a geometry BRepMesh fails to mesh
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Unreachable in testing: needs a geometry BRepMesh fails to mesh
       catch (const Standard_Failure&)
       {
         vtkWarningWithObjectMacro(this->Parent, "Failed to mesh object: " << obj.Label);

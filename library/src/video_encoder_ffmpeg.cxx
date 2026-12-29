@@ -91,8 +91,7 @@ video_encoder_ffmpeg::video_encoder_ffmpeg(const params& parameters)
   this->Internals->CodecContext = avcodec_alloc_context3(currentCodec);
   if (!this->Internals->CodecContext)
   {
-    // Can only fail on memory allocation failure.
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Can only fail on memory allocation failure.
     throw codec_exception("Failed to allocate the encoder context");
     // LCOV_EXCL_STOP
   }
@@ -236,9 +235,8 @@ video_encoder_ffmpeg& video_encoder_ffmpeg::listen(
         }
         else
         {
-          // This can fail for various reasons, including memory allocation failure.
+          // LCOV_EXCL_START This can fail for various reasons, including memory allocation failure.
           // It's not possible to cover it in the CI, so we exclude it from coverage.
-          // LCOV_EXCL_START
           char errBuf[AV_ERROR_MAX_STRING_SIZE];
           av_strerror(ret, errBuf, sizeof(errBuf));
           throw transport_exception(std::string("Error receiving packet: ") + errBuf);

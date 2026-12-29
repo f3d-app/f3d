@@ -23,6 +23,14 @@ int test_window()
 
   f3d_window_set_use_hdri_cache(window, 1);
 
+  const char* uniform_names[] = { "thickness", "outlineColor" };
+  const float thickness[] = { 2.f };
+  const float outline_color[] = { 0.f, 1.f, 0.f };
+  const float* uniform_values[] = { thickness, outline_color };
+  const size_t uniform_sizes[] = { 1, 3 };
+  f3d_window_set_shader_uniforms(window, uniform_names, uniform_values, uniform_sizes, 2);
+  f3d_window_set_shader_uniforms(window, NULL, NULL, NULL, 0);
+
   double dpi_scale = f3d_window_get_dpi_scale(window);
   if (dpi_scale < 1.0)
   {

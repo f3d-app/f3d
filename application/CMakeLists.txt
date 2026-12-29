@@ -137,7 +137,9 @@ function(f3d_create_exec target_name)
 
   # MacOS Bundle app
   if(F3D_MACOS_BUNDLE)
-    set_target_properties(${target_name} PROPERTIES MACOSX_BUNDLE TRUE)
+    set_target_properties(${target_name} PROPERTIES
+      MACOSX_BUNDLE TRUE
+      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
     # Add logo icon
     set(MACOSX_BUNDLE_ICON_FILE logo.icns)
@@ -214,7 +216,7 @@ f3d_generate_cli_options(
 
 set(F3D_SOURCE_FILES
   ${CMAKE_CURRENT_BINARY_DIR}/F3DIcon.cxx
-  ${CMAKE_CURRENT_SOURCE_DIR}/F3DColorMapTools.cxx
+  ${CMAKE_CURRENT_SOURCE_DIR}/F3DResourcesTools.cxx
   ${CMAKE_CURRENT_SOURCE_DIR}/F3DConfigFileTools.cxx
   ${CMAKE_CURRENT_SOURCE_DIR}/F3DOptionsTools.cxx
   ${CMAKE_CURRENT_SOURCE_DIR}/F3DPluginsTools.cxx
@@ -310,6 +312,12 @@ install(
   DIRECTORY "${F3D_SOURCE_DIR}/resources/colormaps/"
   DESTINATION "${f3d_resources_dir}/colormaps"
   COMPONENT colormaps)
+
+# Default final shaders
+install(
+  DIRECTORY "${F3D_SOURCE_DIR}/resources/shaders/"
+  DESTINATION "${f3d_resources_dir}/shaders"
+  COMPONENT shaders)
 
 # Other ressoure files
 if(UNIX AND NOT APPLE AND NOT ANDROID)

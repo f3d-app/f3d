@@ -71,8 +71,7 @@ bool F3DUtils::CopyToClipboard(const std::string& text)
   {
     return clip::set_text(text);
   }
-  // Cannot cover clip failure
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START Cannot cover clip failure
   catch (const clip::clip_exception& e)
   {
     vtkWarningWithObjectMacro(nullptr, "Clipboard error: " << e.what());
@@ -93,8 +92,7 @@ bool F3DUtils::GetFromClipboard(std::string& text)
   {
     return clip::get_text(text);
   }
-  // Cannot cover clip failure
-  // LCOV_EXCL_START
+  // LCOV_EXCL_START Cannot cover clip failure
   catch (const clip::clip_exception& e)
   {
     vtkWarningWithObjectMacro(nullptr, "Clipboard error: " << e.what());

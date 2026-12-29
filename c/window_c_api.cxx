@@ -262,3 +262,25 @@ void f3d_window_set_use_hdri_cache(f3d_window_t* window, int use_hdri_cache)
   f3d::window* cpp_window = reinterpret_cast<f3d::window*>(window);
   cpp_window->setUseHDRICache(use_hdri_cache != 0);
 }
+
+//----------------------------------------------------------------------------
+void f3d_window_set_shader_uniforms(
+  f3d_window_t* window, const char** names, const float** values, const size_t* sizes, size_t count)
+{
+  if (!window)
+  {
+    return;
+  }
+
+  std::map<std::string, std::vector<float>> uniforms;
+  for (size_t i = 0; i < count; i++)
+  {
+    if (names[i] && values[i])
+    {
+      uniforms[names[i]] = std::vector<float>(values[i], values[i] + sizes[i]);
+    }
+  }
+
+  f3d::window* cpp_window = reinterpret_cast<f3d::window*>(window);
+  cpp_window->setShaderUniforms(uniforms);
+}

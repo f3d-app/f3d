@@ -42,6 +42,12 @@
           "implicitValue": "1"
         },
         {
+          "longName": "offscreen",
+          "helpText": "Start application offscreen, useful with --command-script option",
+          "valueHelper": "<bool>",
+          "implicitValue": "1"
+        },
+        {
           "longName": "help",
           "shortName": "h",
           "helpText": "Print help"
@@ -299,6 +305,12 @@
           "implicitValue": "0.5"
         },
         {
+          "longName": "grid-scale",
+          "helpText": "Scale multiplier of the grid",
+          "valueHelper": "<value>",
+          "implicitValue": "1.0"
+        },
+        {
           "longName": "shadows",
           "helpText": "Add shadows to the scene",
           "valueHelper": "<bool>",
@@ -332,7 +344,7 @@
           "longName": "interaction-style",
           "shortName": "k",
           "helpText": "Interaction style",
-          "valueHelper": "default|trackball|2d",
+          "valueHelper": "default|trackball|2d|rotate_only",
           "implicitValue": "2d"
         },
         {
@@ -814,9 +826,20 @@
           "implicitValue": "1"
         },
         {
+          "longName": "srgb-blending",
+          "helpText": "Blend in sRGB color space instead of linear color space",
+          "valueHelper": "<bool>",
+          "implicitValue": "1"
+        },
+        {
           "longName": "final-shader",
           "helpText": "Execute the final shader at the end of the rendering pipeline",
           "valueHelper": "<GLSL code>"
+        },
+        {
+          "longName": "final-shader-file",
+          "helpText": "Specify a final shader file, overrides \"final-shader\"",
+          "valueHelper": "<filePath/filename/fileStem>"
         },
         {
           "longName": "display-depth",

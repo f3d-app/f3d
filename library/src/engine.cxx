@@ -208,6 +208,12 @@ engine engine::createWGL(bool offscreen)
 }
 
 //----------------------------------------------------------------------------
+engine engine::createCOCOA(bool offscreen)
+{
+  return { window::Type::COCOA, offscreen, context::cocoa() };
+}
+
+//----------------------------------------------------------------------------
 engine engine::createEGL()
 {
   return { window::Type::EGL, true, context::egl() };
@@ -407,8 +413,7 @@ engine::state engine::state::fromClipboard()
   std::string content;
   if (!F3DUtils::GetFromClipboard(content))
   {
-    // Cannot test clipboard failure in the CI
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Cannot test clipboard failure in the CI
     throw engine::statefile_exception("Could not read a state from the clipboard");
     // LCOV_EXCL_STOP
   }
@@ -453,8 +458,7 @@ void engine::state::toClipboard() const
 #if F3D_MODULE_CLIP
   if (!F3DUtils::CopyToClipboard(this->Content))
   {
-    // Cannot test clipboard failure in the CI
-    // LCOV_EXCL_START
+    // LCOV_EXCL_START Cannot test clipboard failure in the CI
     throw engine::statefile_exception("Could not copy the state to the clipboard");
     // LCOV_EXCL_STOP
   }
@@ -684,10 +688,16 @@ engine::libInformation engine::getLibInfo()
   libInfo.Modules["ANARI"] = false;
 #endif
 
-#if F3D_MODULE_RAYTRACING
-  libInfo.Modules["Raytracing"] = true;
+#if F3D_MODULE_CLIP
+  libInfo.Modules["Clip"] = true;
 #else
-  libInfo.Modules["Raytracing"] = false;
+  libInfo.Modules["Clip"] = false;
+#endif
+
+#if F3D_MODULE_DMON
+  libInfo.Modules["DMON"] = true;
+#else
+  libInfo.Modules["DMON"] = false;
 #endif
 
 #if F3D_MODULE_EXR
@@ -696,10 +706,34 @@ engine::libInformation engine::getLibInfo()
   libInfo.Modules["OpenEXR"] = false;
 #endif
 
-#if F3D_MODULE_WEBP
-  libInfo.Modules["WebP"] = true;
+#if F3D_MODULE_FFMPEG
+  libInfo.Modules["FFmpeg"] = true;
 #else
-  libInfo.Modules["WebP"] = false;
+  libInfo.Modules["FFmpeg"] = false;
+#endif
+
+#if F3D_MODULE_MESHOPT
+  libInfo.Modules["MeshOptimizer"] = true;
+#else
+  libInfo.Modules["MeshOptimizer"] = false;
+#endif
+
+#if F3D_MODULE_OPENXR
+  libInfo.Modules["OpenXR"] = true;
+#else
+  libInfo.Modules["OpenXR"] = false;
+#endif
+
+#if F3D_MODULE_RAYTRACING
+  libInfo.Modules["Raytracing"] = true;
+#else
+  libInfo.Modules["Raytracing"] = false;
+#endif
+
+#if F3D_MODULE_TINYFILEDIALOGS
+  libInfo.Modules["TinyFileDialogs"] = true;
+#else
+  libInfo.Modules["TinyFileDialogs"] = false;
 #endif
 
 #if F3D_MODULE_UI
@@ -708,10 +742,10 @@ engine::libInformation engine::getLibInfo()
   libInfo.Modules["ImGui"] = false;
 #endif
 
-#if F3D_MODULE_FFMPEG
-  libInfo.Modules["FFmpeg"] = true;
+#if F3D_MODULE_WEBP
+  libInfo.Modules["WebP"] = true;
 #else
-  libInfo.Modules["FFmpeg"] = false;
+  libInfo.Modules["WebP"] = false;
 #endif
 
   const std::string vtkVersion = std::string(vtkVersion::GetVTKVersionFull());

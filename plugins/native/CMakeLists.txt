@@ -393,6 +393,18 @@ f3d_plugin_declare_reader(
   CAN_READ STATIC
 )
 
+if(F3D_MODULE_WEBP)
+  f3d_plugin_declare_reader(
+    NAME SOG
+    EXTENSIONS sog
+    MIMETYPES application/vnd.sog
+    VTK_READER vtkF3DSOGReader
+    FORMAT_DESCRIPTION "Spatially ordered gaussians"
+    SUPPORTS_STREAM
+    CAN_READ STATIC
+  )
+endif()
+
 f3d_plugin_declare_reader(
   NAME Splat
   EXTENSIONS splat
@@ -400,6 +412,16 @@ f3d_plugin_declare_reader(
   VTK_READER vtkF3DSplatReader
   FORMAT_DESCRIPTION "3D Gaussian splats"
   SCORE 40 # Any random correctly sized file is a false positive
+  SUPPORTS_STREAM
+  CAN_READ STATIC
+)
+
+f3d_plugin_declare_reader(
+  NAME KSplat
+  EXTENSIONS ksplat
+  MIMETYPES application/vnd.ksplat
+  VTK_READER vtkF3DKSplatReader
+  FORMAT_DESCRIPTION "KSplat 3D Gaussian splats"
   SUPPORTS_STREAM
   CAN_READ STATIC
 )

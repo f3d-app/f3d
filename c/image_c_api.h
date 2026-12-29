@@ -274,6 +274,26 @@ extern "C"
   F3D_EXPORT const char* f3d_image_to_terminal_text_string(f3d_image_t* img);
 
   /**
+   * @brief Copy an image to the system clipboard.
+   * Only 8-bit RGB and RGBA images are supported.
+   *
+   * If provided img is NULL, return zero.
+   *
+   * @return Non-zero on success, zero on failure
+   */
+  F3D_EXPORT int f3d_image_to_clipboard(f3d_image_t* img);
+
+  /**
+   * @brief Read an image from the system clipboard.
+   * Only 8-bit RGB and RGBA images are supported.
+   *
+   * The returned image must be freed with f3d_image_destroy().
+   *
+   * @return Pointer to the image, or NULL on failure
+   */
+  F3D_EXPORT f3d_image_t* f3d_image_from_clipboard(void);
+
+  /**
    * @brief Set metadata for an image
    * @param img Pointer to the image object
    * @param key Metadata key

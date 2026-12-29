@@ -80,9 +80,9 @@ CLI: `--camera-orthographic`.
 
 ## Interactor Options
 
-### `interactor.style` (_string_, default: `default`, enum domain: `default, trackball, 2d`)
+### `interactor.style` (_string_, default: `default`, enum domain: `default, trackball, 2d, rotate_only`)
 
-Set the interaction style. `default` uses standard 3D interaction, `trackball` enables trackball interaction, `2d` enables 2D interaction mode (pan/zoom only, no rotation). In `2d` mode, camera commands (`set_camera`, `roll_camera`, `elevation_camera`, `azimuth_camera`) are disabled.
+Set the interaction style. `default` uses standard 3D interaction, `trackball` enables trackball interaction, `2d` enables 2D interaction mode (pan/zoom only, no rotation), `rotate_only` enables rotate only mode (no spin, pan, or dolly). In `2d` mode, camera commands (`set_camera`, `roll_camera`, `elevation_camera`, `azimuth_camera`, `set_camera_look_at`) are disabled.
 
 CLI: `--interaction-style`.
 
@@ -328,6 +328,12 @@ CLI: `--ambient-occlusion`.
 Enable neutral _Tone Mapping_. This technique is used to map colors properly to the monitor colors.
 
 CLI: `--tone-mapping`.
+
+### `render.effect.srgb_blending` (_bool_, default: `false`)
+
+Blend colors in _sRGB_ color space instead of linear color space. Blending in linear color space is physically correct, while sRGB blending might be desirable for specific assets like gaussian splatting.
+
+CLI: `--srgb-blending`.
 
 ### `render.effect.final_shader` (_string_, optional)
 

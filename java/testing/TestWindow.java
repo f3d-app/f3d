@@ -22,6 +22,8 @@ public class TestWindow {
     Window window = engine.getWindow();
 
     window.setUseHDRICache(true);
+    window.setShaderUniforms(java.util.Map.of("thickness", new float[] {2f}, "outlineColor", new float[] {0f, 1f, 0f}));
+    window.setShaderUniforms(java.util.Map.of());
     window.getType();
     window.isOffscreen();
     window.getCamera();

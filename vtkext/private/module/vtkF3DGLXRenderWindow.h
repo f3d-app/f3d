@@ -18,6 +18,11 @@ protected:
   vtkF3DGLXRenderWindow();
   ~vtkF3DGLXRenderWindow() override;
 
+  /**
+   * Override to change the class hints
+   */
+  void CreateAWindow() override;
+
 private:
   vtkF3DGLXRenderWindow(const vtkF3DGLXRenderWindow&) = delete;
   void operator=(const vtkF3DGLXRenderWindow&) = delete;

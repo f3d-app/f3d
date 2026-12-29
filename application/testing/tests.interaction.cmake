@@ -26,8 +26,18 @@ f3d_test(NAME TestInteractionDirectoryEmpty DATA mb INTERACTION NO_DATA_FORCE_RE
 f3d_test(NAME TestInteractionDirectoryEmptyVerbose DATA mb ARGS --verbose NO_BASELINE INTERACTION REGEXP "is of an unknown format") #Down;Down;Down;HMCSY
 f3d_test(NAME TestInteractionCycleScalarsCompCheck DATA dragon.vtu ARGS -b --coloring-component=2 INTERACTION) #S
 f3d_test(NAME TestInteractionTAA DATA suzanne.ply ARGS --anti-aliasing=taa INTERACTION) #Render;Render...
+f3d_test(NAME TestInteractionSSAOTAA DATA suzanne.ply ARGS --anti-aliasing=taa -q INTERACTION) #Render;Render...
 f3d_test(NAME TestInteractionTAAMiddleClick DATA suzanne.ply ARGS --anti-aliasing=taa INTERACTION) #Render;Render...;MiddleClick;Render;Render...
 f3d_test(NAME TestInteractionTextureCheckerBoardTAA DATA WaterBottle.glb ARGS --checkerboard --anti-aliasing=taa INTERACTION) #Render;Render...
+
+if (VTK_VERSION VERSION_GREATER_EQUAL 9.7.20261213)
+  f3d_test(NAME TestInteractionTAANormalGlyphs DATA suzanne.ply ARGS --normal-glyphs --anti-aliasing=taa INTERACTION) #Render;Render...
+endif()
+
+f3d_test(NAME TestInteractionTAAResetEdges DATA suzanne.ply ARGS --anti-aliasing=taa INTERACTION SKIP_GLES) # Edge rendering is different on GLES #Render;Render...;E;Render;Render...
+f3d_test(NAME TestInteractionTAAResetLightIntensity DATA suzanne.ply ARGS --anti-aliasing=taa INTERACTION) #Render;Render...;L;L;L;L;L;Render;Render...
+f3d_test(NAME TestInteractionTAASkinning DATA RiggedFigure.glb ARGS --anti-aliasing=taa INTERACTION) #Render;Render...
+f3d_test(NAME TestInteractionTAAFinalShader DATA cow.vtp ARGS --final-shader-file=outline -Dshader.thickness=1 -Dshader.depthThreshold=0.01 -Dshader.grazingDepthThresholdScale=10 -Dshader.normalThreshold=5 -Dshader.outlineColor=0,1,0,1 --anti-aliasing=taa INTERACTION) #Render;Render...
 f3d_test(NAME TestInteractionCycleVerbose DATA dragon.vtu ARGS --verbose -s NO_BASELINE INTERACTION REGEXP "Material") #SSSSYC
 f3d_test(NAME TestInteractionCycleVerboseLevelsUsingBinding DATA dragon.vtu ARGS --verbose=info NO_BASELINE INTERACTION REGEXP "Verbose level changed to: Debug") #Shift+V;Shift+V;Shift+V;Shift+V;Shift+V
 f3d_test(NAME TestInteractionVerboseLevelPreservedOnReload DATA dragon.vtu NO_BASELINE INTERACTION REGEXP "Material") #Shift+V;Shift+V;Shift+V;Shift+V;F5
@@ -48,6 +58,12 @@ f3d_test(NAME TestInteractionSelectLog DATA f3d.glb SCRIPT INTERACTION UI THRESH
 f3d_test(NAME TestInteractionHoverCopyLog DATA f3d.glb INTERACTION UI) #Mouse move to copy log button
 f3d_test(NAME TestInteractionHoverCopyLogDPI DATA f3d.glb ARGS --dpi-aware DPI_SCALE 1.5 INTERACTION UI) #Mouse move to copy log button
 f3d_test(NAME TestInteractionClickCopyLog DATA f3d.glb ARGS -Dfoo INTERACTION UI) #Mouse move to copy log button;Click # -Dfoo is used to add a random log line to copy
+
+# TAA requires instancing mapper for point sprites
+# https://gitlab.kitware.com/vtk/vtk/-/merge_requests/12634
+if (VTK_VERSION VERSION_GREATER_EQUAL 9.5.20251120)
+  f3d_test(NAME TestInteractionTAAResetSprites DATA suzanne.ply ARGS --anti-aliasing=taa --blending=stochastic INTERACTION) #Render;Render...;O;Render;Render...
+endif()
 
 # OSMesa and EGL do not support clipboard operations, so we skip the copy-paste test for these backends.
 if (F3D_MODULE_CLIP AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
@@ -78,7 +94,7 @@ f3d_test(NAME TestInteractionPointCloudTAA DATA pointsCloud.vtp ARGS --anti-alia
 # Random values are different on GLES so the result is different, but still converges
 # It's not a bug but we should find a solution to have the exact same result
 f3d_test(NAME TestInteractionStochasticTAA DATA alpha.glb ARGS --anti-aliasing=taa --blending=stochastic INTERACTION SKIP_GLES) #Render;Render...
-f3d_test(NAME TestInteractionGaussianStochasticTAA DATA small.splat ARGS --coloring-mode=direct --point-sprites=gaussian --point-sprites-absolute-size --point-sprites-size=1 --blending=stochastic --anti-aliasing=taa --camera-position=-1.65,-0.06,1.96 --camera-focal-point=-1.65,1.24,1.96 --camera-view-up=0.9954,0,0.0955 INTERACTION LONG_TIMEOUT SKIP_GLES) #Render;Render...
+f3d_test(NAME TestInteractionGaussianStochasticTAA DATA small.splat ARGS --coloring-mode=direct --point-sprites=gaussian --point-sprites-absolute-size --point-sprites-size=1 --blending=stochastic --srgb-blending --anti-aliasing=taa --camera-position=-1.65,-0.06,1.96 --camera-focal-point=-1.65,1.24,1.96 --camera-view-up=0.9954,0,0.0955 INTERACTION LONG_TIMEOUT SKIP_GLES) #Render;Render...
 f3d_test(NAME TestInteractionAndCLIBlending ARGS --blending DATA suzanne.stl alpha.glb INTERACTION SKIP_GLES) #PP;Down
 
 f3d_test(NAME TestInteractionConfigFileAndCommand DATA multi ARGS -o CONFIG ${F3D_SOURCE_DIR}/testing/configs/complex.json INTERACTION UI LONG_TIMEOUT) #OX;Down;N;Down;Down;Down
@@ -113,6 +129,10 @@ endif()
 f3d_test(NAME TestInteraction2DPan DATA cow.vtp ARGS --interaction-style=2d INTERACTION) #LeftMouse;MouseMovements
 f3d_test(NAME TestInteraction2DZoom DATA cow.vtp ARGS --interaction-style=2d INTERACTION) #RightMouse;MouseMovements
 f3d_test(NAME TestInteraction2DCycle DATA cow.vtp INTERACTION) #K;K;LeftMouse;MouseMovements
+
+## Rotate only mode
+f3d_test(NAME TestInteractionRotateOnly DATA cow.vtp ARGS --interaction-style=rotate_only INTERACTION) #LeftMouse;Left and Up MouseMovements
+f3d_test(NAME TestInteractionRotateOnlyBind DATA cow.vtp INTERACTION) #K;K;K;LeftMouse;Right MouseMovements
 
 ## Camera
 f3d_test(NAME TestInteractionResetCamera DATA dragon.vtu INTERACTION LONG_TIMEOUT) #MouseMovements;Return;
@@ -173,6 +193,8 @@ f3d_test(NAME TestInteractionAnimationProgressBarHover DATA soldier_animations.m
 f3d_test(NAME TestInteractionAnimationProgressBarHoverLeave DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced INTERACTION UI) #Hover then leave the window, the tooltip must disappear
 f3d_test(NAME TestInteractionAnimationProgressBarNotifications DATA soldier_animations.mdl ARGS --animation-indices=2 --notifications --animation-progress=advanced INTERACTION UI) #Space twice then hover the first key frame
 if(VTK_VERSION VERSION_GREATER_EQUAL 9.5.20251001)
+  f3d_test(NAME TestInteractionAnimationProgressBarSnapClick DATA f3d.glb ARGS --animation-progress=advanced INTERACTION UI) #Left click 1.2px from a key frame marker, within 1/4 of the 6.1px key frame spacing, must land on the key frame
+  f3d_test(NAME TestInteractionAnimationProgressBarSnapRelative DATA f3d.glb ARGS --animation-progress=advanced INTERACTION UI) #Left click 1.8px from a key frame marker, farther than 1/4 of the 6.1px key frame spacing, must not snap
   f3d_test(NAME TestInteractionAnimationProgressBarAxis DATA soldier_animations.mdl ARGS --animation-indices=2 -x --animation-progress=advanced INTERACTION UI) #Hover the last key frame
 endif()
 
@@ -238,7 +260,7 @@ f3d_test(NAME TestInteractionConsoleAutoCompleteHide DATA BoxAnimated.gltf INTER
 f3d_test(NAME TestInteractionConsoleAutoCompleteToggleOptions DATA cow.vtp INTERACTION UI) #Escape;to;Tab;space;r;Tab;s;Tab;o;Tab;Enter
 f3d_test(NAME TestInteractionConsoleAutoCompleteSetOptions ARGS --point-sprites=gaussian DATA cow.vtp INTERACTION UI RESOLUTION 400,300) #Escape;se;Tab;space;m;Tab;p;Tab;t;Tab;Tab;s;p;Tab;Enter
 f3d_test(NAME TestInteractionConsoleAutoCompleteSetDisplayCompl DATA cow.vtp INTERACTION UI RESOLUTION 400,300) #Escape;se;Tab;space;m;Tab;p;Tab;t;Tab;Tab;Tab
-f3d_test(NAME TestInteractionConsoleAutoCompleteReaderOptions DATA BoxAnimated.gltf INTERACTION UI) #Escape;set_r;Tab;Q;Tab;Enter
+f3d_test(NAME TestInteractionConsoleAutoCompleteReaderOptions DATA BoxAnimated.gltf INTERACTION UI) #Escape;set_rea;Tab;Q;Tab;Enter
 f3d_test(NAME TestInteractionConsoleAutoCompleteColoring DATA BoxAnimated.gltf ARGS -s INTERACTION UI) #Escape;cy;Tab;;c;Tab;a;Tab;Enter
 f3d_test(NAME TestInteractionConsoleAutoCompleteCamera DATA BoxAnimated.gltf INTERACTION UI) #Escape;se;Tab;_c;Tab;i;Tab;Enter
 f3d_test(NAME TestInteractionConsoleAutoCompleteHelp DATA BoxAnimated.gltf INTERACTION UI) #Escape;h;Tab;h;Tab;Enter

@@ -154,6 +154,23 @@ public class Engine implements AutoCloseable {
     }
 
     /**
+     * Create an engine with a COCOA window (macOS only)
+     * @param offscreen if true, window will be hidden
+     * @return new Engine instance
+     */
+    public static Engine createCOCOA(boolean offscreen) {
+        return new Engine(nativeCreateCOCOA(offscreen));
+    }
+
+    /**
+     * Create an engine with a COCOA window (macOS only, non-offscreen)
+     * @return new Engine instance
+     */
+    public static Engine createCOCOA() {
+        return createCOCOA(false);
+    }
+
+    /**
      * Create an engine with an offscreen EGL window
      * @return new Engine instance
      */
@@ -403,6 +420,7 @@ public class Engine implements AutoCloseable {
     private static native long nativeCreateNone();
     private static native long nativeCreateGLX(boolean offscreen);
     private static native long nativeCreateWGL(boolean offscreen);
+    private static native long nativeCreateCOCOA(boolean offscreen);
     private static native long nativeCreateEGL();
     private static native long nativeCreateOSMesa();
     private static native long nativeCreateExternal(ContextFunction getProcAddress);

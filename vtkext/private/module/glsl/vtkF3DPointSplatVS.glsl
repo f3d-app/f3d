@@ -86,6 +86,8 @@ mat3 getProjectionMatrix(vec3 positionVC)
 
 void main()
 {
+  //VTK::Splat::Impl
+
   //VTK::Color::Impl
 
   //VTK::Normal::Impl
@@ -150,4 +152,6 @@ void main()
   //VTK::PositionVC::Impl
 
   //VTK::Picking::Impl
+  
+  //VTK::CustomEnd::Impl
 }

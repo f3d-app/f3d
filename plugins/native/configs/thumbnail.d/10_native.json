@@ -32,7 +32,7 @@
   },
   {
     "match-type": "glob",
-    "match": "*.{splat,spz}",
+    "match": "*.{splat,ksplat,spz,sog}",
     "options": {
       "point-sprites": "gaussian",
       "point-sprites-absolute-size": true,
@@ -42,7 +42,8 @@
       "tone-mapping": false,
       "grid": false,
       "anti-aliasing": "none",
-      "blending": "sort"
+      "blending": "sort",
+      "srgb-blending": true
     }
   },
   {
@@ -52,6 +53,13 @@
       "up": "-Y",
       "camera-position": "0,1,-5.2",
       "camera-focal-point": "0,1,0"
+    }
+  },
+  {
+    "match-type": "glob",
+    "match": "*.ksplat",
+    "options": {
+      "up": "-Y"
     }
   },
   {

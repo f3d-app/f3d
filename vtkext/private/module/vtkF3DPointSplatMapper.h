@@ -16,6 +16,7 @@ public:
   static vtkF3DPointSplatMapper* New();
   vtkTypeMacro(vtkF3DPointSplatMapper, vtkOpenGLPointGaussianMapper);
 
+#if VTK_VERSION_NUMBER < VTK_VERSION_CHECK(9, 7, 20261216)
   //@{
   /**
    * Use instancing or VTK geometry shader based pipeline.
@@ -25,12 +26,15 @@ public:
   vtkGetMacro(UseInstancing, bool);
   vtkSetMacro(UseInstancing, bool);
   //@}
+#endif
 
 protected:
   vtkOpenGLPointGaussianMapperHelper* CreateHelper() override;
 
+#if VTK_VERSION_NUMBER < VTK_VERSION_CHECK(9, 7, 20261216)
 private:
   bool UseInstancing = true;
+#endif
 };
 
 #endif

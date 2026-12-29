@@ -241,9 +241,19 @@ public:
   };
 
   //----------------------------------------------------------------------------
-  void AddLabel(const TDF_Label& label, vtkMatrix4x4* position, vtkMultiBlockDataSet* mb)
+  void AddLabel(const TDF_Label& label, vtkMatrix4x4* parentPosition, vtkMultiBlockDataSet* mb)
   {
-    if (this->ShapeTool->IsSimpleShape(label) && this->ShapeTool->IsTopLevel(label))
+    const vtkNew<vtkMatrix4x4> position;
+    this->GetLocation(label, position);
+    vtkMatrix4x4::Multiply4x4(parentPosition, position, position);
+
+    if (this->ShapeTool->IsReference(label))
+    {
+      TDF_Label ref;
+      this->ShapeTool->GetReferredShape(label, ref);
+      this->AddLabel(ref, position, mb);
+    }
+    else if (this->ShapeTool->IsSimpleShape(label) && this->ShapeTool->IsTopLevel(label))
     {
       vtkPolyData* polydata = this->ShapeMap[this->GetHash(label)];
       if (polydata && polydata->GetNumberOfCells() > 0)
@@ -268,10 +278,6 @@ public:
       {
         const TDF_Label child = it.Value();
 
-        const vtkNew<vtkMatrix4x4> mat;
-        this->GetLocation(child, mat);
-        vtkMatrix4x4::Multiply4x4(position, mat, mat);
-
         const vtkNew<vtkMultiBlockDataSet> childMb;
 
         const vtkIdType blockId = mb->GetNumberOfBlocks();
@@ -280,20 +286,7 @@ public:
         vtkInformation* info = mb->GetMetaData(blockId);
         info->Set(vtkMultiBlockDataSet::NAME(), this->GetName(child));
 
-        if (this->ShapeTool->IsReference(child))
-        {
-          TDF_Label ref;
-          this->ShapeTool->GetReferredShape(child, ref);
-
-          const vtkNew<vtkMatrix4x4> refMat;
-          this->GetLocation(ref, refMat);
-          vtkMatrix4x4::Multiply4x4(mat, refMat, mat);
-          this->AddLabel(ref, mat, childMb);
-        }
-        else
-        {
-          this->AddLabel(child, mat, childMb);
-        }
+        this->AddLabel(child, position, childMb);
       }
     }
   }

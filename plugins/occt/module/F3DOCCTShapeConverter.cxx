@@ -95,8 +95,7 @@ vtkSmartPointer<vtkPolyData> ToPolyData(
       const auto& poly = BRep_Tool::Polygon3D(edge, location);
       if (poly.IsNull())
       {
-        // Unreachable in testing: needs an edge BRepMesh fails to mesh
-        // LCOV_EXCL_START
+        // LCOV_EXCL_START Unreachable in testing: needs an edge BRepMesh fails to mesh
         continue;
         // LCOV_EXCL_STOP
       }
@@ -117,8 +116,7 @@ vtkSmartPointer<vtkPolyData> ToPolyData(
     const auto& poly = BRep_Tool::Triangulation(face, location);
     if (poly.IsNull())
     {
-      // Unreachable in testing: needs a face BRepMesh fails to mesh
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Unreachable in testing: needs a face BRepMesh fails to mesh
       continue;
       // LCOV_EXCL_STOP
     }
@@ -219,8 +217,7 @@ vtkSmartPointer<vtkPolyData> ToPolyData(
     }
     else
     {
-      // Unreachable in testing: needs a stored triangulation without UV nodes
-      // LCOV_EXCL_START
+      // LCOV_EXCL_START Unreachable in testing: needs a stored triangulation without UV nodes
       const float fuv[2] = { 0.f, 0.f };
       for (int i = 1; i <= nbV; i++)
       {

@@ -103,6 +103,10 @@
       "shadow": {
         "type": "ratio",
         "default_value": "0.6"
+      },
+      "scale": {
+        "type": "ratio",
+        "default_value": "1.0"
       }
     },
     "axes_grid": {
@@ -195,6 +199,10 @@
         "default_value": "false"
       },
       "tone_mapping": {
+        "type": "bool",
+        "default_value": "false"
+      },
+      "srgb_blending": {
         "type": "bool",
         "default_value": "false"
       },
@@ -617,7 +625,7 @@
       "default_value": "default",
       "domain": {
         "style": "enum",
-        "enum": ["default", "trackball", "2d"]
+        "enum": ["default", "trackball", "2d", "rotate_only"]
       }
     },
     "invert_zoom": {

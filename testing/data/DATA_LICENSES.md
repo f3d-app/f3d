@@ -47,12 +47,14 @@
 - joint1.abc: Public Domain
 - Lantern: glTF-Sample-Models: Public Domain
 - McUSD.usdz: [USD Working Group](https://github.com/usd-wg/assets): CC-NC-BY-SA, textures by [jasonjgardner](https://github.com/jasonjgardner)
+- MeshPrimitiveModes_meshopt.glb: glTF-Sample-Models: Public Domain
 - normal.png: glTF-Sample-Models: Public Domain
 - normalMapping.fbx: assimp test models: BSD-3-Clause; rubberduck: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
 - nurb.usda: [Arnold USD](https://github.com/Autodesk/arnold-usd): Apache 2.0
 - palermo_park_1k.tif : Polyhaven: [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
 - Part-4-Buildings-V4-one.gml: VTK Data: BSD-3-Clause
 - phong_cube.fbx: assimp test models: BSD-3-Clause
+- phong_cube_ascii.fbx: converted from phong_cube.fbx: BSD-3-Clause
 - PointLightIntensityTest.glb: [KhronosGroup](https://github.com/KhronosGroup/glTF-Sample-Assets): [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - PinkEggFromLW.dxf: assimp test models: BSD-3-Clause
 - punch.fbx: batrisya1501: [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
@@ -82,8 +84,10 @@
 - UnlitTest.glb: glTF-Sample-Models/Analytical Graphics, Inc.: [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - v_rock2.mdl: LibreQuake Project: BSD-3-Clause
 - vase_4comp.vti: VTK Data: BSD-3-Clause
+- vertex_color_meshopt.glb: glTF-Sample-Models/Analytical Graphics, Inc.: [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - warsaw_small.las: PDAL: Copyright (c) 2025, Hobu, Inc.
 - WaterBottle.glb: glTF-Sample-Models: Public Domain
+- white_rose_l\*.ksplat: Converted from [White Rose 2](https://superspl.at/scene/e34ad55d) by Natural Splats: [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - world\*: VTK Data: BSD-3-Clause
 - xform_anim.abc: Public Domain
 - zombie\*.mdl: LibreQuake Project: BSD-3-Clause

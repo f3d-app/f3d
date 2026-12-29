@@ -66,7 +66,7 @@ function(f3d_test_doc)
 
   set(_f3d_test_doc_threshold "")
   if(F3D_TEST_DOC_THRESHOLD)
-    set(_f3d_test_doc_threshold "THRESHOLD ${F3D_TEST_DOC_THRESHOLD}")
+    set(_f3d_test_doc_threshold "THRESHOLD;${F3D_TEST_DOC_THRESHOLD}")
   endif()
 
   set(_f3d_test_doc_args

@@ -29,6 +29,14 @@ list(APPEND libf3dSDKTests_list
      TestTestSDKHelpers.cxx
 )
 
+# OSMesa and EGL do not support clipboard operations.
+# Image clipboard SIGBUS in clip on the macOS CI, see #3791
+if(F3D_MODULE_CLIP AND NOT APPLE AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
+  list(APPEND libf3dSDKTests_list
+    TestSDKImageClipboard.cxx
+    )
+endif()
+
 if(F3D_MODULE_FFMPEG)
   list(APPEND libf3dSDKTests_list
     TestSDKVideo.cxx

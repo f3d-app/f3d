@@ -209,6 +209,24 @@ public:
   [[nodiscard]] std::string toTerminalText() const;
 
   /**
+   * Copy this image to the system clipboard.
+   * Only 8-bit RGB and RGBA images are supported.
+   *
+   * Throws an image::clipboard_exception if the channel type or channel count is not supported,
+   * if clipboard support is not available, or if the image cannot be copied.
+   */
+  const image& toClipboard() const;
+
+  /**
+   * Read an image from the system clipboard.
+   * Only 8-bit RGB and RGBA images are supported.
+   *
+   * Throws an image::clipboard_exception if clipboard support is not available, if the clipboard
+   * image is not supported, or if the image cannot be read.
+   */
+  [[nodiscard]] static image fromClipboard();
+
+  /**
    * Set the value for a metadata key. Setting an empty value (`""`) removes the key.
    */
   f3d::image& setMetadata(std::string key, std::string value);
@@ -249,6 +267,15 @@ public:
   struct metadata_exception : public exception
   {
     explicit metadata_exception(const std::string& what = "");
+  };
+
+  /**
+   * An exception that can be thrown by the image
+   * when there is an error using the clipboard.
+   */
+  struct clipboard_exception : public exception
+  {
+    explicit clipboard_exception(const std::string& what = "");
   };
 
 private:

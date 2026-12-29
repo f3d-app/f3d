@@ -51,7 +51,14 @@ if(F3D_MODULE_UI)
   list(APPEND private_headers ${CMAKE_CURRENT_BINARY_DIR}/F3DDefaultLogo.h)
 endif()
 
-set(shader_files glsl/vtkF3DRandomFS.glsl glsl/vtkF3DPointSplatVS.glsl glsl/vtkF3DPointSplatUtilsSDF.glsl)
+set(shader_files
+  glsl/vtkF3DRandomFS.glsl
+  glsl/vtkF3DPointSplatVS.glsl
+  glsl/vtkF3DPointSplatUtilsSDF.glsl
+  glsl/vtkF3DPostprocessFS.glsl
+  glsl/vtkF3DColorGradingFS.glsl
+  glsl/vtkF3DBakeAOFS.glsl
+ )
 
 if (NOT ANDROID AND NOT EMSCRIPTEN)
   list(APPEND shader_files glsl/vtkF3DComputeDepthCS.glsl)
@@ -72,35 +79,45 @@ foreach(file IN LISTS shader_files)
     "${header}")
 endforeach()
 
+list(APPEND sources "vtkF3DRenderUtils.cxx")
+list(APPEND private_headers "vtkF3DRenderUtils.h")
+
 set(classes
   F3DLog
   F3DColoringInfoHandler
+  vtkF3DBakeAOPass
   vtkF3DCachedLUTTexture
   vtkF3DCachedSpecularTexture
+  vtkF3DColorGradingPass
   vtkF3DConsoleOutputWindow
+  vtkF3DDepthPrePass
+  vtkF3DExternalRenderPass
   vtkF3DExternalRenderWindow
+  vtkF3DFixColorSpacePass
   vtkF3DFrameCapture
   vtkF3DGenericImporter
   vtkF3DHexagonalBokehBlurPass
+  vtkF3DHookShaderRenderPass
   vtkF3DInteractorEventRecorder
   vtkF3DInteractorStyle
   vtkF3DMemoryMesh
+  vtkF3DModulateAOPass
   vtkF3DMetaImporter
   vtkF3DNamedColors
   vtkF3DNoRenderWindow
   vtkF3DObjectFactory
   vtkF3DOpenGLGridMapper
-  vtkF3DOverlayRenderPass
   vtkF3DPointSplatMapper
   vtkF3DPolyDataMapper
   vtkF3DPostProcessFilter
+  vtkF3DPostprocessRenderPass
+  vtkF3DReflectionRenderPass
   vtkF3DRenderPass
   vtkF3DRenderer
-  vtkF3DSolidBackgroundPass
+  vtkF3DSkinningMorphingPass
   vtkF3DStochasticTransparentPass
   vtkF3DUIObserver
   vtkF3DUIActor
-  vtkF3DUserRenderPass
   vtkF3DDisplayDepthRenderPass
   vtkF3DTAAPass
   vtkF3DPreserveCameraFramebufferPass
@@ -131,11 +148,6 @@ if(F3D_MODULE_EXR)
   list(APPEND classes vtkF3DEXRReader)
 endif()
 
-if(F3D_MODULE_WEBP)
-  find_package(WebP REQUIRED)
-  list(APPEND classes vtkF3DWebPReader)
-endif()
-
 if(F3D_MODULE_UI AND NOT F3D_USE_EXTERNAL_IMGUI)
   list(APPEND sources
     "${F3D_SOURCE_DIR}/external/imgui/imgui.cpp"
@@ -160,11 +172,6 @@ endif()
 # exr
 if(F3D_MODULE_EXR)
   vtk_module_link(f3d::vtkextPrivate PRIVATE OpenEXR::OpenEXR)
-endif()
-
-# webp
-if(F3D_MODULE_WEBP)
-  vtk_module_link(f3d::vtkextPrivate PRIVATE WebP::webp)
 endif()
 
 # imgui

@@ -12,10 +12,20 @@ function(check_variable_defined f3d_var)
   message(STATUS "${f3d_var} is set to ${${f3d_var}}")
 endfunction()
 
-check_variable_defined(f3d_MODULE_RAYTRACING)
+# Modules
+check_variable_defined(f3d_MODULE_ANARI)
+check_variable_defined(f3d_MODULE_CLIP)
+check_variable_defined(f3d_MODULE_DMON)
 check_variable_defined(f3d_MODULE_EXR)
+check_variable_defined(f3d_MODULE_FFMPEG)
+check_variable_defined(f3d_MODULE_MESHOPT)
+check_variable_defined(f3d_MODULE_OPENXR)
+check_variable_defined(f3d_MODULE_RAYTRACING)
+check_variable_defined(f3d_MODULE_TINYFILEDIALOGS)
 check_variable_defined(f3d_MODULE_UI)
 check_variable_defined(f3d_MODULE_WEBP)
+
+# Bindings
 check_variable_defined(f3d_BINDINGS_C)
 check_variable_defined(f3d_BINDINGS_PYTHON)
 check_variable_defined(f3d_BINDINGS_JAVA)

@@ -37,6 +37,10 @@
     <comment>3D Gaussians Splat File Format</comment>
     <glob pattern="*.splat"/>
   </mime-type>
+  <mime-type type="application/vnd.ksplat">
+    <comment>KSplat 3D Gaussian splats</comment>
+    <glob pattern="*.ksplat"/>
+  </mime-type>
   <mime-type type="application/vnd.mdl">
     <comment>Quake 1 MDL File Format</comment>
     <glob pattern="*.mdl"/>
@@ -44,5 +48,9 @@
   <mime-type type="application/vnd.spz">
     <comment>Compressed 3D gaussian splats</comment>
     <glob pattern="*.spz"/>
+  </mime-type>
+  <mime-type type="application/vnd.sog">
+    <comment>Spatially ordered gaussians</comment>
+    <glob pattern="*.sog"/>
   </mime-type>
 </mime-info>

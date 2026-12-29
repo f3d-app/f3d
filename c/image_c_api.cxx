@@ -415,6 +415,41 @@ const char* f3d_image_to_terminal_text_string(f3d_image_t* img)
 }
 
 //----------------------------------------------------------------------------
+int f3d_image_to_clipboard(f3d_image_t* img)
+{
+  if (!img)
+  {
+    return 0;
+  }
+
+  const f3d::image* cpp_img = reinterpret_cast<const f3d::image*>(img);
+  try
+  {
+    cpp_img->toClipboard();
+  }
+  catch (const f3d::image::clipboard_exception& e)
+  {
+    f3d::log::error(e.what());
+    return 0;
+  }
+  return 1;
+}
+
+//----------------------------------------------------------------------------
+f3d_image_t* f3d_image_from_clipboard(void)
+{
+  try
+  {
+    return reinterpret_cast<f3d_image_t*>(new f3d::image(f3d::image::fromClipboard()));
+  }
+  catch (const f3d::image::clipboard_exception& e)
+  {
+    f3d::log::error(e.what());
+    return nullptr;
+  }
+}
+
+//----------------------------------------------------------------------------
 void f3d_image_set_metadata(f3d_image_t* img, const char* key, const char* value)
 {
   if (!img || !key || !value)

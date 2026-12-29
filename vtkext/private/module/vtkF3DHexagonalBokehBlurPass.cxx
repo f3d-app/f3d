@@ -1,15 +1,16 @@
 #include "vtkF3DHexagonalBokehBlurPass.h"
 
+#include "vtkF3DRenderUtils.h"
+#include "vtkF3DRenderer.h"
+
 #include "vtkObjectFactory.h"
 #include "vtkOpenGLError.h"
 #include "vtkOpenGLFramebufferObject.h"
 #include "vtkOpenGLQuadHelper.h"
 #include "vtkOpenGLRenderUtilities.h"
 #include "vtkOpenGLRenderWindow.h"
-#include "vtkOpenGLRenderer.h"
 #include "vtkOpenGLShaderCache.h"
 #include "vtkOpenGLState.h"
-#include "vtkOpenGLVertexArrayObject.h"
 #include "vtkRenderState.h"
 #include "vtkRenderer.h"
 #include "vtkShaderProgram.h"
@@ -118,32 +119,6 @@ void vtkF3DHexagonalBokehBlurPass::InitializeGraphicsResources(
 }
 
 //------------------------------------------------------------------------------
-void vtkF3DHexagonalBokehBlurPass::RenderDelegate(const vtkRenderState* s, int width, int height)
-{
-  this->PreRender(s);
-
-  this->FrameBufferObject->GetContext()->GetState()->PushFramebufferBindings();
-  this->FrameBufferObject->Bind();
-
-  this->FrameBufferObject->AddColorAttachment(0, this->BackgroundTexture);
-  this->FrameBufferObject->ActivateDrawBuffers(1);
-  this->FrameBufferObject->StartNonOrtho(width, height);
-
-  vtkOpenGLRenderer* glRen = vtkOpenGLRenderer::SafeDownCast(s->GetRenderer());
-
-  glRen->GetState()->vtkglClear(GL_COLOR_BUFFER_BIT);
-
-  this->DelegatePass->Render(s);
-  this->NumberOfRenderedProps += this->DelegatePass->GetNumberOfRenderedProps();
-
-  this->FrameBufferObject->RemoveColorAttachments(1);
-
-  this->FrameBufferObject->GetContext()->GetState()->PopFramebufferBindings();
-
-  this->PostRender(s);
-}
-
-//------------------------------------------------------------------------------
 void vtkF3DHexagonalBokehBlurPass::RenderDirectionalBlur(
   vtkOpenGLRenderWindow* renWin, int width, int height)
 {
@@ -212,7 +187,7 @@ void vtkF3DHexagonalBokehBlurPass::RenderDirectionalBlur(
 
 //------------------------------------------------------------------------------
 void vtkF3DHexagonalBokehBlurPass::RenderRhomboidBlur(
-  vtkOpenGLRenderWindow* renWin, int width, int height)
+  vtkOpenGLRenderWindow* renWin, int width, int height, bool sRGBConvert)
 {
   if (!this->RhomboidQuadHelper)
   {
@@ -236,6 +211,14 @@ void vtkF3DHexagonalBokehBlurPass::RenderRhomboidBlur(
     ssImpl << "  blurDir = vec2(cos(-5.0*PI/6.0), sin(-5.0*PI/6.0));\n";
     ssImpl << "  vec3 color2 = BlurTexture(diagonalBlurTexture, texCoord, blurDir).rgb;\n";
     ssImpl << "  gl_FragData[0] = vec4((color1 + color2) / 3.0, 1.0);\n";
+    ssImpl << "  gl_FragDepth = 1.0;\n";
+
+    if (sRGBConvert)
+    {
+      // Input texture is linear color to have correct accumulation,
+      // so we need to apply gamma correction
+      ssImpl << "  gl_FragData[0].rgb = pow(gl_FragData[0].rgb, vec3(1.0 / 2.2));\n";
+    }
 
     vtkShaderProgram::Substitute(FSSource, "//VTK::FSQ::Impl", ssImpl.str());
 
@@ -276,25 +259,12 @@ void vtkF3DHexagonalBokehBlurPass::Render(const vtkRenderState* s)
   this->NumberOfRenderedProps = 0;
 
   vtkRenderer* r = s->GetRenderer();
+  vtkF3DRenderer* renderer = vtkF3DRenderer::SafeDownCast(r);
   vtkOpenGLRenderWindow* renWin = static_cast<vtkOpenGLRenderWindow*>(r->GetRenderWindow());
-  vtkOpenGLState* ostate = renWin->GetState();
-
-  const vtkOpenGLState::ScopedglEnableDisable bsaver(ostate, GL_BLEND);
-  const vtkOpenGLState::ScopedglEnableDisable dsaver(ostate, GL_DEPTH_TEST);
-
-  assert(this->DelegatePass != nullptr);
 
   // create FBO and texture
-  int x = 0, y = 0, w, h;
-  vtkFrameBufferObjectBase* fbo = s->GetFrameBuffer();
-  if (fbo)
-  {
-    fbo->GetLastSize(w, h);
-  }
-  else
-  {
-    r->GetTiledSizeAndOrigin(&w, &h, &x, &y);
-  }
+  int w, h;
+  vtkF3DRenderUtils::ComputeRenderSize(s, 1.0, w, h);
 
   this->InitializeGraphicsResources(renWin, w, h);
 
@@ -302,16 +272,28 @@ void vtkF3DHexagonalBokehBlurPass::Render(const vtkRenderState* s)
   this->VerticalBlurTexture->Resize(w, h);
   this->DiagonalBlurTexture->Resize(w, h);
 
-  ostate->vtkglViewport(x, y, w, h);
-  ostate->vtkglScissor(x, y, w, h);
+  vtkF3DRenderUtils::SetRenderOptions(r, { .Width = w, .Height = h });
 
-  this->RenderDelegate(s, w, h);
+  this->FrameBufferObject->GetContext()->GetState()->PushFramebufferBindings();
+  this->FrameBufferObject->Bind();
 
-  ostate->vtkglDisable(GL_BLEND);
-  ostate->vtkglDisable(GL_DEPTH_TEST);
+  this->FrameBufferObject->AddColorAttachment(0, this->BackgroundTexture);
+  this->FrameBufferObject->ActivateDrawBuffers(1);
+  this->FrameBufferObject->StartNonOrtho(w, h);
+
+  for (int i = 0; i < s->GetPropArrayCount(); ++i)
+  {
+    vtkProp* prop = s->GetPropArray()[i];
+    prop->RenderOpaqueGeometry(r);
+    this->NumberOfRenderedProps++;
+  }
+
+  this->FrameBufferObject->RemoveColorAttachments(1);
+
+  this->FrameBufferObject->GetContext()->GetState()->PopFramebufferBindings();
 
   this->RenderDirectionalBlur(renWin, w, h);
-  this->RenderRhomboidBlur(renWin, w, h);
+  this->RenderRhomboidBlur(renWin, w, h, renderer && renderer->GetSRGBBlending());
 
   vtkOpenGLCheckErrorMacro("failed after Render");
 }

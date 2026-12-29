@@ -1,4 +1,4 @@
-- clip: https://github.com/dacap/clip/pull/99
+- clip: https://github.com/f3d-app/clip (requires https://github.com/dacap/clip/pull/99 and https://github.com/dacap/clip/pull/103)
 - cxxopts: v3.3.1
 - dmon: 1.3.10
 - imgui: v1.93.0
