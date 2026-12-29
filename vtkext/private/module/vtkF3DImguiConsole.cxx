@@ -15,6 +15,7 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <mutex>
 
 struct vtkF3DImguiConsole::Internals
 {
@@ -27,6 +28,7 @@ struct vtkF3DImguiConsole::Internals
     Completion
   };
 
+  std::mutex LogsMutex;
   std::vector<std::pair<LogType, std::string>> Logs;
   std::array<char, 2048> CurrentInput = {};
   bool NewError = false;
@@ -228,6 +230,7 @@ void vtkF3DImguiConsole::DisplayText(const char* text)
   const MessageTypes type = this->GetCurrentMessageType();
   if (this->GetDisplayStream(type) != StreamType::Null)
   {
+    std::lock_guard lock(this->Pimpl->LogsMutex);
     switch (type)
     {
       case vtkOutputWindow::MESSAGE_TYPE_ERROR:
@@ -560,7 +563,9 @@ ImVec2 vtkF3DImguiConsole::GetBadgeSize()
 //----------------------------------------------------------------------------
 void vtkF3DImguiConsole::Clear()
 {
+  std::lock_guard lock(this->Pimpl->LogsMutex);
   this->Pimpl->Logs.clear();
+  this->Pimpl->Completions = { 0, 0 };
   this->Pimpl->NewError = false;
   this->Pimpl->NewWarning = false;
 }
