@@ -37,5 +37,9 @@ public class Transform2D {
      * @return true if all components match within tolerance, false if other is null
      * @throws IllegalArgumentException if either data array does not have exactly 9 elements
      */
-    public native boolean compare(Transform2D other, double epsilon);
+    public boolean compare(Transform2D other, double epsilon) {
+        return other != null && compareMatrices(data, other.data, epsilon);
+    }
+
+    private static native boolean compareMatrices(double[] first, double[] second, double epsilon);
 }

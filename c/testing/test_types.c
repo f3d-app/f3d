@@ -31,7 +31,7 @@ int test_types()
   }
 
   f3d_direction_t direction;
-  f3d_direction_set(&direction, 1.0, 0.0, 0.0);
+  f3d_direction_set(&direction, 1.0, 0.5, 0.25);
 
   double x = f3d_direction_x(&direction);
   (void)x;
@@ -40,12 +40,16 @@ int test_types()
   double z = f3d_direction_z(&direction);
   (void)z;
 
-  const f3d_direction_t near = { { 1.0000005, 0.0, 0.0 } };
-  const f3d_direction_t different = { { 1.0, 0.01, 0.0 } };
+  const f3d_direction_t near_direction = { { 1.0, 0.5, 0.2500005 } };
+  const f3d_direction_t different_direction = { { 1.0, 0.5, 0.250002 } };
+  const f3d_direction_t zero_direction = { { 0.0, 0.0, 0.0 } };
+  const f3d_direction_t boundary_direction = { { 0.0, 0.0, 1e-6 } };
 
   if (f3d_direction_compare(&direction, &direction, 0.0) != 1 ||
-    f3d_direction_compare(&direction, &near, 1e-6) != 1 ||
-    f3d_direction_compare(&direction, &different, 1e-6) != 0 ||
+    f3d_direction_compare(&direction, &near_direction, 1e-6) != 1 ||
+    f3d_direction_compare(&near_direction, &direction, 1e-6) != 1 ||
+    f3d_direction_compare(&direction, &different_direction, 1e-6) != 0 ||
+    f3d_direction_compare(&zero_direction, &boundary_direction, 1e-6) != 1 ||
     f3d_direction_compare(NULL, &direction, 1e-6) != 0 ||
     f3d_direction_compare(&direction, NULL, 1e-6) != 0)
   {

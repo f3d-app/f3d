@@ -1,12 +1,45 @@
 #include "F3DJavaBindings.h"
 
 #include <app_f3d_F3D_Transform2D.h>
+#include <app_f3d_F3D_Types.h>
 #include <app_f3d_F3D_Types_Mesh.h>
 
 #include <types.h>
 
+namespace
+{
+template<jsize N>
+jboolean compareArrays(JNIEnv* env, jdoubleArray first, jdoubleArray second, jdouble epsilon)
+{
+  if (!first || !second || env->GetArrayLength(first) != N || env->GetArrayLength(second) != N)
+  {
+    const std::string message = "Both arrays must have exactly " + std::to_string(N) + " elements";
+    F3DThrowJavaException(env, "java/lang/IllegalArgumentException", message.c_str());
+    return JNI_FALSE;
+  }
+
+  f3d::double_array_t<N> a;
+  f3d::double_array_t<N> b;
+  env->GetDoubleArrayRegion(first, 0, N, &a[0]);
+  env->GetDoubleArrayRegion(second, 0, N, &b[0]);
+  return a.compare(b, epsilon);
+}
+}
+
 extern "C"
 {
+  JNIEXPORT jboolean JAVA_BIND(Types, compareColor)(
+    JNIEnv* env, jclass, jdoubleArray color, jdoubleArray other, jdouble epsilon)
+  {
+    return compareArrays<3>(env, color, other, epsilon);
+  }
+
+  JNIEXPORT jboolean JAVA_BIND(Types, compareDirection)(
+    JNIEnv* env, jclass, jdoubleArray direction, jdoubleArray other, jdouble epsilon)
+  {
+    return compareArrays<3>(env, direction, other, epsilon);
+  }
+
   JNIEXPORT jobject JAVA_BIND(Transform2D, create)(
     JNIEnv* env, jclass, jdoubleArray scale, jdoubleArray translate, jdouble angleDeg)
   {
@@ -50,34 +83,10 @@ extern "C"
     return result;
   }
 
-  JNIEXPORT jboolean JAVA_BIND(Transform2D, compare)(
-    JNIEnv* env, jobject self, jobject other, jdouble epsilon)
+  JNIEXPORT jboolean JAVA_BIND(Transform2D, compareMatrices)(
+    JNIEnv* env, jclass, jdoubleArray first, jdoubleArray second, jdouble epsilon)
   {
-    if (!other)
-    {
-      return JNI_FALSE;
-    }
-
-    const JniLocalRef<jclass> transformClass(env, env->GetObjectClass(self));
-    jfieldID dataField = env->GetFieldID(transformClass, "data", "[D");
-    const JniLocalRef<jdoubleArray> firstArray(
-      env, static_cast<jdoubleArray>(env->GetObjectField(self, dataField)));
-    const JniLocalRef<jdoubleArray> secondArray(
-      env, static_cast<jdoubleArray>(env->GetObjectField(other, dataField)));
-
-    if (!firstArray || !secondArray || env->GetArrayLength(firstArray) != 9 ||
-      env->GetArrayLength(secondArray) != 9)
-    {
-      F3DThrowJavaException(
-        env, "java/lang/IllegalArgumentException", "Matrix arrays must have exactly 9 elements");
-      return JNI_FALSE;
-    }
-
-    std::vector<double> first(9);
-    std::vector<double> second(9);
-    env->GetDoubleArrayRegion(firstArray, 0, 9, first.data());
-    env->GetDoubleArrayRegion(secondArray, 0, 9, second.data());
-    return f3d::transform2d_t(first).compare(f3d::transform2d_t(second), epsilon);
+    return compareArrays<9>(env, first, second, epsilon);
   }
 
   JNIEXPORT jobject JAVA_BIND(Types_00024Mesh, isValid)(JNIEnv* env, jobject self)
