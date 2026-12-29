@@ -117,6 +117,14 @@ def test_moves():
     camera.elevation(angle)
     camera.pitch(angle)
 
+    camera.state = f3d.CameraState((0, 0, 10), (0, 0, 0), (0, 1, 0), 40)
+    camera.azimuth(30)
+    camera.elevation(20)
+
+    assert camera.get_world_azimuth() == pytest.approx(30.0)
+    assert camera.get_world_elevation() == pytest.approx(20.0)
+    assert camera.get_distance() == pytest.approx(10.0)
+
 
 def test_pan():
     engine = f3d.Engine.create(True)
