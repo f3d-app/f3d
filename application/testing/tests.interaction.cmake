@@ -67,7 +67,7 @@ endif()
 
 # OSMesa and EGL do not support clipboard operations, so we skip the copy-paste test for these backends.
 if (F3D_MODULE_CLIP AND NOT F3D_TESTING_FORCE_RENDERING_BACKEND MATCHES "osmesa|egl")
-  f3d_test(NAME TestInteractionCopyPaste DATA f3d.glb  SCRIPT INTERACTION UI THRESHOLD 0.06) #Esc;Select text;CTRL+C;CTRL+V in input;Enter
+  f3d_test(NAME TestInteractionCopyPaste DATA f3d.glb SCRIPT INTERACTION UI THRESHOLD 0.06) #Esc;Select text;CTRL+C;CTRL+V in input;Enter
 endif()
 
 # Test reflection strength change to validate shader recompilation
@@ -184,7 +184,11 @@ f3d_test(NAME TestInteractionAnimationSlow DATA f3d.glb ARGS --animation-progres
 f3d_test(NAME TestInteractionAnimationFrameRate DATA f3d.glb ARGS --animation-progress --frame-rate=1 INTERACTION UI) #Space;Wait;Space;
 f3d_test(NAME TestInteractionAnimationCameraMovement DATA CameraAnimated.glb ARGS --camera-index=0 --animation-progress INTERACTION UI) #Space;MouseMovement;Space;
 f3d_test(NAME TestInteractionAnimationInvert DATA f3d.glb ARGS --animation-speed-factor=-1 --animation-progress INTERACTION UI) #Space;Wait;Space;
-f3d_test(NAME TestInteractionAnimationBackward DATA f3d.glb ARGS --animation-progress INTERACTION UI) #Ctrl+Shift+Space;Wait;Space;
+f3d_test(NAME TestInteractionAnimationBackward DATA f3d.glb ARGS --animation-progress INTERACTION UI) #Ctrl+Shift+Space;Wait
+f3d_test(NAME TestInteractionCLIAnimationBackward DATA f3d.glb ARGS --animation-mode=backward --animation-autoplay --animation-progress INTERACTION UI) #Wait
+f3d_test(NAME TestInteractionAnimationPingPong DATA f3d.glb ARGS --animation-progress --animation-speed-factor=4 INTERACTION UI) #Ctrl+Space;Wait
+f3d_test(NAME TestInteractionCLIAnimationPingPong DATA f3d.glb ARGS --animation-mode=ping_pong --animation-autoplay --animation-progress --animation-speed-factor=4 INTERACTION UI) #Wait
+f3d_test(NAME TestInteractionAnimationNumberOfLoops DATA soldier_animations.mdl ARGS --animation-number-of-loops=1 --animation-autoplay --animation-progress --animation-speed-factor=2 --animation-indices=1 INTERACTION UI) #Wait
 
 f3d_test(NAME TestInteractionAnimationProgressBarJumpToKeyFrame DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced INTERACTION UI) #Left click on a key frame marker
 f3d_test(NAME TestInteractionAnimationProgressBarJumpToTime DATA soldier_animations.mdl ARGS --animation-indices=2 --animation-progress=advanced INTERACTION UI) #Left click between key frame markers
@@ -210,8 +214,10 @@ f3d_test(NAME TestInteractionCheatsheetCycle DATA cow.vtp RESOLUTION 800,300 INT
 # Clip interaction is visible in the bottom part of the cheatsheet
 if(F3D_MODULE_CLIP)
   f3d_test(NAME TestInteractionCheatsheetOpacity DATA cow.vtp INTERACTION UI ARGS --opacity=0.5 RESOLUTION 300,700) #F1;ScrollDown
-  f3d_test(NAME TestInteractionNoModelScrollWheel RESOLUTION 1000,600 NO_DATA_FORCE_RENDER LONG_TIMEOUT INTERACTION UI)
-  f3d_test(NAME TestInteractionNoModelScrollBar RESOLUTION 1000,600 NO_DATA_FORCE_RENDER LONG_TIMEOUT INTERACTION UI)
+  f3d_test(NAME TestInteractionNoModelScrollWheel RESOLUTION 1000,600 NO_DATA_FORCE_RENDER LONG_TIMEOUT INTERACTION UI) #F1;ScrollDown
+
+  # This test depends on the width of the cheatsheet, making it pretty unstable when changing names
+  f3d_test(NAME TestInteractionNoModelScrollBar RESOLUTION 1000,600 NO_DATA_FORCE_RENDER LONG_TIMEOUT INTERACTION UI) #F1;GrabScrollbarToBottom
 endif()
 
 # Needs https://gitlab.kitware.com/vtk/vtk/-/merge_requests/12489

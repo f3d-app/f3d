@@ -49,6 +49,7 @@ set(F3D_JAVA_BINDINGS_SOURCES
   F3DWindowBindings.cxx)
 
 add_library(javaf3d SHARED ${F3D_JAVA_BINDINGS_SOURCES})
+target_include_directories(javaf3d PRIVATE $<BUILD_INTERFACE:${F3D_SOURCE_DIR}/library/private>)
 target_link_libraries(javaf3d PRIVATE f3d-jni-headers libf3d)
 
 if(UNIX)
