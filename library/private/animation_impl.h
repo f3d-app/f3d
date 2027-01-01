@@ -36,16 +36,26 @@ public:
   animation_impl(options& options, window_impl& window);
   ~animation_impl() override;
   animation& loadTime(double timeValue) override;
+  animation& loadFrame(unsigned int frame) override;
+  animation& loadKeyFrame(unsigned int keyFrame) override;
   std::pair<double, double> getTimeRange() override;
   std::vector<double> getKeyFrames() override;
   unsigned int count() const override;
   std::string getName(std::optional<int> index = std::nullopt) const override;
   std::vector<std::string> getNames() const override;
-  animation& toggle(Direction direction = Direction::FORWARD) override;
-  animation& start(Direction direction = Direction::FORWARD) override;
+  animation& toggle(Direction direction) override;
+  animation& toggle() override;
+  animation& reset() override;
+  animation& start(Direction direction) override;
+  animation& start() override;
   animation& stop() override;
   bool isPlaying() override;
   animation::Direction getDirection() override;
+  animation& tick() override;
+  double getDeltaTime() const override;
+  animation& setDeltaTime(double deltaTime) override;
+  std::optional<double> getCurrentTime() const override;
+  unsigned int getNumberOfFrames() override;
   ///@}
 
   /**
@@ -72,9 +82,9 @@ public:
 
   /**
    * Implementation only API
-   * Reset the animation to a no-animation state.
+   * Uninitialize the animation to a no-animation state.
    */
-  void Reset();
+  void Uninitialize();
 
   /**
    * Implementation only API
@@ -85,25 +95,6 @@ public:
 
   /**
    * Implementation only API
-   * Return the current animation time in seconds
-   */
-  double GetCurrentTime() const;
-
-  /**
-   * Implementation only API
-   *Set the animation in delta time in seconds
-   */
-  void SetDeltaTime(double deltaTime);
-
-  /**
-   * Implementation only API
-   * Advance animationTime of deltaTime and call loadAtTime accordingly
-   * Do nothing if IsPlaying is false
-   */
-  void Tick();
-
-  /**
-   * Implementation only API
    * Load animation at provided time value
    */
   bool LoadAtTime(double timeValue);
@@ -111,24 +102,19 @@ public:
   /**
    * Implementation only API
    * Load animation at provided frame value
-   * When relative is false frame -1 is equal to last frame
+   * based on current delta time and speed factor.
+   * Forces the resulting value in range [0, maxFrame].
+   * When relative, starts from current frame.
    */
   void JumpToFrame(int frame, bool relative);
 
   /**
    * Implementation only API
-   * Load animation at a specific key frame
-   * When relative is false key frame -1 is equal to last key frame
+   * Load animation at provided key frame value if any.
+   * Forces the resulting value in range [0, maxKeyFrame].
+   * When relative, starts from the closest lower key frame.
    */
   void JumpToKeyFrame(int keyFrame, bool relative);
-
-  /**
-   * Implementation only API
-   * Load animation at provided time value and render
-   * When relative is true, time is added to the current animation time
-   * When relative is false, a negative time is counted from the end of the animation
-   */
-  void JumpToTime(double timeValue, bool relative);
 
 private:
   /**

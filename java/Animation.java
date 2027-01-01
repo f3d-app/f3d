@@ -13,7 +13,6 @@ public class Animation {
         BACKWARD
     }
 
-
     /**
      * Load files in the scene at provided time value if they contain any animation.
      *
@@ -66,45 +65,32 @@ public class Animation {
     public native List<String> getNames();
 
     /**
-     * Toggle animation state.
+     * toggle animation.
      *
-     * @param direction animation direction
-     * @return this interactor for method chaining
+     * @return this animation for method chaining
      */
-    public native Interactor toggle(Direction direction);
+    public native Animation toggle();
 
     /**
-     * Toggle animation state with default forward direction.
+     * start animation.
      *
-     * @return this interactor for method chaining
+     * @return this animation for method chaining
      */
-    public Interactor toggle() {
-        return toggle(Direction.FORWARD);
-    }
-
-    /**
-     * Start animation.
-     *
-     * @param direction animation direction
-     * @return this interactor for method chaining
-     */
-    public native Interactor start(Direction direction);
-
-    /**
-     * Start animation with default forward direction.
-     *
-     * @return this interactor for method chaining
-     */
-    public Interactor start() {
-        return start(Direction.FORWARD);
-    }
+    public native Animation start();
 
     /**
      * Stop animation.
      *
-     * @return this interactor for method chaining
+     * @return this animation for method chaining
      */
-    public native Interactor stop();
+    public native Animation stop();
+
+    /**
+     * reset animation.
+     *
+     * @return this animation for method chaining
+     */
+    public native Animation reset();
 
     /**
      * Check if animation is playing.
@@ -114,10 +100,61 @@ public class Animation {
     public native boolean isPlaying();
 
     /**
+     * Get the animation delta time.
+     *
+     * @return animation delta time
+     */
+    public native double getDeltaTime();
+
+    /**
+     * Set the animation delta time.
+     *
+     * @param deltaTime delta time value to set
+     * @return this animation for method chaining
+     */
+    public native Animation setDeltaTime(double deltaTime);
+
+    /**
+     * Tick animation once.
+     *
+     * @return this animation for method chaining
+     */
+    public native Animation tick();
+
+    /**
+     * Get the animation current time.
+     *
+     * @return animation current time or 0.0 if animation is not started
+     */
+    public native double getCurrentTime();
+
+    /**
+     * Toggle animation state.
+     *
+     * @deprecated use toggle() instead.
+     * @param direction animation direction
+     * @return this animation for method chaining
+     */
+    @Deprecated
+    public native Animation toggle(Direction direction);
+
+    /**
+     * Start animation.
+     *
+     * @deprecated use start() instead.
+     * @param direction animation direction
+     * @return this animation for method chaining
+     */
+    @Deprecated
+    public native Animation start(Direction direction);
+
+    /**
      * Get the current animation direction.
      *
+     * @deprecated use scene.animation.mode instead
      * @return animation direction
      */
+    @Deprecated
     public native Direction getDirection();
 
     private long mNativeAddress;

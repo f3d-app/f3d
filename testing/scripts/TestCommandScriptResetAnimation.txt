@@ -1,0 +1,2 @@
+jump_to_key_frame 4
+reset_animation
