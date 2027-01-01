@@ -29,6 +29,10 @@ protected:
 
   static void ProcessEvents(
     vtkObject* object, unsigned long event, void* clientdata, void* calldata);
+
+private:
+  void OnRender();
+  unsigned long RenderObserverId = 0;
 };
 
 #endif /* vtkF3DInteractorEventRecorder_h */

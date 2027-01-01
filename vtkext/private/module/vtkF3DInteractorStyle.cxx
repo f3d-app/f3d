@@ -110,6 +110,43 @@ void vtkF3DInteractorStyle::OnRightButtonUp()
   }
 }
 
+//------------------------------------------------------------------------------
+void vtkF3DInteractorStyle::OnMouseWheelForward()
+{
+  this->OnMouseWheel(true);
+}
+
+//------------------------------------------------------------------------------
+void vtkF3DInteractorStyle::OnMouseWheelBackward()
+{
+  this->OnMouseWheel(false);
+}
+
+//------------------------------------------------------------------------------
+void vtkF3DInteractorStyle::OnMouseWheel(bool forward)
+{
+  const bool enableRender = this->Interactor->GetEnableRender();
+  const bool deferWheelRender = this->DeferWheelRender && enableRender;
+  if (deferWheelRender)
+  {
+    this->Interactor->EnableRenderOff();
+  }
+
+  if (forward)
+  {
+    this->Superclass::OnMouseWheelForward();
+  }
+  else
+  {
+    this->Superclass::OnMouseWheelBackward();
+  }
+  if (deferWheelRender)
+  {
+    this->Interactor->SetEnableRender(enableRender);
+    this->InvokeEvent(vtkF3DUserEvents::RequestRenderEvent);
+  }
+}
+
 //----------------------------------------------------------------------------
 void vtkF3DInteractorStyle::OnDropFiles(vtkStringArray* files)
 {

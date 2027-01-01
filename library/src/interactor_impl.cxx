@@ -124,6 +124,24 @@ public:
     vtkOutputWindow::GetInstance()->AddObserver(vtkF3DUserEvents::HideEvent, commandCallback);
     this->VTKInteractor->AddObserver(vtkF3DUserEvents::SceneHierarchyChangedEvent, commandCallback);
 
+    vtkNew<vtkCallbackCommand> requestRenderCallback;
+    requestRenderCallback->SetClientData(this);
+    requestRenderCallback->SetCallback(
+      [](vtkObject*, unsigned long, void* clientData, void*)
+      {
+        internals* self = static_cast<internals*>(clientData);
+        // Do not make zoom wait for a slow animation or user callback timer.
+        if (self->CallbackDeltaTime > 1.0 / 30)
+        {
+          self->VTKInteractor->Render();
+        }
+        else
+        {
+          self->RenderRequested = true;
+        }
+      });
+    this->Style->AddObserver(vtkF3DUserEvents::RequestRenderEvent, requestRenderCallback);
+
     // Disable standard interactor behavior with timer event
     // in order to be able to interact while animating
     this->VTKInteractor->RemoveObservers(vtkCommand::TimerEvent);
@@ -621,6 +639,7 @@ public:
     this->EventLoopUserCallback = nullptr;
     this->EventLoopObserverId = -1;
     this->EventLoopTimerId = 0;
+    this->Style->SetDeferWheelRender(false);
     return true;
   }
 
@@ -2122,6 +2141,7 @@ interactor& interactor_impl::start(double loopTime)
 {
   if (this->Internals->StartEventLoop(loopTime))
   {
+    this->Internals->Style->SetDeferWheelRender(this->Internals->EventLoopTimerId != 0);
     this->Internals->VTKInteractor->Start();
   }
   return *this;

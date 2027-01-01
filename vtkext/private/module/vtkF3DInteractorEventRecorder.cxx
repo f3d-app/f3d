@@ -26,6 +26,7 @@ void vtkF3DInteractorEventRecorder::SetInteractor(vtkRenderWindowInteractor* int
   // if we already have an Interactor then stop observing it
   if (this->Interactor)
   {
+    this->Interactor->RemoveObserver(this->RenderObserverId);
     this->SetEnabled(0); // disable the old interactor
   }
 
@@ -35,19 +36,22 @@ void vtkF3DInteractorEventRecorder::SetInteractor(vtkRenderWindowInteractor* int
   {
     // Make sure RenderEvent triggers renders
     // TODO: Ideally, RenderEvent should be triggered from VTK side
-    vtkNew<vtkCallbackCommand> renderCallback;
-    renderCallback->SetClientData(this->Interactor->GetRenderWindow());
-    renderCallback->SetCallback(
-      [](vtkObject*, unsigned long, void* clientData, void*)
-      {
-        vtkRenderWindow* window = static_cast<vtkRenderWindow*>(clientData);
-        window->Render();
-      });
-
-    this->Interactor->AddObserver(vtkCommand::RenderEvent, renderCallback);
+    this->RenderObserverId = this->Interactor->AddObserver(
+      vtkCommand::RenderEvent, this, &vtkF3DInteractorEventRecorder::OnRender);
   }
 
   this->Modified();
+}
+
+//------------------------------------------------------------------------------
+void vtkF3DInteractorEventRecorder::OnRender()
+{
+  // Live interactor renders already draw the window before emitting RenderEvent.
+  if (this->State == Playing && this->Interactor->GetEnableRender() &&
+    this->Interactor->GetRenderWindow())
+  {
+    this->Interactor->GetRenderWindow()->Render();
+  }
 }
 
 //------------------------------------------------------------------------------

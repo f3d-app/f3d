@@ -1,5 +1,6 @@
 #include "vtkF3DImguiObserver.h"
 
+#include "vtkF3DInteractorStyle.h"
 #include "vtkF3DRenderPass.h"
 #include "vtkF3DRenderer.h"
 
@@ -285,30 +286,28 @@ bool vtkF3DImguiObserver::MouseRightRelease(vtkObject* caller, unsigned long, vo
 }
 
 //----------------------------------------------------------------------------
-bool vtkF3DImguiObserver::MouseWheelForward(vtkObject* caller, unsigned long, void*)
+bool vtkF3DImguiObserver::MouseWheel(vtkObject* caller, unsigned long event, void*)
 {
   if (ImGui::GetCurrentContext() != nullptr)
   {
     vtkRenderWindowInteractor* that = static_cast<vtkRenderWindowInteractor*>(caller);
     ImGuiIO& io = ImGui::GetIO();
     this->UpdateModifiers(that);
-    io.AddMouseWheelEvent(0.f, 1.f);
-    this->RenderUI(that);
-    return io.WantCaptureMouse;
-  }
-  return false;
-}
-
-//----------------------------------------------------------------------------
-bool vtkF3DImguiObserver::MouseWheelBackward(vtkObject* caller, unsigned long, void*)
-{
-  if (ImGui::GetCurrentContext() != nullptr)
-  {
-    vtkRenderWindowInteractor* that = static_cast<vtkRenderWindowInteractor*>(caller);
-    ImGuiIO& io = ImGui::GetIO();
-    this->UpdateModifiers(that);
-    io.AddMouseWheelEvent(0.f, -1.f);
-    this->RenderUI(that);
+    vtkF3DInteractorStyle* style = vtkF3DInteractorStyle::SafeDownCast(that->GetInteractorStyle());
+    const bool defer = style && style->GetDeferWheelRender();
+    const int* pos = that->GetEventPosition();
+    const int y = that->GetRenderWindow()->GetSize()[1] - pos[1] - 1;
+    // Refresh capture if the pointer moved onto or off a widget since the last UI frame.
+    const bool moved = defer && (io.MousePos.x != pos[0] || io.MousePos.y != y);
+    if (moved)
+    {
+      io.AddMousePosEvent(static_cast<float>(pos[0]), static_cast<float>(y));
+    }
+    io.AddMouseWheelEvent(0.f, event == vtkCommand::MouseWheelForwardEvent ? 1.f : -1.f);
+    if (!defer || moved || io.WantCaptureMouse)
+    {
+      this->RenderUI(that);
+    }
     return io.WantCaptureMouse;
   }
   return false;
@@ -384,9 +383,9 @@ void vtkF3DImguiObserver::InstallObservers(vtkRenderWindowInteractor* interactor
   interactor->AddObserver(
     vtkCommand::RightButtonReleaseEvent, this, &vtkF3DImguiObserver::MouseRightRelease, 2.f);
   interactor->AddObserver(
-    vtkCommand::MouseWheelForwardEvent, this, &vtkF3DImguiObserver::MouseWheelForward, 2.f);
+    vtkCommand::MouseWheelForwardEvent, this, &vtkF3DImguiObserver::MouseWheel, 2.f);
   interactor->AddObserver(
-    vtkCommand::MouseWheelBackwardEvent, this, &vtkF3DImguiObserver::MouseWheelBackward, 2.f);
+    vtkCommand::MouseWheelBackwardEvent, this, &vtkF3DImguiObserver::MouseWheel, 2.f);
   interactor->AddObserver(vtkCommand::KeyPressEvent, this, &vtkF3DImguiObserver::KeyPress, 2.f);
   interactor->AddObserver(vtkCommand::KeyReleaseEvent, this, &vtkF3DImguiObserver::KeyRelease, 2.f);
   interactor->AddObserver(vtkCommand::CharEvent, this, &vtkF3DImguiObserver::Char, 2.f);

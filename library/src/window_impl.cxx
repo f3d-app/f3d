@@ -937,6 +937,12 @@ image window_impl::renderToImage(bool noBackground)
 {
   this->render();
 
+  // Stochastic captures depend on the sample previously drawn by the interactor's extra render.
+  if (this->Internals->Renderer->GetBlendingMode() == vtkF3DRenderer::BlendingMode::STOCHASTIC)
+  {
+    this->Internals->RenWin->Render();
+  }
+
   vtkNew<vtkWindowToImageFilter> rtW2if;
   rtW2if->SetInput(this->Internals->RenWin);
 
