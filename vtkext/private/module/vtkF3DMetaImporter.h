@@ -220,8 +220,8 @@ public:
 
   ///@{
   /**
-   * Implement vtkImporter animation API by adding animations for each individual importers one
-   * after the other No input checking on animationIndex
+   * Implement vtkImporter animation API with the virtual camera animation first, if any, then the
+   * animations of each individual importers one after the other No input checking on animationIndex
    */
   AnimationSupportLevel GetAnimationSupportLevel() override;
   vtkIdType GetNumberOfAnimations() override;
@@ -242,6 +242,30 @@ public:
   vtkIdType GetNumberOfCameras() override;
   std::string GetCameraName(vtkIdType camIndex) override;
   void SetCameraIndex(std::optional<vtkIdType> camIndex);
+  ///@}
+
+  /**
+   * Set the time in seconds the virtual camera takes for one turn around its focal point, about
+   * the up direction of the renderer.
+   * Positive turns it counter-clockwise seen from above, negative clockwise.
+   * Zero, the default, disables the virtual camera, otherwise it is the first animation.
+   * While that animation is enabled, each time update sets the angle of the virtual camera.
+   * Setting the period restarts the orbit at time zero.
+   */
+  void SetVirtualCameraOrbitPeriod(double period);
+
+  /**
+   * Get the angle in degrees of the virtual camera on its orbit, zero at time zero.
+   */
+  double GetVirtualCameraAngle();
+
+  ///@{
+  /**
+   * Set/Get if the angle of the virtual camera changed and is still to be applied to the camera.
+   * A time update of the virtual camera animation sets it, setting the period clears it.
+   */
+  void SetVirtualCameraNeedsUpdate(bool needsUpdate);
+  bool GetVirtualCameraNeedsUpdate();
   ///@}
 
   /**

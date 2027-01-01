@@ -1013,6 +1013,16 @@ Apply an elevation transformation to the camera, in degrees, added after other c
 
 Set the camera to use the orthographic projection. Model-specified by default.
 
+### `--camera-orbit=<seconds>` (_double_, default: `0.0`)
+
+Orbit the camera around the scene following the animation time, the value is the time of one turn in seconds.
+A positive value turns the camera counter-clockwise seen from above, a negative value clockwise, `0` disables the orbit.
+The orbit is the first animation, "Camera Orbit", the animations of the file come after it, from index `1` of `--animation-indices`.
+It lasts one turn, with five key frames, one every quarter turn, and turns the camera only when selected.
+The orbit starts from the camera set by the other camera configuration options and turns it around its focal point, about the up direction, keeping its distance and height.
+When the camera is moved with the mouse, the orbit goes on from the new camera.
+Ignored when `--camera-index` is set.
+
 ## Raytracing options
 
 ### `--raytracing-samples=<samples>` (_int_, default: `5`)
