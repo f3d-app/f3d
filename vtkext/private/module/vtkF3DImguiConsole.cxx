@@ -13,8 +13,10 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <mutex>
 
 struct vtkF3DImguiConsole::Internals
 {
@@ -27,10 +29,11 @@ struct vtkF3DImguiConsole::Internals
     Completion
   };
 
+  std::mutex LogsMutex;
   std::vector<std::pair<LogType, std::string>> Logs;
   std::array<char, 2048> CurrentInput = {};
-  bool NewError = false;
-  bool NewWarning = false;
+  std::atomic_bool NewError{ false };
+  std::atomic_bool NewWarning{ false };
   std::pair<size_t, size_t> Completions{ 0,
     0 }; // Index for start and length of completions in Logs
   std::function<std::vector<std::string>(const std::string& pattern)>
@@ -46,6 +49,7 @@ struct vtkF3DImguiConsole::Internals
    */
   void ClearCompletions()
   {
+    const std::scoped_lock lock(this->LogsMutex);
     if (this->Completions.second > 0)
     {
       this->Logs.erase(this->Logs.begin() + this->Completions.first,
@@ -151,6 +155,7 @@ struct vtkF3DImguiConsole::Internals
               data->CursorPos, bestCandidate.data(), bestCandidate.data() + matchLen);
           }
 
+          const std::scoped_lock lock(this->LogsMutex);
           this->Completions.first = this->Logs.size();
           this->Completions.second = this->Logs.size() + candidates.size() + 1;
           // Add all candidates to the logs
@@ -228,6 +233,7 @@ void vtkF3DImguiConsole::DisplayText(const char* text)
   const MessageTypes type = this->GetCurrentMessageType();
   if (this->GetDisplayStream(type) != StreamType::Null)
   {
+    std::lock_guard lock(this->Pimpl->LogsMutex);
     switch (type)
     {
       case vtkOutputWindow::MESSAGE_TYPE_ERROR:
@@ -307,17 +313,23 @@ void vtkF3DImguiConsole::ShowConsole(bool minimal)
       ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
       ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 0));
 
+      const auto logsSnapshot = [this]()
+      {
+        const std::scoped_lock lock(this->Pimpl->LogsMutex);
+        return this->Pimpl->Logs;
+      }();
+
       std::string currentText;
 
-      for (size_t logId = 0; logId < this->Pimpl->Logs.size(); ++logId)
+      for (size_t logId = 0; logId < logsSnapshot.size(); ++logId)
       {
-        const auto& [severity, msg] = this->Pimpl->Logs[logId];
+        const auto& [severity, msg] = logsSnapshot[logId];
 
         currentText += msg;
 
         // Merge consecutive log entries with the same severity into a single block to allow
         // selection of multiple log entries at once
-        if (logId != this->Pimpl->Logs.size() - 1 && severity == this->Pimpl->Logs[logId + 1].first)
+        if (logId != logsSnapshot.size() - 1 && severity == logsSnapshot[logId + 1].first)
         {
           currentText += '\n';
           continue;
@@ -427,7 +439,7 @@ void vtkF3DImguiConsole::ShowConsole(bool minimal)
       if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
       {
         std::string logs;
-        for (const auto& [_, text] : this->Pimpl->Logs)
+        for (const auto& [_, text] : logsSnapshot)
         {
           logs += text;
           logs += '\n';
@@ -481,8 +493,11 @@ void vtkF3DImguiConsole::ShowConsole(bool minimal)
   // do not run the command if nothing is in the input text
   if (runCommand && this->Pimpl->CurrentInput[0] != 0)
   {
-    this->Pimpl->Logs.emplace_back(std::make_pair(
-      Internals::LogType::Typed, std::string("> ") + this->Pimpl->CurrentInput.data()));
+    {
+      const std::scoped_lock lock(this->Pimpl->LogsMutex);
+      this->Pimpl->Logs.emplace_back(std::make_pair(
+        Internals::LogType::Typed, std::string("> ") + this->Pimpl->CurrentInput.data()));
+    }
     this->InvokeEvent(vtkF3DUserEvents::TriggerEvent, this->Pimpl->CurrentInput.data());
     this->Pimpl->CommandHistory.emplace_back(this->Pimpl->CurrentInput.data());
     this->Pimpl->CommandHistoryIndexInv = -1; // Reset history navigation, looks natural
@@ -560,7 +575,9 @@ ImVec2 vtkF3DImguiConsole::GetBadgeSize()
 //----------------------------------------------------------------------------
 void vtkF3DImguiConsole::Clear()
 {
+  std::lock_guard lock(this->Pimpl->LogsMutex);
   this->Pimpl->Logs.clear();
+  this->Pimpl->Completions = { 0, 0 };
   this->Pimpl->NewError = false;
   this->Pimpl->NewWarning = false;
 }
