@@ -7,6 +7,18 @@ public class Types {
     }
 
     /**
+     * Compare RGB components using an absolute tolerance per component.
+     * @throws IllegalArgumentException if either array is null or has a length other than 3
+     */
+    public static native boolean compareColor(double[] color, double[] other, double epsilon);
+
+    /**
+     * Compare XYZ components using an absolute tolerance per component.
+     * @throws IllegalArgumentException if either array is null or has a length other than 3
+     */
+    public static native boolean compareDirection(double[] direction, double[] other, double epsilon);
+
+    /**
      * Describe a colormap, which is a vector of repeated: val,r,g,b
      */
     public static class Colormap {

@@ -125,6 +125,18 @@ int TestSDKOptions([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
     std::get<std::vector<double>>(opt.get("model.scivis.range")) ==
       std::vector<double>{ 0.5, 1.5 });
 
+  // Test double_array_t
+  const f3d::double_array_t<2> array{ 0.0, 1.0 };
+  const f3d::double_array_t<2> nearArray{ 0.0, 1.0000005 };
+  test("double array compare identical", array.compare(array, 0.0));
+  test("double array compare near", array.compare(nearArray, 1e-6));
+  test("double array compare symmetric", nearArray.compare(array, 1e-6));
+  test("double array equality remains exact", !(array == nearArray));
+  test("double array compare boundary", array.compare({ 1e-6, 1.0 }, 1e-6));
+  test("double array compare different", !array.compare({ 0.0, 1.000002 }, 1e-6));
+  test("double array compare NaN",
+    !array.compare({ std::numeric_limits<double>::quiet_NaN(), 1.0 }, 1e-6));
+
   // Test color_t
   opt.setAsString("render.background.color", "0.1,0.2,0.4");
   test("setAsString color", opt.getAsString("render.background.color") == "0.1,0.2,0.4");

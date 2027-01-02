@@ -21,6 +21,12 @@
 
 namespace py = pybind11;
 
+template<typename T>
+bool compareValues(const T& value, const T& other, double epsilon)
+{
+  return value.compare(other, epsilon);
+}
+
 template<typename T, size_t S>
 bool load_array(const py::handle& src, bool convert, std::array<T, S>& value)
 {
@@ -845,6 +851,7 @@ PYBIND11_MODULE(pyf3d, module)
   py::class_<f3d::color_t>(module, "Color")
     .def(py::init<>())
     .def(py::init<double, double, double>(), py::arg("r"), py::arg("g"), py::arg("b"))
+    .def("compare", &compareValues<f3d::color_t>, py::arg("other"), py::arg("epsilon"))
     .def_property(
       "r", [](const f3d::color_t& color) { return color.r(); },
       [](f3d::color_t& color, double value) { color[0] = value; })
@@ -867,6 +874,21 @@ PYBIND11_MODULE(pyf3d, module)
         color[2] = std::get<2>(tuple);
       },
       "Set color from a tuple of (r, g, b)");
+
+  // f3d::direction_t
+  py::class_<f3d::direction_t>(module, "Direction")
+    .def(py::init<double, double, double>(), py::arg("x"), py::arg("y"), py::arg("z"))
+    .def_property_readonly("x", &f3d::direction_t::x)
+    .def_property_readonly("y", &f3d::direction_t::y)
+    .def_property_readonly("z", &f3d::direction_t::z)
+    .def("compare", &compareValues<f3d::direction_t>, py::arg("other"), py::arg("epsilon"));
+
+  // f3d::transform2d_t
+  py::class_<f3d::transform2d_t>(module, "Transform2D")
+    .def(py::init<const std::vector<double>&>(), py::arg("matrix"))
+    .def_property_readonly("data", [](const f3d::transform2d_t& transform)
+      { return static_cast<std::vector<double>>(transform); })
+    .def("compare", &compareValues<f3d::transform2d_t>, py::arg("other"), py::arg("epsilon"));
 
   py::enum_<f3d::light_type>(module, "LightType")
     .value("HEADLIGHT", f3d::light_type::HEADLIGHT)

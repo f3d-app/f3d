@@ -46,6 +46,20 @@ void f3d_color_set(f3d_color_t* color, double r, double g, double b)
   color->data[2] = b;
 }
 
+//----------------------------------------------------------------------------
+int f3d_color_compare(const f3d_color_t* color, const f3d_color_t* other, double epsilon)
+{
+  if (!color || !other)
+  {
+    return 0;
+  }
+
+  const f3d::color_t a(color->data[0], color->data[1], color->data[2]);
+  const f3d::color_t b(other->data[0], other->data[1], other->data[2]);
+
+  return a.compare(b, epsilon);
+}
+
 // f3d_direction_t functions
 //----------------------------------------------------------------------------
 double f3d_direction_x(const f3d_direction_t* dir)
@@ -89,6 +103,20 @@ void f3d_direction_set(f3d_direction_t* dir, double x, double y, double z)
   dir->data[2] = z;
 }
 
+//----------------------------------------------------------------------------
+int f3d_direction_compare(const f3d_direction_t* dir, const f3d_direction_t* other, double epsilon)
+{
+  if (!dir || !other)
+  {
+    return 0;
+  }
+
+  const f3d::direction_t a(dir->data[0], dir->data[1], dir->data[2]);
+  const f3d::direction_t b(other->data[0], other->data[1], other->data[2]);
+
+  return a.compare(b, epsilon);
+}
+
 // f3d_transform2d_t functions
 //----------------------------------------------------------------------------
 void f3d_transform2d_create(f3d_transform2d_t* transform, double scale_x, double scale_y,
@@ -109,6 +137,26 @@ void f3d_transform2d_create(f3d_transform2d_t* transform, double scale_x, double
   {
     transform->data[i] = cpp_transform[i];
   }
+}
+
+//----------------------------------------------------------------------------
+int f3d_transform2d_compare(
+  const f3d_transform2d_t* transform, const f3d_transform2d_t* other, double epsilon)
+{
+  if (!transform || !other)
+  {
+    return 0;
+  }
+
+  f3d::transform2d_t a;
+  f3d::transform2d_t b;
+  for (int i = 0; i < 9; ++i)
+  {
+    a[i] = transform->data[i];
+    b[i] = other->data[i];
+  }
+
+  return a.compare(b, epsilon);
 }
 
 // f3d_colormap_t functions

@@ -43,6 +43,12 @@ void raw_destructor(f3d::camera* ptr)
 }
 
 template<typename T>
+bool compareValues(const T& value, const T& other, double epsilon)
+{
+  return value.compare(other, epsilon);
+}
+
+template<typename T>
 emscripten::val containerToJSArray(const T& container)
 {
   emscripten::val jsArray = emscripten::val::array();
@@ -181,7 +187,25 @@ EMSCRIPTEN_BINDINGS(f3d)
     .constructor<double, double, double>()
     .property("r", &f3d::color_t::r)
     .property("g", &f3d::color_t::g)
-    .property("b", &f3d::color_t::b);
+    .property("b", &f3d::color_t::b)
+    .function("compare", &compareValues<f3d::color_t>);
+
+  emscripten::class_<f3d::direction_t>("Direction")
+    .constructor<double, double, double>()
+    .property("x", &f3d::direction_t::x)
+    .property("y", &f3d::direction_t::y)
+    .property("z", &f3d::direction_t::z)
+    .function("compare", &compareValues<f3d::direction_t>);
+
+  emscripten::class_<f3d::transform2d_t>("Transform2D")
+    .constructor(+[](const emscripten::val& matrix) {
+      return f3d::transform2d_t(emscripten::convertJSArrayToNumberVector<double>(matrix));
+    })
+    .property(
+      "data",
+      +[](const f3d::transform2d_t& transform)
+      { return containerToJSArray(static_cast<std::vector<double>>(transform)); })
+    .function("compare", &compareValues<f3d::transform2d_t>);
 
   emscripten::enum_<f3d::light_type>("LightType")
     .value("HEADLIGHT", f3d::light_type::HEADLIGHT)
